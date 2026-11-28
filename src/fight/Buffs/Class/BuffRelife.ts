@@ -1,12 +1,13 @@
-// 自动复活：真实死亡后等完整动作结束，按自身最大生命比例复活，每场成功触发一次。
+// 自动复活：真实死亡后等完整动作结束，按自身最大生命比例复活。
+// 触发一次就消失， times = 1
+
 import { FightBuff } from '../FightBuff';
 import type { BuffData } from '../../Datas/BuffDatas';
-import type { Fight, FightContex } from '../../Fight';
+import type { FightContex } from '../../Fight';
 import type { FightUnit, UnitContextEventFunc, UnitEventArgs } from '../../Unit/FightUnit';
 
 export class BuffRelife extends FightBuff {
 	override func: UnitContextEventFunc<'die'>;
-	private static used = new WeakMap<Fight, WeakSet<FightUnit>>();
 	private readonly ratio: number;
 
 	constructor(xls: BuffData, level: number, attacker: FightUnit, turn: number) {
@@ -46,24 +47,11 @@ export class BuffRelife extends FightBuff {
 			return;
 		}
 
-		let used = BuffRelife.used.get(ctx.fight);
-		if (used?.has(unit)) {
-			this.times = 0;
-			unit.expireBuff(this, 'used', ctx);
-			return;
-		}
-
 		if (unit.inStatus('禁复活')) {
 			ctx.msgs.push(['无法复活', unit.uid]);
 			return;
 		}
 
-		if (!used) {
-			used = new WeakSet<FightUnit>();
-			BuffRelife.used.set(ctx.fight, used);
-		}
-		// 先消耗并解绑，防止移除/复活回调再次触发同一次机会。
-		used.add(unit);
 		ctx.msgs.push(['buffTrigger', unit.uid, this.getId(), 'relife']);
 		this.consumeTimes(unit, ctx);
 		const hp = Math.max(1, Math.floor(unit.getHpMax() * this.ratio));

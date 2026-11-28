@@ -1,3 +1,7 @@
+// 越战越勇：读取本场累计出手次数，只增强同类型的本次技能，不再维护独立层数。
+// 加到FightUnit.attr无法解决， 改为 FightSkill 主动调用 getDamageRate
+// 这样的主动调用只有这一个还是可以接受的
+
 import { strict as assert } from 'node:assert';
 import { FightBuff } from '../FightBuff';
 import type { BuffData } from '../../Datas/BuffDatas';
@@ -5,7 +9,6 @@ import type { FightUnit, UnitContextEventFunc, UnitEventArgs } from '../../Unit/
 import type { SkillUseType } from '../../struct';
 import type { FightSkill } from '../../Skills/FightSkill';
 
-// 越战越勇：读取本场累计出手次数，只增强同类型的本次技能，不再维护独立层数。
 export class BuffDamageByUse extends FightBuff {
 	override func: UnitContextEventFunc<'useSkill'>;
 	constructor(xls: BuffData, level: number, attacker: FightUnit, turn: number) {
@@ -46,7 +49,6 @@ export class BuffDamageByUse extends FightBuff {
 		if (unit.findBuff(this.getId()) !== this || !this.matchesType(type)) {
 			return;
 		}
-
 		this.consumeTimes(unit, ctx);
 	}
 }

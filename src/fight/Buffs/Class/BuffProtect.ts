@@ -1,4 +1,7 @@
-// 挂在被保护者身上，施加者承担攻击伤害的一半；到期由 BuffData 配置。
+// 保护：1. 这个技能的排序在最前面
+// 2. BuffProtect挂在被保护者身上，持续1个回合（配表）
+// 3. 受伤时，施加者分担攻击伤害的一半
+
 import { FightBuff } from '../FightBuff';
 import type { FightUnit, UnitContextEventFunc, UnitEventArgs } from '../../Unit/FightUnit';
 

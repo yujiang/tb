@@ -66,7 +66,7 @@ BuffData 和 PassiveData 都包含下面这些字段；“只要是状态 Buff �
 | class | 参数 | 行为要点 |
 | --- | --- | --- |
 | `buqu` | 无专用字段 | 致死伤害改为留下 1 血，每场每单位一次；固定监听 beforeHurt，通常排在伤害修正链后面 |
-| `relife` | `relifeRatio`，缺省 0.2 | 真实死亡后等完整 action 结束自动复活，每场一次；dieNotRemove 必须 true |
+| `relife` | `relifeRatio`，缺省 0.2 | 真实死亡后等完整action结束自动复活，每个实例一次，重新附加可再复活；dieNotRemove必须true，怪物还需dieStay=true |
 | `taunt` | 不读取 | 挂在被嘲讽者身上，施加者成为强制主目标；不是禁止对方行动 |
 | `reflect` | `reflectMagicOnly`，缺省 true | 默认转移魔法伤害给攻击者，治疗转给随机存活敌人；false 也转移物理伤害 |
 | `rest` | 不读取 | 兼容提供休息状态；新配置直接用 status:["休息"] 即可，持续时间由 turnType/lastTurn 配置 |
@@ -74,7 +74,7 @@ BuffData 和 PassiveData 都包含下面这些字段；“只要是状态 Buff �
 | `trap` | `skill`、`skillLevel`、`times` | 挂在受保护者身上，移动型主目标物理攻击命中前触发；魔法、原地攻击、追击、溅射与陷阱自身不触发。times 为踩中次数，0 不限次数；固定监听 beforeAttack，忽略 event |
 | `damageByUse` | `damageUse` | 越战越勇，通过getDamageRate返回min(本场该类型累计次数×rate,max)，默认仅增强协战；忽略event，仅times正数时监听useSkill按匹配类型扣次数，最后一次仍有效 |
 
-不屈/自动复活固定使用一次，不是填 times=10 就能变成十次。反射在成功转移时扣 times；保护当前按持续时间移除，不使用普通次数消耗流程。特殊类的 event/prior 行为应按类说明配置，不能只套普通 Buff 的计次规则。
+不屈每场一次，由单位used计数控制；自动复活每个实例一次，重新添加可再触发，均不是填times=10就可重复触发同一实例。反射在成功转移时扣 times；保护当前按持续时间移除，不使用普通次数消耗流程。特殊类的 event/prior 行为应按类说明配置，不能只套普通 Buff 的计次规则。
 
 陷阱通过普通技能配置布置：`func: 'nohurt'`、`sel.target: self`、`nomove: 1`、`addBuff: [[陷阱BuffID, 等级, 1]]`。陷阱 Buff 配置 `class: 'trap'`、`skill`、`skillLevel`，一次性陷阱填 `times: 1`，持续时间沿用 `lastTurn/turnType`。可用触发技能的 `addBuff` 给踩中者添加 `status: ['缠绕']` 的 Buff。
 
@@ -186,3 +186,7 @@ override onEvent(...[unit, ctx, attacker, pending]: UnitEventArgs<'beforeHurt'>)
 次数型固定监听 `taunt(unit, ctx, selectedBuff)`，忽略 `event`。只在实际受该实例约束的主动单体行动及其技能/反应链执行完后扣一次；最后一次完整保留目标约束和属性效果。未命中或发动失败仍消耗，预检、查询、费用不足、跳过行动、群体/友方/自身技能不消耗。石化等使来源不符合 canTarget 时不诱导也不扣次，回合型时长继续流逝。多个嘲讽只扣当次实际选中的实例。
 
 可见 Buff 展示为 `[id, level, start, lastTurn, times]`，次数通过 `["buffTimes", unitId, buffId, remaining]` 增量更新，最后一次先通知0再移除；`notDisplay` 不展示也不发送次数消息。普通事件次数 Buff、反射、不屈与自动复活使用同一计次同步方法。
+
+单位共用计数：getUsed(key)未记录返回0，addUsed(key,num=1)默认加1；换到新Fight时清空，同场死亡/复活/驱散/替换和重启循环不清空。不屈使用buqu键，不同ID的不屈也共用本场机会。自动复活不写入该计数，消耗的是自身实例。
+
+单位汇总增伤入口改为getBuffDamageRate(skill,type)，Buff自身仍实现getDamageRate(unit,skill,type)。次数增伤保留最后一次加成，事件后消耗times并解绑、移除；缺省damageUse仍为support、rate=0.05、max=0.5。

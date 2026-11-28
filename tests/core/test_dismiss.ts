@@ -113,12 +113,12 @@ test('dismiss: monsters remove monsters with target ID zero', () => {
 	const target = new FightUnitMonster(
 		0,
 		Object.assign(new FightAttr(), structuredClone(s.target.attrOri)),
-		{ name: '被移除怪物' },
+		{ dieStay: true, name: '被移除怪物' },
 	);
 	const operator = new FightUnitMonster(
 		1,
 		Object.assign(new FightAttr(), structuredClone(s.other.attrOri)),
-		{ name: '操作者' },
+		{ dieStay: true, name: '操作者' },
 	);
 	const left = new FightSide(),
 		right = new FightSide();

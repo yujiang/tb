@@ -34,8 +34,10 @@ export class FightLoopWest extends FightLoopOnline {
 		this.actionQueue.sort((a, b) => this.compareProcessActions(a, b));
 		this.syncActionOrder();
 		while (this.actionQueue.length && this.canProcessTurn(turn)) {
-			const action = this.takeAction(),
-				u = action.unit;
+			const action = this.takeAction();
+			if (!action) break;
+
+			const u = action.unit;
 			let ctx = action.inserted
 				? this.insertedContext(action)
 				: u.getExtraActions().length

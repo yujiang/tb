@@ -246,7 +246,7 @@ test('HP buff: a low-health initial unit exposes only the final phase in its sna
 	s.loop.end();
 	const attr = Object.assign(new FightAttr(), structuredClone(s.target.attrOri));
 	attr.point.hp = 350;
-	const unit = new FightUnitMonster(4, attr, { name: '初始低血量怪物' });
+	const unit = new FightUnitMonster(4, attr, { dieStay: true, name: '初始低血量怪物' });
 	unit.addRule(
 		rule([
 			{ hp: 0.7, buff: [firstBuff, 1] },

@@ -1,3 +1,6 @@
+// 受伤轴，每受伤多少次，在attack行动完毕之后，对attack做出反击
+// 反击不进入行动条
+
 import { strict as assert } from 'node:assert';
 import { FightRule } from './FightRule';
 import type { FightUnit, HurtOptions } from '../Unit/FightUnit';

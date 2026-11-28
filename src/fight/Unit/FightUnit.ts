@@ -75,8 +75,8 @@ export interface HurtOptions {
 
 export interface PendingHurt extends HurtOptions {
 	damage: number;
-	cancelled?: boolean;
-	shared?: boolean; // 本次伤害已经被保护分担，不能由多个保护 Buff 重复分摊
+	cancelled?: boolean; // 反射会设为true，就是不受伤
+	shared?: boolean; // 保护，本次伤害已经被保护分担，不能由多个保护 Buff 重复分摊
 	share?: { unit: FightUnit; damage: number; buffId: number }; // 与本次命中一起结算的保护伤害
 }
 
@@ -471,6 +471,7 @@ export abstract class FightUnit {
 	side: FightSideEnum;
 	setFight(fight: Fight, side: FightSideEnum) {
 		if (this.fight !== fight) {
+			this.used.clear();
 			this.skillUseCounts.clear();
 			this.skillTypeUseCounts.clear();
 		}
@@ -769,7 +770,7 @@ export abstract class FightUnit {
 	}
 
 	/** 汇总当前所有Buff对指定出手的额外伤害倍率；只读取贡献值，不累加到技能对象。 */
-	getDamageRate(skill: FightSkill, type: SkillUseType): number {
+	getBuffDamageRate(skill: FightSkill, type: SkillUseType): number {
 		let rate = 0;
 		for (const buff of this.buffs.values()) rate += buff.getDamageRate(this, skill, type);
 		return rate;
@@ -781,7 +782,7 @@ export abstract class FightUnit {
 		const typeCount = this.getSkillTypeUseCount(type) + 1;
 		this.skillUseCounts.set(skill.getId(), skillCount);
 		this.skillTypeUseCounts.set(type, typeCount);
-		const damageRate = this.getDamageRate(skill, type);
+		const damageRate = this.getBuffDamageRate(skill, type);
 		this.emitContext('useSkill', ctx, skill, type, skillCount, typeCount);
 		return damageRate;
 	}
@@ -883,8 +884,12 @@ export abstract class FightUnit {
 		);
 	}
 
+	isShieldBroken() {
+		return this.hasShield() && this.attr.shield === 0;
+	}
+
 	inStatus(status: string) {
-		if (status === '眩晕' && this.hasShield() && this.attr.shield === 0) {
+		if (status === '眩晕' && this.isShieldBroken()) {
 			return true;
 		}
 
@@ -1182,6 +1187,16 @@ export abstract class FightUnit {
 
 	// 提示单个客户端，由宿主覆盖发送；不写入战斗广播或简报。
 	hintClient(msg: string) {}
+
+	private used = new Map<string, number>();
+	/** 单位在当前战斗的功能计数，未记录返回0；死亡、复活和替换Buff不重置，绑定新的Fight时清空。 */
+	getUsed(key: string): number {
+		return this.used.get(key) ?? 0;
+	}
+	/** 增加当前战斗的功能计数，默认加1；不同key互不影响，不修改任何Buff实例的剩余次数。 */
+	addUsed(key: string, num = 1) {
+		this.used.set(key, (this.used.get(key) ?? 0) + num);
+	}
 }
 
 // descend降序

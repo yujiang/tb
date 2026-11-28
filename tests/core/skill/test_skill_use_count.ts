@@ -177,7 +177,7 @@ test('skill use: a splash invocation counts once across multiple secondary targe
 	const s = setup({ spread: ids.second });
 	s.skills[1].combo = undefined;
 	s.skills[1].sel = { target: TargetSelectEnum.enemy, num: 2 };
-	const third = new FightUnitMonster(3, Object.assign(new FightAttr(), structuredClone(s.other.attrOri)), { name: '第三目标' });
+	const third = new FightUnitMonster(3, Object.assign(new FightAttr(), structuredClone(s.other.attrOri)), { dieStay: true, name: '第三目标' });
 	third.setFight(s.fight, s.target.side);
 	s.fight.getSide(s.target.side).units.push(third);
 	s.fight.processUnit(s.actor, { cmd: FightCmdEnum.skill, skill: ids.first, target: s.target.uid });

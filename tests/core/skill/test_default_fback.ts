@@ -48,8 +48,8 @@ for (const sample of [0.05, 0.5]) {
 	});
 }
 
-// 格挡必反击仍跳过技能零概率，执行后保留原技能配置与反击属性，且不能互相反击。
-test('default counter: equipped block counter preserves config and prevents recursion', () => {
+// 反击按自身概率执行，不受blocked影响，执行后保留配置与反击属性，且不能互相反击。
+test('default counter: equipped counter preserves config and prevents recursion', () => {
 	const s = setupChain({ rootSelfBuff: false, finalReactions: false });
 	const id = 991851;
 	const data = {
@@ -57,9 +57,8 @@ test('default counter: equipped block counter preserves config and prevents recu
 		id,
 		name: '格挡反击回归',
 		magic: false,
-		rand: 0,
+		rand: 1,
 		nofback: true,
-		fbackOnBlock: true,
 		attack: {},
 		final: {},
 	};
@@ -78,7 +77,7 @@ test('default counter: equipped block counter preserves config and prevents recu
 	assert.equal(s.actor.getHp(), 983);
 	assert.equal(ctx.msgs.filter((msg) => msg[0] === 'skill').length, 1);
 	assert.equal(data.nofback, true);
-	assert.equal(data.rand, 0);
+	assert.equal(data.rand, 1);
 });
 
 // 当前被禁止攻击的单位直接跳过反击，不执行技能配置断言，也不抽样或记次。

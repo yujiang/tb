@@ -98,3 +98,19 @@
 - 通过配置默认技能的方式，我们就从normal attack里面完全解套了，
 - 并且next概率，命中，攻击等等，都交给表格了，省心。
 
+# 0.2.2
+
+- 行动条：
+1. 把休息和 破盾眩晕的monster从行动条删除，因为这个肯定无法恢复。
+- 死亡：
+1. xlsMonster添加字段 dieStay
+2. Monster死亡 !dieStay 从战场上移走（dismiss）。
+- blocked
+1. 防御方blocked之后，只是必然命中而且无法格挡；去掉反击跟blocked的相关设定。
+2. 代码我改了，请修改测试方案。
+- buff
+1. 我把used放到了FightUnit身上，合并了功能。
+
+
+
+

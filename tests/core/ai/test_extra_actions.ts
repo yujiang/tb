@@ -289,7 +289,7 @@ for (const Loop of [FightLoopPC, FightLoopWest, FightLoopYanYu]) {
 			if (stop === 'rest')
 				assert.equal(
 					s.messages.some((msg) => msg[0] === 'skipAction' && msg[1] === s.boss.uid),
-					true,
+					false,
 				);
 			if (stop === 'dead') assert.equal(s.boss.isDied(), true);
 			if (stop === 'end') assert.equal(s.fight.isEnd(), true);

@@ -102,11 +102,11 @@ function setup(
 		b = new FightSide();
 	a.createSimpleMonster(fight, [{ id: 0, name: '攻击者', pos: 0 }]);
 	b.createSimpleMonster(fight, [{ id: 1, name: '准备单位', pos: 0 }]);
-	const unit = new FightUnitMonster(1, b.units[0].attrOri, { name: '涅槃者' }, [[passiveId, 1]]);
+	const unit = new FightUnitMonster(1, b.units[0].attrOri, { dieStay: true, name: '涅槃者' }, [[passiveId, 1]]);
 	unit.setPos(0);
 	b.units[0] = unit;
 	if (forbidden) {
-		const ally = new FightUnitMonster(2, unit.attrOri, { name: '存活队友' });
+		const ally = new FightUnitMonster(2, unit.attrOri, { dieStay: true, name: '存活队友' });
 		ally.setPos(1);
 		b.units.push(ally);
 	}
@@ -258,6 +258,7 @@ test('auto relife: revival eligibility is checked again at action end', () => {
 // 测试：双方最后单位在同一行动死亡时，先完成双方自动复活再判断胜负，不能提前判平局。
 test('auto relife: both sides revive before mutual death is checked for an outcome', () => {
 	const { fight, unit, attacker, loop, client } = setup();
+	(attacker as FightUnitMonster).dieStay = true;
 	const ctx = initFightContex(fight);
 	attacker.addBuff(attacker, 'test', reviveId, 1, ctx);
 	fight.resolveAction(() => {
@@ -319,8 +320,8 @@ test('auto relife: actual death clears normal buffs then revives before outcome 
 	assert.equal(fight.result, FightResultEnum.attack);
 });
 
-// 测试：自动复活成功后重新施加 Buff，不刷新本场战斗的一次复活机会。
-test('auto relife: reapplying the buff does not refresh the battle opportunity', () => {
+// 测试：自动复活按Buff实例消耗，成功后重新添加可再次复活，不占用单位的used记录。
+test('auto relife: reapplying the buff grants another revival', () => {
 	const { fight, unit, loop, hurt } = setup();
 	hurt(1000);
 	assert.equal(unit.isDied(), false);
@@ -329,8 +330,11 @@ test('auto relife: reapplying the buff does not refresh the battle opportunity',
 	unit.addBuff(unit, 'reapply', reviveId, 1, ctx);
 	loop.bcMsg(ctx.msgs);
 	const next = hurt(1000);
-	assert.equal(unit.isDied(), true);
-	assert.ok(!next.ctx.msgs.some((msg) => msg[0] === 'relife' || msg[0] === 'buffTrigger'));
+	assert.equal(unit.isDied(), false);
+	assert.equal(unit.getHp(), 30);
+	assert.equal(next.ctx.msgs.filter((msg) => msg[0] === 'relife').length, 1);
+	assert.equal(next.ctx.msgs.filter((msg) => msg[0] === 'buffTrigger').length, 1);
+	assert.equal(unit.getUsed('relife'), 0);
 });
 
 // 测试：禁止复活时不触发效果，也不消耗本场复活机会。

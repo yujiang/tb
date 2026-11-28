@@ -27,7 +27,8 @@
     "weaponName": "钢刀",
     "wugong": 3004,
     "neigong": 3005,
-    "qinggong": 3006
+    "qinggong": 3006,
+    "dieStay": false
   },
   "7002": {
     "id": 7002,
@@ -54,7 +55,8 @@
     "weaponName": "骨符",
     "wugong": 3004,
     "neigong": 3005,
-    "qinggong": 3006
+    "qinggong": 3006,
+    "dieStay": false
   },
   "7003": {
     "id": 7003,
@@ -78,6 +80,7 @@
     "weaponName": "短棍",
     "wugong": 3004,
     "neigong": 3005,
-    "qinggong": 3006
+    "qinggong": 3006,
+    "dieStay": false
   }
 }

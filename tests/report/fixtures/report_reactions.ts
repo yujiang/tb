@@ -92,16 +92,16 @@ export async function runReactionReport(
 	heroAttr.point.hpMax = 120;
 	heroAttr.physic.fback = base(8, 1);
 	heroAttr.magic.final.bloodP = 0.5;
-	const hero = new FightUnitMonster(0, heroAttr, { name: '剑客' });
+	const hero = new FightUnitMonster(0, heroAttr, { dieStay: true, name: '剑客' });
 	setCounterChance(hero, 1);
 	hero.addSkill(mainId, 1);
 	hero.inputSkill = mainId;
 	const guardAttr = attr(60, 12, 100);
 	guardAttr.magic.final.dbackP = 0.2;
-	const guard = new FightUnitMonster(1, guardAttr, { name: '荆棘卫士' });
+	const guard = new FightUnitMonster(1, guardAttr, { dieStay: true, name: '荆棘卫士' });
 	const archerAttr = attr(100, 10, 50);
 	archerAttr.magic.final.dbackP = 0.2;
-	const archer = new FightUnitMonster(2, archerAttr, { name: '荆棘弓手' });
+	const archer = new FightUnitMonster(2, archerAttr, { dieStay: true, name: '荆棘弓手' });
 	const attack = new FightSide(),
 		defend = new FightSide();
 	attack.units.push(hero);

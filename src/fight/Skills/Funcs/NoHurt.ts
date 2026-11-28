@@ -1,4 +1,4 @@
-// 没有伤害的
+// 没有伤害的技能
 
 import { FightUnit } from '../../Unit/FightUnit';
 import { FightSkill } from '../FightSkill';

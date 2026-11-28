@@ -83,7 +83,7 @@ test('report demo: weakness shield breaks, stuns and refills before the next rou
 	bossAttr.shield = 2;
 	bossAttr.weakProp = [PropEnum.火];
 	bossAttr.weakWeapon = [WeaponEnum.刀];
-	const boss = new FightUnitMonster(3, bossAttr, { name: '山贼首领' });
+	const boss = new FightUnitMonster(3, bossAttr, { dieStay: true, name: '山贼首领' });
 	boxer.attrOri.weapon = WeaponEnum.拳;
 	swordsman.attrOri.weapon = WeaponEnum.刀;
 	swordsman.attrOri.weaponProp = PropEnum.火;

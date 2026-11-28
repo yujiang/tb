@@ -1,10 +1,13 @@
+// 陷阱：猎人放一个陷阱在前面，以其作为主目标的物理近战攻击，可能触发陷阱
+// 如果触发陷阱（有概率），并且导致无法移动(move)，攻击失败。否则，可以继续。
+// 陷阱挂在受保护单位身上；布置和触发分别走普通技能与命中前事件。
+
 import { FightBuff } from '../FightBuff';
 import type { FightUnit, UnitContextEventFunc, UnitEventArgs } from '../../Unit/FightUnit';
 import { FightSkill } from '../../Skills/FightSkill';
 import { getSkillData } from '../../Datas/SkillDatas';
 import { skillAttack } from '../../Skills/Funcs/NomalSkill';
 
-// 陷阱挂在受保护单位身上；布置和触发分别走普通技能与命中前事件。
 export class BuffTrap extends FightBuff {
 	override func: UnitContextEventFunc<'beforeAttack'>;
 	override onAdded(unit: FightUnit) {

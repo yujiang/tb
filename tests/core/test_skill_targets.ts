@@ -96,7 +96,7 @@ test('targets: splash child selects two sorted secondary targets independently',
 	]) {
 		const attr = Object.assign(new FightAttr(), structuredClone(other.attrOri));
 		attr.point.hp = hp;
-		const unit = new FightUnitMonster(uid, attr, { name: `副目标${uid}` });
+		const unit = new FightUnitMonster(uid, attr, { dieStay: true, name: `副目标${uid}` });
 		unit.setPos(uid);
 		unit.setFight(fight, other.side);
 		fight.getSide(other.side).units.push(unit);

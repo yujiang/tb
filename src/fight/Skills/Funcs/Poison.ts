@@ -1,3 +1,5 @@
+// 毒，按照hp的比例掉血
+
 import { FightUnit } from '../../Unit/FightUnit';
 import { attrFunc, AttrSkill } from '../AttrSkill';
 import { afterHurt } from './NoHurt';

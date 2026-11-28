@@ -15,15 +15,11 @@ export function skillFBack(
 
 	// 反击技能通过表格禁止再次触发反击，先跳过当前无法行动的单位。
 	assert(!skill.canFBack(), 'Counter skills must configure nofback: true');
-	const data = skill.getXls();
-	const counter = ctx.blocked && data.fbackOnBlock
-		? new FightSkill({ ...data, rand: 1 }, skill.level)
-		: skill;
-	const used = skillAttackFunc(attacker, defender, counter, ctx, 'fback');
-	if (used) {
+	const result = skillAttackFunc(attacker, defender, skill, ctx, 'fback');
+	if (result) {
 		ctx.fbackNum = (ctx.fbackNum || 0) + 1;
 	}
-	return used;
+	return result;
 }
 
 export function tryFBack(attacker: FightUnit, defender: FightUnit, ctx: FightContex) {

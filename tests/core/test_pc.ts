@@ -80,8 +80,8 @@ function setup(summon = false) {
 	const b = summon
 		? new FightUnitSummon(1, attributes(100), { name: '乙' })
 		: new FightUnitUser(1, attributes(100), { name: '乙' });
-	const c = new FightUnitMonster(2, attributes(150), { name: '丙' });
-	const d = new FightUnitMonster(3, attributes(50), { name: '丁' });
+	const c = new FightUnitMonster(2, attributes(150), { dieStay: true, name: '丙' });
+	const d = new FightUnitMonster(3, attributes(50), { dieStay: true, name: '丁' });
 	setFightGlobalData({
 		protectBuff: undefined,
 		allShieldBreak: false,

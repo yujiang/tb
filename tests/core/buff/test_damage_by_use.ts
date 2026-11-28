@@ -65,12 +65,12 @@ test('damage by use: contributes a value without mutating the skill on repeated 
 	const skill = s.actor.findSkill(chainIds.first);
 	const buff = s.actor.findBuff(buffId);
 	assert.equal(buff.getDamageRate(s.actor, skill, 'support'), 0.05);
-	assert.equal(s.actor.getDamageRate(skill, 'support'), 0.05);
-	assert.equal(s.actor.getDamageRate(skill, 'support'), 0.05);
-	assert.equal(s.actor.getDamageRate(skill, 'normal'), 0);
+	assert.equal(s.actor.getBuffDamageRate(skill, 'support'), 0.05);
+	assert.equal(s.actor.getBuffDamageRate(skill, 'support'), 0.05);
+	assert.equal(s.actor.getBuffDamageRate(skill, 'normal'), 0);
 	assert.equal(s.actor.getSkillTypeUseCount('support'), 1);
 	s.actor.expireBuff(buff, 'test', initFightContex(s.fight));
-	assert.equal(s.actor.getDamageRate(skill, 'support'), 0);
+	assert.equal(s.actor.getBuffDamageRate(skill, 'support'), 0);
 });
 
 // 普通属性Buff和动态增伤同时存在时各自汇总，移除越战越勇不会清掉属性Buff的攻击加成。

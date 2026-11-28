@@ -1,3 +1,6 @@
+// 血线轴，到达一定的血线给自己加buff，移除上一个血线的buff
+// 可以跳跃，比如3->1，跳过2段
+
 import { strict as assert } from 'node:assert';
 import { FightRule } from './FightRule';
 import type { FightContex } from '../Fight';

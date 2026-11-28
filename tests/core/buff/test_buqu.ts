@@ -111,10 +111,10 @@ function setup(extra: Partial<BuffData> = {}) {
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
-	const attacker = new FightUnitMonster(0, attributes(20), { name: '攻击者' });
+	const attacker = new FightUnitMonster(0, attributes(20), { dieStay: true, name: '攻击者' });
 	// 被动构造时添加，尚未绑定 fight。
-	const unit = new FightUnitMonster(1, attributes(50), { name: '不屈者' }, [[passiveId, 1]]);
-	const ally = new FightUnitMonster(2, attributes(100), { name: '队友' });
+	const unit = new FightUnitMonster(1, attributes(50), { dieStay: true, name: '不屈者' }, [[passiveId, 1]]);
+	const ally = new FightUnitMonster(2, attributes(100), { dieStay: true, name: '队友' });
 	for (const u of [attacker, unit, ally]) u.setPos(u.uid === 2 ? 1 : 0);
 	const a = new FightSide(),
 		b = new FightSide();

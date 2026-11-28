@@ -1,5 +1,12 @@
 import { Fight, FightContex } from '../Fight';
-import { FightCmdEnum, FightInput, SkillCost, SpeedSkill } from '../struct';
+import {
+	FightCmdEnum,
+	FightDisplayInput,
+	FightInput,
+	IdLevelArray,
+	SkillCost,
+	SpeedSkill,
+} from '../struct';
 import { FightUnit } from './FightUnit';
 import { FightAI } from '../AI/FightAI';
 import { FightRule, createRule } from '../Rules/FightRule';
@@ -10,6 +17,32 @@ import type { RuleData } from '../Datas/RuleDatas';
 import { createAI } from '../AI/AIFactory';
 
 export class FightUnitMonster extends FightUnit {
+	/** 默认false；死亡后离场，true保留尸体用于复活与守尸。 */
+	dieStay: boolean;
+	constructor(
+		id: number,
+		attr: FightAttr,
+		display: FightDisplayInput & { dieStay?: boolean },
+		passiveSkills: IdLevelArray = [],
+	) {
+		super(id, attr, display, passiveSkills);
+		this.dieStay = display.dieStay ?? false;
+	}
+
+	override onDie(attacker: FightUnit, why: string, ctx: FightContex) {
+		super.onDie(attacker, why, ctx);
+		if (this.dieStay || !this.isDied() || ctx.fight.getUnitById(this.uid) !== this) {
+			return;
+		}
+
+		// 复用离场消息、队列取消和监听清理，保留当前受伤动作的上下文。
+		const defender = ctx.defend;
+		const started = ctx.actionStarted;
+		ctx.fight.exeDismiss(attacker, this.uid, ctx);
+		ctx.defend = defender;
+		ctx.actionStarted = started;
+	}
+
 	monsterId?: number;
 	extraAction: SpeedSkill[] = [];
 	override getExtraActions(): readonly SpeedSkill[] {

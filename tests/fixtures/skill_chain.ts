@@ -155,10 +155,10 @@ export function setupChain(
 	actor.setPos(0);
 	const targetAttr = attr(options.targetHp ?? 1000);
 	targetAttr.magic.final.dbackP = 0.2;
-	const target = new FightUnitMonster(1, targetAttr, { name: '卫士' });
+	const target = new FightUnitMonster(1, targetAttr, { dieStay: true, name: '卫士' });
 	target.setPos(0);
 	setCounterChance(target, 1);
-	const other = new FightUnitMonster(2, attr(options.otherHp ?? 1000), { name: '另一敌人' });
+	const other = new FightUnitMonster(2, attr(options.otherHp ?? 1000), { dieStay: true, name: '另一敌人' });
 	other.setPos(1);
 	const a = new FightSide(),
 		b = new FightSide();

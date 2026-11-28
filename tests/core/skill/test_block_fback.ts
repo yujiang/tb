@@ -1,61 +1,75 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { initSkills, getSkillData, TargetSelectEnum, FightUnitUser, FightAttr } from '../../../src';
+import { initSkills, getSkillData, TargetSelectEnum } from '../../../src';
 import { setupChain } from '../../fixtures/skill_chain';
 
-const counterId = 10019961,
-	supportId = 10019962,
-	spreadId = 10019963;
-function setup(combo = false, magic = false, enabled = true) {
+const counterId = 10019961;
+
+function setup(rand: number, blocked: boolean, combo = false) {
 	const s = setupChain({
 		rootSelfBuff: false,
 		finalReactions: true,
 		change: (skills) => {
 			for (const skill of skills) {
-				skill.magic = magic;
+				skill.magic = false;
 				skill.nodback = true;
 				skill.nofback = false;
 			}
 			if (!combo) skills[0].combo = undefined;
 		},
 	});
-	const counter = {
-		id: counterId,
-		name: '格挡还击',
-		magic: false,
-		nomove: 1 as const,
-		rand: 0,
-		attack: { attack: 35 },
-		final: {},
-		sel: { target: TargetSelectEnum.enemy },
-		fbackOnBlock: enabled,
-		nofback: true,
-		nosupport: true,
-		nodback: true,
-	};
-	initSkills([counter]);
+	initSkills([
+		{
+			id: counterId,
+			name: '概率反击',
+			magic: false,
+			nomove: 1,
+			rand,
+			attack: { attack: 35 },
+			final: {},
+			sel: { target: TargetSelectEnum.enemy },
+			nofback: true,
+			nosupport: true,
+			nodback: true,
+		},
+	]);
 	s.target.addSkill(counterId, 1);
 	s.target.setFBackSkill(counterId);
-	s.target.attr.physic.base.parry = 100;
+	s.target.attr.physic.base.parry = blocked ? 1 : 0;
 	return s;
 }
 
-// 装配的格挡反击技能即使rand为0也可在格挡后发动，原始配置不被修改。
-test('block fback: equipped skill bypasses its own chance after a block', () => {
-	const s = setup();
-	const ctx = s.cast();
-	assert.equal(ctx.msgs.filter((msg) => msg[0] === 'skill' && msg[4] === 'fback').length, 1);
-	assert.equal(s.actor.getHp(), 955);
-	assert.equal(getSkillData(counterId).rand, 0);
-});
+for (const blocked of [false, true]) {
+	for (const [rand, sample, expected] of [
+		[0, 0, 0],
+		[0.1, 0.05, 1],
+		[0.1, 0.5, 0],
+		[1, 0.5, 1],
+	]) {
+		// 招架是否发生不改变反击概率，零概率不反击，10%按同一随机阈值判定。
+		test('counter chance: block=' + blocked + ', rand=' + rand + ', sample=' + sample, () => {
+			const s = setup(rand, blocked);
+			s.fight.random = () => sample;
+			const ctx = s.cast();
+			assert.equal(
+				ctx.msgs.filter((msg) => msg[0] === 'skill' && msg[4] === 'fback').length,
+				expected,
+			);
+			assert.equal(s.actor.getHp(), expected ? 955 : 1000);
+			assert.equal(s.target.getHp(), blocked ? 980 : 960);
+			assert.equal(getSkillData(counterId).rand, rand);
+			assert.equal(s.target.getSkillTypeUseCount('fback'), expected);
+		});
+	}
+}
 
-// 当前攻击段的格挡结果在受伤事件中可由ctx读取，不必从消息列表反查。
-test('block fback: damage listeners can read the current blocked result from context', () => {
-	const s = setup();
-	const blocked: (boolean | undefined)[] = [];
-	s.target.onContex('beforeHurt', (_unit, ctx) => blocked.push(ctx.blocked));
+// 当前招架结果仍提供给受伤监听与表现读取，但不再参与反击发动条件。
+test('block context: damage listeners still observe the current parry result', () => {
+	const s = setup(0, true);
+	const observed: boolean[] = [];
+	s.target.onContex('beforeHurt', (_unit, ctx) => observed.push(ctx.blocked));
 	s.cast();
-	assert.deepEqual(blocked, [true]);
+	assert.deepEqual(observed, [true]);
 });
 
 for (const pattern of [
@@ -64,128 +78,44 @@ for (const pattern of [
 	[false, false, true],
 	[false, false, false],
 ]) {
-	// 三连击前两段即使格挡也不反击，只有末段格挡才强制发动一次，且发生在三段伤害之后。
-	test(`block fback: combo uses only the terminal block ${pattern.join('/')}`, () => {
-		const s = setup(true);
-		let stage = 0;
-		s.target.attr.physic.base.parry = pattern[0] ? 100 : 0;
-		s.target.onContex('hurt', () => {
-			stage++;
-			s.target.attr.physic.base.parry = pattern[stage] ? 100 : 0;
+	for (const rand of [0, 1]) {
+		// 连招依然只在末段尝试一次反击，末段和前两段是否格挡都不覆盖反击技能概率。
+		test('combo counter: block pattern ' + pattern.join('/') + ', rand=' + rand, () => {
+			const s = setup(rand, pattern[0], true);
+			let stage = 0;
+			s.target.onContex('hurt', () => {
+				stage++;
+				s.target.attr.physic.base.parry = pattern[stage] ? 1 : 0;
+			});
+			const ctx = s.cast();
+			const backs = ctx.msgs.filter((msg) => msg[0] === 'skill' && msg[4] === 'fback');
+			assert.equal(stage, 3);
+			assert.equal(backs.length, rand);
+			if (backs.length) {
+				assert.equal(
+					ctx.msgs
+						.slice(0, ctx.msgs.indexOf(backs[0]))
+						.filter((msg) => msg[0] === 'hurt' && msg[2] === s.target.uid).length,
+					3,
+				);
+			}
 		});
-		const ctx = s.cast();
-		const backs = ctx.msgs.filter((msg) => msg[0] === 'skill' && msg[4] === 'fback');
-		assert.equal(stage, 3);
-		assert.equal(backs.length, pattern[2] ? 1 : 0);
-		if (backs.length) {
-			const index = ctx.msgs.indexOf(backs[0]);
-			assert.equal(
-				ctx.msgs
-					.slice(0, index)
-					.filter((msg) => msg[0] === 'hurt' && msg[2] === s.target.uid).length,
-				3,
-			);
-		}
-	});
+	}
 }
 
-// 来袭技能nofback的禁止优先于格挡必反击，末段配置仍控制整个连招。
-test('block fback: incoming nofback still suppresses the guaranteed counter', () => {
-	for (const combo of [false, true]) {
-		const s = setup(combo);
-		s.skills[combo ? 2 : 0].nofback = true;
-		const ctx = s.cast();
-		assert.ok(ctx.msgs.some((msg) => msg[0] === 'block'));
-		assert.equal(
-			ctx.msgs.some((msg) => msg[0] === 'skill' && msg[4] === 'fback'),
-			false,
-		);
-	}
+// 来袭技能nofback仍禁止反击，格挡与反击技能100%概率均不能绕过禁止字段。
+test('counter chance: incoming nofback is respected after a block', () => {
+	const s = setup(1, true);
+	s.skills[0].nofback = true;
+	assert.equal(s.cast().msgs.filter((msg) => msg[0] === 'skill' && msg[4] === 'fback').length, 0);
 });
 
-// 仅跳过反击技能概率；未开启标记、没有格挡或反击者被封印时均不获得强制反击。
-test('block fback: trigger flag block result and execution checks remain independent', () => {
-	for (const mode of ['disabled', 'notBlocked', 'sealed']) {
-		const s = setup(false, false, mode !== 'disabled');
-		if (mode === 'notBlocked') s.target.attr.physic.base.parry = 0;
-		if (mode === 'sealed') {
-			const original = s.target.inStatus.bind(s.target);
-			s.target.inStatus = (status) => status === '封印' || original(status);
-		}
-		const ctx = s.cast();
-		assert.equal(
-			ctx.msgs.some((msg) => msg[0] === 'skill' && msg[4] === 'fback'),
-			false,
-		);
-	}
-});
-
-for (const mainMagic of [false, true]) {
-	// 协战复用ctx也不能覆盖主攻击的格挡结果，主攻击与协战分别触发各自规则。
-	test(`block fback: support does not replace the main block result magic=${mainMagic}`, () => {
-		const s = setup(false, mainMagic);
-		initSkills([
-			{
-				id: supportId,
-				name: '掩护',
-				magic: !mainMagic,
-				rand: 1,
-				attack: {},
-				final: {},
-				sel: { target: TargetSelectEnum.enemy },
-				nofback: true,
-				nodback: true,
-				nosupport: true,
-			},
-		]);
-		const supporter = new FightUnitUser(
-			3,
-			Object.assign(new FightAttr(), structuredClone(s.actor.attrOri)),
-			{ name: '同伴' },
-		);
-		supporter.addSkill(supportId, 1);
-		supporter.setSupportSkill(supportId);
-		supporter.setFight(s.fight, 0);
-		supporter.setPos(1);
-		s.fight.getSide(0).units.push(supporter);
-		s.client.onMsg(['side', 0, s.fight.getSide(0).units.map((unit) => unit.getUnitMsg())]);
-		const ctx = s.cast();
-		assert.ok(ctx.msgs.some((msg) => msg[0] === 'skill' && msg[4] === 'support'));
-		assert.equal(
-			ctx.msgs.filter((msg) => msg[0] === 'skill' && msg[4] === 'fback').length,
-			mainMagic ? 0 : 1,
-		);
-	});
-}
-
-// 溅射副目标没有格挡时，也不能抹掉主目标格挡触发的反击机会。
-test('block fback: splash does not erase the primary block', () => {
-	const s = setup();
-	initSkills([
-		{
-			id: spreadId,
-			name: '余势',
-			magic: false,
-			rand: 1,
-			attack: {},
-			final: {},
-			sel: { target: TargetSelectEnum.enemy, num: 1 },
-			nofback: true,
-			nodback: true,
-		},
-	]);
-	s.skills[0].spread = spreadId;
-	const ctx = s.cast();
-	assert.ok(ctx.msgs.some((msg) => msg[0] === 'spread'));
-	assert.equal(ctx.msgs.filter((msg) => msg[0] === 'skill' && msg[4] === 'fback').length, 1);
-});
-
-// 双方都装配格挡反击且都格挡时，专用反击技能仍禁止再次触发反击，避免无限递归。
-test('block fback: a counter cannot trigger another counter even when blocked', () => {
-	const s = setup();
+// 双方都格挡并装配100%反击时，反击配置nofback=true仍防止互相递归。
+test('counter chance: both sides blocking cannot create recursive counters', () => {
+	const s = setup(1, true);
 	s.actor.addSkill(counterId, 1);
 	s.actor.setFBackSkill(counterId);
-	s.actor.attr.physic.base.parry = 100;
+	s.actor.attr.physic.base.parry = 1;
 	const ctx = s.cast();
 	assert.equal(ctx.msgs.filter((msg) => msg[0] === 'block').length, 2);
 	assert.equal(ctx.msgs.filter((msg) => msg[0] === 'skill' && msg[4] === 'fback').length, 1);

@@ -131,15 +131,15 @@ export function runHealExample(
 	);
 	const doctor = new FightUnitUser(0, attributes(900), { name: '医师' });
 	const allies = [
-		new FightUnitMonster(1, attributes(50), { name: '禁疗队友' }),
-		new FightUnitMonster(2, attributes(100), { name: '重伤队友' }),
-		new FightUnitMonster(3, attributes(200), { name: '队友甲' }),
-		new FightUnitMonster(4, attributes(300), { name: '队友乙' }),
-		new FightUnitMonster(5, attributes(400), { name: '候补队友' }),
-		new FightUnitMonster(6, attributes(0), { name: '死亡队友' }),
+		new FightUnitMonster(1, attributes(50), { dieStay: true, name: '禁疗队友' }),
+		new FightUnitMonster(2, attributes(100), { dieStay: true, name: '重伤队友' }),
+		new FightUnitMonster(3, attributes(200), { dieStay: true, name: '队友甲' }),
+		new FightUnitMonster(4, attributes(300), { dieStay: true, name: '队友乙' }),
+		new FightUnitMonster(5, attributes(400), { dieStay: true, name: '候补队友' }),
+		new FightUnitMonster(6, attributes(0), { dieStay: true, name: '死亡队友' }),
 	];
 	allies[5].die();
-	const enemy = new FightUnitMonster(10, attributes(1000), { name: '敌人' });
+	const enemy = new FightUnitMonster(10, attributes(1000), { dieStay: true, name: '敌人' });
 	const friends = [doctor, ...allies];
 	friends.forEach((unit, pos) => unit.setPos(pos));
 	enemy.setPos(0);

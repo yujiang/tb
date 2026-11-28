@@ -70,7 +70,7 @@ function setup(nx = 3, ny = 3) {
 	const doctor = new FightUnitUser(0, attr('医生'), { name: '后排医生' });
 	const frontDoctor = new FightUnitUser(1, attr('医生'), { name: '前排医生' });
 	const warrior = new FightUnitUser(2, attr(), { name: '后排战士' });
-	const monster = new FightUnitMonster(3, attr(), { name: '刺客' });
+	const monster = new FightUnitMonster(3, attr(), { dieStay: true, name: '刺客' });
 	doctor.setPos(fight.map.getPos(0, ny - 1));
 	frontDoctor.setPos(fight.map.getPos(nx - 1, 0));
 	warrior.setPos(fight.map.getPos(1, ny - 1));

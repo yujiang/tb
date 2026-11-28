@@ -512,7 +512,7 @@
   "1024": {
     "id": 1024,
     "name": "招架反击",
-    "desc": "装配后平时50%反击；格挡必反击，连招只看末段，仍受nofback限制",
+    "desc": "装配后按50%概率反击；格挡不改变反击概率，连招仅末段尝试，仍受nofback限制",
     "func": "normal",
     "magic": false,
     "nomove": 0,
@@ -527,8 +527,7 @@
     },
     "final": {},
     "nofback": true,
-    "action": "$N借着来势使出{技能}，$w逆势回转，反取$n的$l！",
-    "fbackOnBlock": true
+    "action": "$N借着来势使出{技能}，$w逆势回转，反取$n的$l！"
   },
   "1025": {
     "id": 1025,

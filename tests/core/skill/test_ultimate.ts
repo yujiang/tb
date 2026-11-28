@@ -317,7 +317,7 @@ test('ultimate auto: a dismissed breaker is skipped', () => {
 	const caster = new FightUnitMonster(
 		4,
 		Object.assign(new FightAttr(), structuredClone(s.actor.attrOri)),
-		{ name: '破盾怪物' },
+		{ dieStay: true, name: '破盾怪物' },
 	);
 	caster.addSkill(ultimateId, 1);
 	caster.setUltimateSkill(ultimateId);

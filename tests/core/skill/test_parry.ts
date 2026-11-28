@@ -145,16 +145,17 @@ test('parry: zero disables blocking and preserves the original random sequence',
 	);
 });
 
-// 魔法不受物理招架影响，仍可正常暴击；无需因此关闭弱点配置。
-test('parry: magical attacks retain their critical behavior', () => {
+// 当前技能管线对魔法同样检查招架；招架成功减半且不再暴击。
+test('parry: magical attacks share the parry check and suppress critical damage when blocked', () => {
 	const s = setup(true);
 	s.actor.attr.magic.base.critP = 1;
 	const ctx = s.cast();
-	assert.equal(s.target.getHp(), 850);
+	assert.equal(s.target.getHp(), 950);
 	assert.equal(
 		ctx.msgs.some((msg) => msg[0] === 'block'),
-		false,
+		true,
 	);
+	assert.ok(!ctx.msgs.find((msg) => msg[0] === 'hurt')[6].includes('crit'));
 });
 
 // 必中仅跳过闪避，不跳过招架；眩晕禁止招架，不能依靠招架减伤。

@@ -1,3 +1,5 @@
+// 回合轴，每几个回合插入自己的一次额外行动。
+
 import { strict as assert } from 'node:assert';
 import { FightRule } from './FightRule';
 import type { FightContex } from '../Fight';

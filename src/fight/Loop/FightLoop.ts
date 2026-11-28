@@ -78,6 +78,7 @@ export abstract class FightLoop {
 		return true;
 	}
 	protected syncActionOrder(ctx?: FightContex) {
+		this.removeUnavailableMonsterActions();
 		const msg: fightMsg = ['sort', this.processUnits.map((unit) => unit.uid)];
 		if (this.actions.some((action) => action.inserted)) msg.push(this.actionQueue.display());
 		if (ctx) ctx.msgs.push(msg);
@@ -355,8 +356,9 @@ export abstract class FightLoop {
 	protected refreshActionOrder(ctx?: FightContex) {
 		this.flushAttrs();
 		const before = this.actions.map((action) => action.id);
+		this.removeUnavailableMonsterActions();
 		this.sortRemainingActions();
-		if (this.actions.some((action, index) => action.id !== before[index])) {
+		if (this.actions.length !== before.length || this.actions.some((action, index) => action.id !== before[index])) {
 			this.syncActionOrder(ctx);
 		}
 	}
@@ -370,6 +372,16 @@ export abstract class FightLoop {
 	}
 	protected sortRemainingActions() {
 		this.actionQueue.sort((a, b) => this.compareProcessActions(a, b, false));
+	}
+
+	private removeUnavailableMonsterActions() {
+		for (const unit of new Set(this.processUnits)) {
+			if (this.skipMonsterThisTurn(unit)) this.actionQueue.removeUnit(unit);
+		}
+	}
+
+	private skipMonsterThisTurn(unit: FightUnit) {
+		return unit.isMonster() && (unit.inStatus('休息') || unit.isShieldBroken());
 	}
 
 	// return 0: 超时, 1: 正常结束
@@ -413,7 +425,7 @@ export abstract class FightLoop {
 	// protect指令下了需要重排序
 	sortUnitsByProcess(withInput = true) {
 		this.flushAttrs();
-		const all = this.fight.getAllUnits();
+		const all = this.fight.getAllUnits().filter(unit => !this.skipMonsterThisTurn(unit));
 		// all包括死亡单位，如果他中途被复活了，还在列表中，就可以行动；否则下个回合才能行动！
 		// 客户端渲染需要剔除死亡的
 		//sortByAttr(all, "speed", true);

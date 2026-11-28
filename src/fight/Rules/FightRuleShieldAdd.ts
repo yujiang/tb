@@ -1,3 +1,5 @@
+// 盾轴，每次破盾下一次盾的层数增加
+
 import { strict as assert } from 'node:assert';
 import { FightRule } from './FightRule';
 import type { RuleData } from '../Datas/RuleDatas';

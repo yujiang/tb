@@ -22,6 +22,7 @@ XlsUserData移除attackSkill、fbackSkill、supportSkill、ultimateSkill四个�
 | wugong?/neigong?/qinggong? | 继承MonsterData：分别引用passive表的格挡/减伤/闪避文案；省略补0，仅表现，不自动学习 |
 | grade? | 未填attr时必填，非负整数等级，如60、70；不是技能等级 |
 | diff? | 未填attr时必填，整数1～5；与单位所在表类型和grade精确匹配唯一属性行 |
+| dieStay | 仅monster：布尔值，默认false；真实死亡后dismiss离场，true保留尸体用于复活和守尸 |
 | aiId? | 怪物AI表ID，省略无AI；查找失败报错，每单位新建AI实例 |
 | ruleIds? | 怪物rule表ID数组，省略空；按顺序创建独立实例，不共享监听和计数 |
 | fightSummon? | 仅user：出战宠物summon表ID，省略不出战，0有效，可同时出现在summons中 |

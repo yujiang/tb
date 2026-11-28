@@ -7,7 +7,7 @@ import { FightUnit } from '../Unit/FightUnit';
 import { calcHurt, hitTest, mergeTableLevel, parryTest } from './Calc';
 import { getSkillData, SkillData } from '../Datas/SkillDatas';
 import { strict as assert } from 'node:assert';
-import { isDebugHit, isDebugMiss } from '../FightDebug';
+import { isDebugHit, isDebugMiss, isDebugParry } from '../FightDebug';
 import { getFightGlobalData } from '../Datas/FightGlobalData';
 
 export class FightSkill {
@@ -87,6 +87,7 @@ export class FightSkill {
 		return f.randomLess(this.getRand());
 	}
 
+	//近战还是远程攻击
 	getNoMove() {
 		return this.xls.nomove ?? 0;
 	}
@@ -205,28 +206,21 @@ export class FightSkill {
 	}
 
 	physicHitTest(f: Fight, defender: FightUnit) {
-		if (defender.isForbid('dodge')) return true;
-
 		if (isDebugMiss()) return false;
 
-		if (isDebugHit()) return true;
+		// 破盾 => forbid (“dodge”)
+		if (isDebugHit() || defender.isForbid('dodge') || this.xls.alwaysHit) return true;
 
-		if (this.xls.alwaysHit) return true;
-
-		// 70 = 100 - 30
 		const a = this.getAttack();
 		const d = defender.attr.physic.base;
 		return hitTest(f,a,d);
 	}
 
 	physicParryTest(f: Fight, attacker:FightUnit, defender: FightUnit): boolean {
-		if (!this.isPhysic() || !this.canParry()) return false;
+		if (!this.canParry() || defender.isForbid('parry')) return false;
 
-		if (defender.isForbid('parry')) {
-			return false;
-		}
+		if (isDebugParry()) return true;
 
-		// const pskill = defender.getParrySkill();
 		return parryTest(f, this.getAttack(), defender.attr.physic.base, defender.getParrySkill())
 	}
 

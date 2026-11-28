@@ -66,8 +66,10 @@ export class FightLoopPC extends FightLoop {
 		await Promise.resolve();
 		try {
 			while (this.canProcessTurn(turn) && this.processUnits?.length) {
-				const action = this.takeAction(),
-					unit = action.unit;
+				const action = this.takeAction();
+				if (!action) break;
+
+				const unit = action.unit;
 				this.ordinaryActionActive = !action.inserted;
 				if (action.inserted) {
 					const ctx = this.insertedContext(action);

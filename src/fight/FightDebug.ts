@@ -1,8 +1,10 @@
 export interface FightDebugData {
-	/** 默认false；物理攻击必定命中，不覆盖发动概率；不能闪避状态优先，hit和miss同时开启时miss优先。 */
+	/** 默认false；物理攻击必定命中，不覆盖发动概率；hit和miss同时开启时miss优先。 */
 	hit?: boolean;
-	/** 默认false；物理攻击必定未命中，优先于hit和alwaysHit，但不覆盖不能闪避状态；魔法不做物理命中判定。 */
+	/** 默认false；物理攻击必定未命中，优先于hit、alwaysHit与不能闪避状态；魔法不做物理命中判定。 */
 	miss?: boolean;
+	/** 默认false；强制招架成功，不覆盖技能noparry或防守者禁止parry（包括破盾眩晕）；仍先经过物理命中检查。 */
+	parry?: boolean;
 	/** 默认false；具备暴击判定资格的攻击与治疗必定暴击，沿用原暴击公式；招架成功及毒伤不判暴击。 */
 	crit?: boolean;
 	/** 默认false；已有连击或连招子技能必定发动，覆盖零概率；不创建未配置子技能，不绕过反应上限。 */
@@ -29,6 +31,10 @@ export function setFightDebug(data: FightDebugData = {}) {
 
 export function isDebugHit(): boolean {
 	return !!debug.hit;
+}
+
+export function isDebugParry(): boolean {
+	return !!debug.parry;
 }
 
 export function isDebugMiss(): boolean {

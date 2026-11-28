@@ -125,13 +125,13 @@ function setup(extra: Partial<BuffData> = {}) {
 	fight.createMap(3, 2);
 	const actor = new FightUnitUser(10, attr(), { name: '被嘲讽者' });
 	actor.setPos(0);
-	const friend = new FightUnitMonster(11, attr(), { name: '友方' });
+	const friend = new FightUnitMonster(11, attr(), { dieStay: true, name: '友方' });
 	friend.setPos(1);
-	const source = new FightUnitMonster(0, attr(), { name: '嘲讽来源零号' });
+	const source = new FightUnitMonster(0, attr(), { dieStay: true, name: '嘲讽来源零号' });
 	source.setPos(0);
-	const other = new FightUnitMonster(1, attr(50), { name: '低血敌人' });
+	const other = new FightUnitMonster(1, attr(50), { dieStay: true, name: '低血敌人' });
 	other.setPos(2);
-	const second = new FightUnitMonster(2, attr(), { name: '另一嘲讽来源' });
+	const second = new FightUnitMonster(2, attr(), { dieStay: true, name: '另一嘲讽来源' });
 	second.setPos(1);
 	const a = new FightSide(),
 		b = new FightSide();
@@ -406,7 +406,7 @@ test('taunt: ordinary classification tags do not impose targeting behavior', () 
 test('taunt: a replacement unit with the same ID does not replace the original source reference', () => {
 	const { fight, actor, source, other, add } = setup();
 	add();
-	const replacement = new FightUnitMonster(source.uid, attr(), { name: '同 ID 新单位' });
+	const replacement = new FightUnitMonster(source.uid, attr(), { dieStay: true, name: '同 ID 新单位' });
 	replacement.setFight(fight, source.side);
 	replacement.setPos(source.pos);
 	fight.getSide(source.side).units[0] = replacement;

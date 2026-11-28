@@ -134,8 +134,10 @@ export class FightLoopYanYu extends FightLoopOnline {
 					this.refreshActionOrder(ctx);
 					if (ctx) ctx.msgs.unshift(['actor', unit.uid, unit.getSpeed(), 'skill']);
 				} else if (this.automaticTurn === turn && this.processUnits?.length) {
-					const action = this.takeAction(),
-						unit = action.unit;
+					const action = this.takeAction();
+					if (!action) break;
+
+					const unit = action.unit;
 					// 显式 FightAI 可以选择主动技能；未配置 AI 的单位保留原自动普攻行为。
 					const input =
 						unit instanceof FightUnitMonster && unit.ai ? unit.input : undefined;

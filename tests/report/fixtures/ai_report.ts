@@ -79,6 +79,7 @@ export async function runAIReport(
 	initMonsters([
 		{
 			id: heroId,
+			dieStay: true,
 			name: '刀客',
 			attr: attributes(1200, 200, 100),
 			skills: [[heroSkill, 1]],
@@ -86,6 +87,7 @@ export async function runAIReport(
 		},
 		{
 			id: bossId,
+			dieStay: true,
 			name: '山贼首领',
 			attr: attributes(600, 80, 200),
 			skills: [

@@ -155,6 +155,8 @@ export class FightBuff extends FightStatic {
 		// 分担的伤害不再触发保护或反射。
 		return unit.isDied() || pending.cancelled || pending.source === 'share';
 	}
+
+	
 }
 
 // 具体子类的创建集中到工厂，这里保留原有导出路径。

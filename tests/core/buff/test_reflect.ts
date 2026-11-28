@@ -149,13 +149,13 @@ function setup(
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
-	const caster = new FightUnitMonster(0, attr(100), { name: '施法者' });
+	const caster = new FightUnitMonster(0, attr(100), { dieStay: true, name: '施法者' });
 	caster.setPos(0);
-	const enemy = new FightUnitMonster(3, attr(50), { name: '另一敌人' });
+	const enemy = new FightUnitMonster(3, attr(50), { dieStay: true, name: '另一敌人' });
 	enemy.setPos(1);
-	const holder = new FightUnitMonster(1, attr(150), { name: '镜面者' }, [[passiveId, 1]]);
+	const holder = new FightUnitMonster(1, attr(150), { dieStay: true, name: '镜面者' }, [[passiveId, 1]]);
 	holder.setPos(0);
-	const healer = new FightUnitMonster(2, attr(100), { name: '治疗者' });
+	const healer = new FightUnitMonster(2, attr(100), { dieStay: true, name: '治疗者' });
 	healer.setPos(1);
 	for (const id of [magicId, physicalId]) caster.addSkill(id, 1);
 	healer.addSkill(healId, 1);

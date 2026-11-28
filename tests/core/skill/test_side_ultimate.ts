@@ -39,7 +39,7 @@ function setup() {
 	const units = sides.map((side, index) => {
 		const attr = Object.assign(new FightAttr(), structuredClone(base.actor.attrOri));
 		attr.shield = 1;
-		const unit = new FightUnitMonster(10 + index, attr, { name: `阵营${index}` });
+		const unit = new FightUnitMonster(10 + index, attr, { dieStay: true, name: `阵营${index}` });
 		unit.addSkill(ultimate, 1);
 		unit.setUltimateSkill(ultimate);
 		unit.setPos(0);

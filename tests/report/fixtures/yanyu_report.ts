@@ -108,9 +108,9 @@ export async function runYanYuReport(
 	swordsman.setPos(0);
 	const heroine = new FightUnitUser(1, attributes(140, 20, 20, 100), { name: '女侠' });
 	heroine.setPos(1);
-	const blade = new FightUnitMonster(11, attributes(160, 20, 0, 150), { name: '刀客' });
+	const blade = new FightUnitMonster(11, attributes(160, 20, 0, 150), { dieStay: true, name: '刀客' });
 	blade.setPos(4);
-	const spear = new FightUnitMonster(12, attributes(150, 15, 0, 80), { name: '枪客' });
+	const spear = new FightUnitMonster(12, attributes(150, 15, 0, 80), { dieStay: true, name: '枪客' });
 	spear.setPos(3);
 	swordsman.addSkill(swordId, 1);
 	swordsman.setAttackSkill(swordId);

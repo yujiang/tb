@@ -92,8 +92,8 @@ function setup(type: 'topThreat' | 'topHealer', magic = false) {
 	const players = [0, 1, 2, 3].map(
 		(uid) => new FightUnitUser(uid, attributes(), { name: `玩家${uid}` }),
 	);
-	const boss = new FightUnitMonster(9, attributes(), { name: '处决者' });
-	const ally = new FightUnitMonster(10, attributes(), { name: '怪物队友' });
+	const boss = new FightUnitMonster(9, attributes(), { dieStay: true, name: '处决者' });
+	const ally = new FightUnitMonster(10, attributes(), { dieStay: true, name: '怪物队友' });
 	const a = new FightSide(),
 		b = new FightSide();
 	a.units.push(...players);

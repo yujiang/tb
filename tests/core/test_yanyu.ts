@@ -88,9 +88,9 @@ async function setup(cd?: number) {
 	a.setPos(0);
 	const b = new FightUnitUser(1, attr(150), { name: '乙' });
 	b.setPos(1);
-	const c = new FightUnitMonster(2, attr(100), { name: '丙' });
+	const c = new FightUnitMonster(2, attr(100), { dieStay: true, name: '丙' });
 	c.setPos(4);
-	const d = new FightUnitMonster(3, attr(50), { name: '丁' });
+	const d = new FightUnitMonster(3, attr(50), { dieStay: true, name: '丁' });
 	d.setPos(3);
 	a.addSkill(skillId, 1);
 	b.addSkill(skillId, 1);

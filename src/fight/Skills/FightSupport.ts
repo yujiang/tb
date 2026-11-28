@@ -1,3 +1,6 @@
+// 协站
+// 协站每个回合只触发一次，A攻击X，协站也同样攻击X
+
 import { FightContex } from '../Fight';
 import { FightUnit } from '../Unit/FightUnit';
 import { skillAttackFunc } from './Funcs/NomalSkill';

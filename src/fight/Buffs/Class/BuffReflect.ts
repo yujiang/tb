@@ -1,4 +1,7 @@
-// 默认反射魔法伤害给攻击者，治疗转移给随机存活敌人；自身不承受已转移的效果。
+// 反射：默认反射伤害给攻击者，治疗转移给随机存活敌人；自身不承受已转移的效果。
+// 所以反伤同时监听2个事件： beforeHurt, beforeHeal
+// 反射需要最先执行，prior应该最低（默认0），同时把 pending.cancelled = true，取消后续的调用链
+
 import { FightBuff } from '../FightBuff';
 import type {
 	FightUnit,

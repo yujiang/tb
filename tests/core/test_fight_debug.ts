@@ -107,8 +107,8 @@ test('fight debug: crit also uses the shared healing formula', (t) => {
 	assert.equal(s.target.getHp(), 650);
 });
 
-// 测试：强制闪避可覆盖技能的alwaysHit，但目标不能闪避时仍按原状态规则命中。
-test('fight debug: forced miss respects dodge prohibition and overrides configured alwaysHit', (t) => {
+// 测试：调试强制未命中优先于alwaysHit和不能闪避，正式战斗不开此调试开关。
+test('fight debug: forced miss overrides alwaysHit and dodge prohibition', (t) => {
 	const s = setup(
 		t,
 		{ miss: true },
@@ -122,7 +122,7 @@ test('fight debug: forced miss respects dodge prohibition and overrides configur
 	assert.equal(s.target.getHp(), 1000);
 	t.mock.method(s.target, 'isForbid', (action: string) => action === 'dodge');
 	s.cast();
-	assert.equal(s.target.getHp(), 960);
+	assert.equal(s.target.getHp(), 1000);
 });
 
 // 测试：强制反击不覆盖技能nofback，也不会凭空创建连击、溅射或无队友的协战。

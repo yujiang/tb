@@ -1,5 +1,7 @@
-// self回放全局最近攻击，any回放所选来源的最近行动。
-// 原技能的已学、费用和CD限制由内部回放处理，其他校验与结算复用普通流程。
+// 模仿：
+// 初级模仿： 使用上一个行动的友方的技能（normal,skill)。
+// 高级模仿： 使用任意id的上一个技能。
+// 不校验学会技能，不cost和添加cd
 import type { SkillFuncType } from '../SkillFuncType';
 
 export const mimicFunc: SkillFuncType = (attacker, defender, skill, ctx) => {

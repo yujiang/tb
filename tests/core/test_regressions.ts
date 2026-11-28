@@ -106,14 +106,14 @@ function pair(user = false, extraEnemy = false) {
 		b = new FightSide();
 	const u = user
 		? new FightUnitUser(1, attr(), { name: 'A' })
-		: new FightUnitMonster(1, attr(), { name: 'A' });
-	const v = new FightUnitMonster(2, attr(), { name: 'B' });
+		: new FightUnitMonster(1, attr(), { dieStay: true, name: 'A' });
+	const v = new FightUnitMonster(2, attr(), { dieStay: true, name: 'B' });
 	u.setPos(0);
 	v.setPos(0);
 	a.units.push(u);
 	b.units.push(v);
 	if (extraEnemy) {
-		const w = new FightUnitMonster(3, attr(), { name: 'C' });
+		const w = new FightUnitMonster(3, attr(), { dieStay: true, name: 'C' });
 		w.setPos(1);
 		b.units.push(w);
 	}
@@ -486,7 +486,7 @@ test('regression: followup chance is rolled once rather than squared', () => {
 });
 
 function addAlly(f: Fight) {
-	const healer = new FightUnitMonster(5, attr(), { name: 'healer' });
+	const healer = new FightUnitMonster(5, attr(), { dieStay: true, name: 'healer' });
 	healer.setFight(f, FightSideEnum.attack);
 	healer.setPos(1);
 	f.getSide(FightSideEnum.attack).units.push(healer);

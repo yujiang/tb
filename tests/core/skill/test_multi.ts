@@ -230,7 +230,7 @@ test('multi: sorted num two selects exactly two of three enemies', () => {
 	const third = new FightUnitMonster(
 		3,
 		Object.assign(new FightAttr(), structuredClone(other.attrOri)),
-		{ name: '第三敌人' },
+		{ dieStay: true, name: '第三敌人' },
 	);
 	third.setFight(fight, other.side);
 	fight.getSide(other.side).units.push(third);
@@ -290,7 +290,7 @@ test('multi: ineligible effect targets do not consume group slots', () => {
 	const third = new FightUnitMonster(
 		3,
 		Object.assign(new FightAttr(), structuredClone(other.attrOri)),
-		{ name: '第三敌人' },
+		{ dieStay: true, name: '第三敌人' },
 	);
 	third.setFight(fight, other.side);
 	fight.getSide(other.side).units.push(third);

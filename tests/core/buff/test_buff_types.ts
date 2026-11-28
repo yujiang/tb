@@ -65,8 +65,8 @@ function setup() {
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		123,
 	);
-	const attacker = new FightUnitMonster(1, attributes(), { name: '攻击方' });
-	const defender = new FightUnitMonster(2, attributes(), { name: '防守方' });
+	const attacker = new FightUnitMonster(1, attributes(), { dieStay: true, name: '攻击方' });
+	const defender = new FightUnitMonster(2, attributes(), { dieStay: true, name: '防守方' });
 	attacker.setPos(0);
 	defender.setPos(0);
 	const attackSide = new FightSide(),
@@ -461,7 +461,7 @@ test('passive grants leveled buffs during construction before fight binding', ()
 	initPassives([
 		passive(9511, { attack: { attack: 3 }, attackLevel: { attack: 1 }, addbuff: [[9510, 2]] }),
 	]);
-	const unit = new FightUnitMonster(10, attributes(), { name: '被动单位' }, [[9511, 3]]);
+	const unit = new FightUnitMonster(10, attributes(), { dieStay: true, name: '被动单位' }, [[9511, 3]]);
 	assert.equal(unit.findBuff(9510)?.getLevel(), 2);
 	assert.equal(unit.findBuff(9510)?.attacker, unit);
 	assert.equal(unit.attr.physic.base.attack, 35);

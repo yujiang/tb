@@ -130,6 +130,7 @@ function setup() {
 		},
 	]);
 	const data: MonsterData = {
+		dieStay: true,
 		id: monsterId,
 		name: '山贼',
 		character: 0,
@@ -281,7 +282,7 @@ test('monster side: a template-equipped AI attacks the generated rear doctor', (
 	doctorAttr.career = '医生';
 	initMonsters([
 		{ ...data, id: monsterId + 25, ai: { id: 1, type: 'target', career: '医生', pos: 'back' } },
-		{ id: monsterId + 26, name: '医生', attr: doctorAttr },
+		{ id: monsterId + 26, dieStay: true, name: '医生', attr: doctorAttr },
 	]);
 	initZhens([{ id: zhenId + 50, pos: [0, 6] }]);
 	const left = CreateMonsterSide([monsterId + 25], zhenId, allocateUid);

@@ -1,4 +1,4 @@
-// 治疗
+// 只merge fightUnit的一部分(attr)作为FightSkill
 
 import { Fight, FightContex } from '../Fight';
 import { FightUnit } from '../Unit/FightUnit';

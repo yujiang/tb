@@ -1,3 +1,5 @@
+// 普通技能
+
 import { BaseAttack, FightTypeAttr } from '../../FightAttr';
 import { FightUnit } from '../../Unit/FightUnit';
 import { afterHurt, afterSelfBuff } from './NoHurt';

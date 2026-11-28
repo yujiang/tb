@@ -204,7 +204,7 @@ test('client: passive-granted dieNotRemove buff stays synchronized through death
 	const { fight, loop, client, unit: healer, enemy } = setup();
 	const report = new FightReport(() => {});
 	report.bindFightLoop(loop);
-	const victim = new FightUnitMonster(2, healer.attrOri, { name: '携带被动的单位' }, [
+	const victim = new FightUnitMonster(2, healer.attrOri, { dieStay: true, name: '携带被动的单位' }, [
 		[passiveId, 1],
 	]);
 	victim.setPos(3);

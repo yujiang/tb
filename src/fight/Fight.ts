@@ -1204,4 +1204,5 @@ export class Fight {
 			this.Sides[side].onWin(this.xls.winReward, this.xls.winRecover);
 		}
 	}
+
 }

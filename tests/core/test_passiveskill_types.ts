@@ -77,8 +77,8 @@ function setup(passives: IdLevelArray) {
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		123,
 	);
-	const attacker = new FightUnitMonster(1, attributes(), { name: '被动单位' }, passives);
-	const defender = new FightUnitMonster(2, attributes(), { name: '目标' });
+	const attacker = new FightUnitMonster(1, attributes(), { dieStay: true, name: '被动单位' }, passives);
+	const defender = new FightUnitMonster(2, attributes(), { dieStay: true, name: '目标' });
 	attacker.setPos(0);
 	defender.setPos(0);
 	const attackSide = new FightSide(),
