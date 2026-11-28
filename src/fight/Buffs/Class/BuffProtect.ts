@@ -26,15 +26,7 @@ export class BuffProtect extends FightBuff {
 		}
 
 		const protector = this.attacker;
-		if (
-			!protector ||
-			protector === unit ||
-			protector.isDied() ||
-			protector.side !== unit.side ||
-			!ctx.fight.hasUnit(protector.uid)
-		) {
-			return;
-		}
+		if (!protector || protector.isDied()) return;
 
 		const damage = Math.max(0, Math.floor(pending.damage));
 		const share = Math.floor(damage * 0.5);

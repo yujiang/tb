@@ -3,6 +3,7 @@ node_modules/
 .pnpm-store/
 .test-build/
 .example-build/
+~$*.xlsx
 lib/
 bin-debug/
 !example/lib/
