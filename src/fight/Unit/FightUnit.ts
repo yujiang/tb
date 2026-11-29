@@ -30,11 +30,16 @@ import { getDebugHurtHpLimit } from '../FightDebug';
 import { createUnitDisplay } from './CreateUnitDisplay';
 import { strict as assert } from 'node:assert';
 import { getFightGlobalData } from '../Datas/FightGlobalData';
+import { FightAI } from '../AI/FightAI';
+import { createAI } from '../AI/AIFactory';
+import type { AIData } from '../Datas/AIDatas';
 
 export enum UnitType {
 	user,
+	soldier,
 	summon,
 	monster, //npc
+	tempSummon, // 玩家技能生成的自动攻击临时宠物，与普通宠物独立。
 }
 
 /** 完整监听参数，含首项unit；指定事件名即可推导后续参数。 */
@@ -92,6 +97,23 @@ export interface PendingHeal extends HealOptions {
 
 // 战斗单元
 export abstract class FightUnit {
+	private decisionAI: FightAI | undefined;
+	get ai(): FightAI | undefined {
+		return this.decisionAI;
+	}
+	set ai(value: FightAI | undefined) {
+		assert.ok(value === undefined || value instanceof FightAI, 'ai must be a FightAI');
+		if (this.decisionAI === value) return;
+
+		value?.bind(this); // 先确认新实例可绑定，失败时保留原 AI。
+		this.decisionAI?.unbind(this);
+		this.decisionAI = value;
+		this.attrDirty = true;
+	}
+	setAI(value?: FightAI | AIData) {
+		this.ai =
+			value instanceof FightAI ? value : value === undefined ? undefined : createAI(value);
+	}
 	// 约定这个uid按照序号递增，绝不重复
 	uid: number;
 	private _attr: FightAttr;
@@ -108,11 +130,13 @@ export abstract class FightUnit {
 
 	attrOri: FightAttr;
 	display: FightDisplay;
+	/** 默认false；怪物、战士、普通及临时宠物死亡后离场，true保留尸体供复活；玩家始终保留。 */
+	dieStay: boolean;
 
 	constructor(
 		id: number,
 		attr: FightAttr,
-		display: FightDisplayInput,
+		display: FightDisplayInput & { dieStay?: boolean },
 		passiveSkills: IdLevelArray = [],
 	) {
 		const g = getFightGlobalData()
@@ -124,6 +148,7 @@ export abstract class FightUnit {
 		this.attrOri.spHurtRate ??= g.spHurtRate;
 		this.attrOri.spOutputRate ??= g.spOutputRate;
 		this.display = createUnitDisplay(display);
+		this.dieStay = display.dieStay ?? false;
 		this.setPassiveSkills(passiveSkills);
 		this.calcAttr();
 	}
@@ -152,8 +177,13 @@ export abstract class FightUnit {
 		this.lastShieldBreakTurn = -1;
 		this.shieldMax = undefined;
 		this.speedRand = this.getSpeed() * (f.random() * 0.2 - 0.1);
+		this.ai?.bind(this);
+		this.ai?.startFight(this);
+		if (this.ai) this.attrDirty = true;
 	}
-	endFight() {}
+	endFight() {
+		this.ai?.unbind(this);
+	}
 	// 单位永久离场，不触发死亡、驱散或资源变化；本场实例不会再次使用。
 	leaveFight() {
 		this.input = null;
@@ -471,6 +501,8 @@ export abstract class FightUnit {
 	side: FightSideEnum;
 	setFight(fight: Fight, side: FightSideEnum) {
 		if (this.fight !== fight) {
+			this.inputAssignedTurn = -1;
+			this.lastAttackTarget = undefined;
 			this.used.clear();
 			this.skillUseCounts.clear();
 			this.skillTypeUseCounts.clear();
@@ -489,6 +521,21 @@ export abstract class FightUnit {
 	onDie(attacker: FightUnit, why: string, ctx: FightContex) {
 		this.die(ctx);
 		this.emitContext('die', ctx, attacker, why);
+		if (this.isMonster() || this.isSummon() || this.isSoldier()) {
+			this.dismissOnDie(attacker, ctx);
+		}
+	}
+	private dismissOnDie(attacker: FightUnit, ctx: FightContex) {
+		if (this.dieStay || !this.isDied() || ctx.fight.getUnitById(this.uid) !== this) {
+			return;
+		}
+
+		// 死亡监听可能已复活或移除单位；正常离场保留当前受伤上下文供后续反应链使用。
+		const defender = ctx.defend;
+		const started = ctx.actionStarted;
+		ctx.fight.exeDismiss(attacker, this.uid, ctx);
+		ctx.defend = defender;
+		ctx.actionStarted = started;
 	}
 	die(ctx?: FightContex) {
 		this.dead = true;
@@ -517,8 +564,21 @@ export abstract class FightUnit {
 	isUser() {
 		return UnitType.user == this.type;
 	}
+	isSoldier() {
+		return UnitType.soldier == this.type;
+	}
+	isUserOrSoldier() {
+		return this.isUser() || this.isSoldier();
+	}
+
 	isUserSummon() {
 		return UnitType.summon == this.type;
+	}
+	isTempSummon() {
+		return UnitType.tempSummon == this.type;
+	}
+	isSummon() {
+		return this.isUserSummon() || this.isTempSummon();
 	}
 	isMonster() {
 		return UnitType.monster == this.type;
@@ -596,7 +656,40 @@ export abstract class FightUnit {
 		return this.isUser() || this.isUserSummon();
 	}
 
-	input: FightInput;
+	private storedInput: FightInput;
+	private inputAssignedTurn = -1;
+	get input(): FightInput {
+		return this.storedInput;
+	}
+	set input(value: FightInput) {
+		this.storedInput = value;
+		this.inputAssignedTurn = this.fight?.turn ?? -1;
+	}
+	/** 只读本轮赋值的输入；本地输入可省略turn，但旧回合残留或显式旧turn均不作为当前意图。 */
+	getCurrentInput(turn: number): FightInput | undefined {
+		if (this.inputAssignedTurn !== turn || (this.input?.turn !== undefined && this.input.turn !== turn)) {
+			return undefined;
+		}
+
+		return this.input;
+	}
+
+	/** 最近一次已发动直接攻击的实际敌方目标UID；跨回合保留，非攻击行动不覆盖，新Fight清空。 */
+	lastAttackTarget: number | undefined;
+
+	// 当前input普通技能的目标
+	getCurrentInputNormalTarget(turn : number): number | undefined {
+		const input = this.getCurrentInput(turn);
+		if (!input) {
+			return ;
+		}
+		if (input.cmd === FightCmdEnum.attack ||
+			input.cmd === FightCmdEnum.none ||
+			(input.cmd === FightCmdEnum.skill && this.findSkill(input.skill)?.getFunc() === 'normal')){
+			return input.target ;
+		}
+	}
+
 	// 回合前处理, buff，盾0回盾
 	processBeforeTurn(turn: number, ctx: FightContex) {
 		if (
@@ -658,6 +751,10 @@ export abstract class FightUnit {
 	}
 	// 仅决策普通行动，不推进输入次数或触发输入周期Buff。
 	getActionInput(turn: number, ctx: FightContex, automatic = false): FightInput {
+		if (this.ai) {
+			return { ...(this.ai.waitInput(this, turn, ctx) ?? { cmd: FightCmdEnum.none }) };
+		}
+
 		return { ...(this.input ?? { cmd: FightCmdEnum.none }) };
 	}
 
@@ -978,7 +1075,9 @@ export abstract class FightUnit {
 
 	}
 
-	protected modifyAttr(attr: FightAttr) {}
+	protected modifyAttr(attr: FightAttr) {
+		this.ai?.modifyAttr(this, attr);
+	}
 
 	addBuff(
 		attacker: FightUnit,
@@ -1197,6 +1296,7 @@ export abstract class FightUnit {
 	addUsed(key: string, num = 1) {
 		this.used.set(key, (this.used.get(key) ?? 0) + num);
 	}
+
 }
 
 // descend降序

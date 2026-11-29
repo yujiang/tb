@@ -7,7 +7,6 @@ export interface HpAxisLine {
 	buff: IdLevel;
 }
 
-
 // 模板只放配置，每次生成怪物都创建新规则实例，不共享计数、阶段或监听。
 export type RuleData = {
 	/** 规则类型，必填字符串；内置hp血轴、turn回合轴、hurt受伤轴、shieldAdd破盾后增加回满层数；未知类型工厂报错，字段统一平铺便于XLS配置。 */
@@ -24,9 +23,10 @@ export type RuleData = {
 	skill?: number;
 	/** turn的固定行动插入位置；支持first/last/random/afterSelf；显式配置时优先于speedRate，省略时按speedRate排序；同步客户端行动条，hp/hurt忽略。 */
 	pos?: InsertActionPos;
+	/** turn的插入回合开关；省略/false插入触发时的本回合，true插入下回合已排定队列，pos/speedRate均作用于所选队列；周期仍按当前全局回合判断，每个触发回合最多安排一次，执行时复验技能资格；其他规则忽略。 */
+	nextTurn?: boolean;
 	/** turn的行动速度倍率，非负有限数，缺省1，0有效；仅pos省略时使用，按当前getSpeedOrder()×倍率排序，速度变化重排剩余行动；不修改单位速度，不推进额外输入或集气；hp/hurt忽略。 */
 	speedRate?: number;
 	/** shieldAdd规则必填，每次破盾增加的上限层数，新的上限为初始盾层数加上此值乘破盾次数，正安全整数，无缺省值；其他规则忽略。 */
 	shieldAdd?: number;
 };
-

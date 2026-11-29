@@ -1369,6 +1369,25 @@
     "skillProp": 4,
     "action": "$N运气使出{技能}，四股劲力交汇成旋，向$n疾涌而去！"
   },
+  "1057": {
+    "id": 1057,
+    "name": "召唤灵狐",
+    "desc": "从summon表召唤临时灵狐，保留普通宠物；优先攻击主人本次攻击输入目标，其次上次攻击目标，均无效则随机。",
+    "func": "tempSummon",
+    "magic": true,
+    "nomove": 1,
+    "rand": 1,
+    "sel": {
+      "target": 0
+    },
+    "cost": {
+      "mp": 5
+    },
+    "cd": 0,
+    "attack": {},
+    "final": {},
+    "tempSummon": 9002
+  },
   "1093": {
     "id": 1093,
     "name": "普通反击",

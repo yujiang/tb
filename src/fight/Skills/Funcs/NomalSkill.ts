@@ -11,6 +11,7 @@ import { trySupport } from '../FightSupport';
 import { multiFunc } from './Multi';
 import { isDebugReaction } from '../../FightDebug';
 import { canAttackSkill } from '../AttackChecks';
+import type { FightUnitUser } from '../../Unit/FightUnitUser';
 
 export type AttackReaction = 'next' | 'combo' | 'kill' | 'fback' | 'support';
 
@@ -105,6 +106,9 @@ export function skillAttack(
 	const damageRate = options.useSkill
 		? options.useSkill()
 		: attacker.recordSkillUse(skill, ctx, reaction ?? 'normal');
+	if (!reaction && options.mainTarget !== false && defender.side !== attacker.side) {
+		attacker.lastAttackTarget = defender.uid;
+	}
 
 	// 陷阱需要先表现接近目标的出手动作；正常路径仍在命中后通知，且同一攻击只发一次。
 	let started = false;

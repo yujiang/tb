@@ -20,12 +20,13 @@
 | passive | 原有3条及回风剑意、护体真气、掠水步共6条 | PassiveData；装配协战及附加Buff、速度、魔法属性 |
 | ai | 攻击敌方法师、自疗、压制敌方输出 | AIData；职业、血量条件、贡献榜选人 |
 | rule | 半血振奋、两回合摄魂、受击三次还手 | RuleData；血轴、回合轴、受伤轴 |
-| attr | user/summon/monster各3套，等级60/70、难度1/2/3 | 显式attr或type+grade+diff组合查找 |
+| attr | user/summon/monster/soldier各3套，等级60/70、难度1/2/3 | 显式attr或type+grade+diff组合查找 |
 | monster | 山贼刀手、山贼术士、山贼医师 | 怪物模板，引用属性、技能、被动、AI和规则 |
-| user | 刀客、方士、医者 | 玩家初始模板，不是宿主存档或角色成长系统 |
+| user | 刀客、方士、医者及佣兵队长8004 | 玩家初始模板，不是宿主存档或角色成长系统 |
+| [soldier](soldier.xlsx) | 9101佣兵刀客、9102佣兵术士、9103佣兵医者 | XlsSoldierData；AI、属性、学习与装配，运行属性type=soldier |
 | summon | 灵狼、灵狐、药灵 | 召唤物初始模板，主人由组队时绑定 |
 | zhen | 前锋阵、纵列阵、三角阵 | ZhenData，mapsize=[5,5]，站位按5×5展开 |
-| side | 三人冒险队、山贼巡逻队、携宠小队、单人冒险队 | 11004为单人刀客，自动带灵狼；ids整组同类型 |
+| side | 三人冒险队、山贼巡逻队、携宠小队、单人冒险队 | 11004为单人刀客；11005为佣兵队长，按user.zhen带两名战士及灵狼；ids整组同类型 |
 | fight | 切磋、山道遭遇、决战 | 单场FightData，只含逃跑和奖惩配置 |
 | fight_global | PC、西游、烟雨测试 | 进程共享规则预设，启动时选一套 |
 | fight_const | 默认常量、怒气测试、快速集气 | FightConstData，启动时选一套 |
@@ -122,6 +123,14 @@ fight.createSide(attack, defend);
 
 ## 示例组合
 
+阵法示例：`zhen=10004`“健步法术阵”，`pos=[10,11,12]`、`zhenSkill=3002`、`zhenLevel=2`、`posSkills=[3003,0,0]`。占主阵位的单位都获得2级健步（该被动为固定速度+5）；只有槽位0额外获得1级法术精通（魔法攻击+10），宠物不继承阵法加成。
+
+- 单人队11006引用玩家8005，玩家配置`zhen=10004`、`zhenPos=[2,0,1]`及两名战士；玩家、战士依次站在12、10、11，第一名战士获得位置被动。
+- 多人队11007配置`zhen=10004`、`zhenPos=[1,2,0]`，成员8001、8002、8003依次站在11、12、10，医者获得位置被动。
+- `zhenPos`填阵法`pos`的下标，空白默认`[0,1,2,...]`。单人读user列，多人及怪物读side列；普通宠物仍找主人邻位。
+
+试玩单人阵法：`npm run fmud -- 12001 11006 11002 --no-color`；多人阵法将11006改为11007。
+
 可用于 `fmud fightId [aside] [dside] [seed]` 的组合：
 
 | 战斗ID | 攻方队伍 | 守方队伍 | 场景 |
@@ -133,7 +142,7 @@ fight.createSide(attack, defend);
 
 fmud最多允许一边user队；两边monster自动打完，不等待输入或绘制。此限制只属于试玩宿主，不改变底层库允许双方玩家控制的能力。共享fight_global和常量预设由.env配置。
 
-3个阵法均使用mapsize=[5,5]，无需手动createMap。fight_global的loopType区分循环：13001=pc、13002=west、13003=yanyu。宿主调用createFightLoop(fight)创建对应FightLoop，fmud已接入；.env的FMUD_GLOBAL_ID选择这套共享配置，不把循环类型放入单场fight行。常量预设默认14001。全体破盾开关示例只展示配置，本套单位没有配盾和大招，不会自动触发大招。
+4个阵法均使用mapsize=[5,5]，无需手动createMap。fight_global的loopType区分循环：13001=pc、13002=west、13003=yanyu。宿主调用createFightLoop(fight)创建对应FightLoop，fmud已接入；.env的FMUD_GLOBAL_ID选择这套共享配置，不把循环类型放入单场fight行。常量预设默认14001。全体破盾开关示例只展示配置，本套单位没有配盾和大招，不会自动触发大招。
 
 单场 `FightData` 不包含队伍、地图、循环类型和共享全局字段。奖惩数字的含义由宿主定义，库不会把示例奖励数值自动当作金币。
 

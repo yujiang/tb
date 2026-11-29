@@ -10,6 +10,7 @@ import { multiFunc } from './Funcs/Multi';
 import { observeFunc } from './Funcs/Observe';
 import { entrustFunc } from './Funcs/Entrust';
 import { mimicFunc } from './Funcs/Mimic';
+import { tempSummonFunc } from './Funcs/TempSummon';
 
 export type SkillFuncType = (
 	attacker: FightUnit,
@@ -26,6 +27,7 @@ const SkillFuncMap: Record<string, SkillFuncType> = {
 	observe: observeFunc,
 	entrust: entrustFunc,
 	mimic: mimicFunc,
+	tempSummon: tempSummonFunc,
 };
 
 // ignoreCostCD由可信执行指令传入，只作用于本次技能调用，不影响外层模仿自身费用/CD。
@@ -54,6 +56,9 @@ export function skillFunc(
 	}
 
 	const f = ctx.fight;
+	if (skill.getFunc() === 'tempSummon' && (skill.isMulti() || !f.canTempSummon(attacker, skill.getXls().tempSummon))) {
+		return false;
+	}
 	if (skill.isMimicAny() && skill.isMulti()) {
 		attacker.hintClient('高级模仿只能选择一个行动来源');
 		return false;

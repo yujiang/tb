@@ -22,6 +22,9 @@ export class FightRuleTurn extends FightRule {
 	get speedRate() {
 		return this.xls.speedRate ?? 1;
 	}
+	get nextTurn() {
+		return this.xls.nextTurn ?? false;
+	}
 	constructor(xls: RuleData) {
 		super(xls);
 		const { everyTurn, skill } = xls;
@@ -59,7 +62,7 @@ export class FightRuleTurn extends FightRule {
 			const input = { cmd: FightCmdEnum.skill, skill: this.skill };
 			if (
 				ctx.fight.checkPC(unit, input) &&
-				ctx.fight.insertAction(unit, input, this.pos, this.speedRate, ctx)
+				ctx.fight.insertAction(unit, input, this.pos, this.speedRate, ctx, this.nextTurn)
 			) {
 				this.selectedTurn = turn;
 			}

@@ -1,18 +1,19 @@
+// 烟雨江湖
+// 对位自动普攻自动打, 玩家只需要按技能，技能可以设定为自动释放，一旦满足条件就放。
+// 技能不排序，不进入行动条，一按就立即释放（这个要严格检查是否可放）。
+// 但是有可能在动画中，a,b同时按了技能，还是有一个技能队列在。
+
 import { setImmediate } from 'node:timers/promises';
 import { FightContex } from '../Fight';
 import { FightCmdEnum, FightInput } from '../struct';
 import { FightLoopOnline } from './FightLoopOnline';
 import { FightUnitMonster } from '../Unit/FightUnitMonster';
+import { FightUnitTempSummon } from '../Unit/FightUnitTempSummon';
 import type { FightUnit } from '../Unit/FightUnit';
-
-// 烟雨江湖
-// 对位自动普攻自动打, 玩家只需要按技能
-// 技能不排序，不进入行动条，一按就立即释放（这个要严格检查是否可放）。
-// 但是有可能在动画中，a,b同时按了技能，还是有一个技能队列在。
 
 export class FightLoopYanYu extends FightLoopOnline {
 	private accepting = false;
-	private skills: { id: number; input: FightInput }[] = [];
+	private skills: { id: number; input: FightInput; automatic?: boolean }[] = [];
 	private running: Promise<void> | undefined;
 	private automaticTurn: number | undefined;
 
@@ -48,7 +49,7 @@ export class FightLoopYanYu extends FightLoopOnline {
 		}
 
 		this.fight.resolveAction(() => {
-			this.allInput(turn, ctx)
+			this.allInput(turn, ctx);
 		});
 		this.accepting = !this.fight.isEnd();
 		return 1; // 自动普攻不等待玩家收齐指令。
@@ -77,7 +78,34 @@ export class FightLoopYanYu extends FightLoopOnline {
 		}
 	}
 
-	private canCast(id: number, input: FightInput, execution = false): boolean {
+	private isPlayerSide(unit: FightUnit): boolean {
+		return this.fight.getSideUnits(unit.side).some((member) => member.isUser());
+	}
+	private enqueueAutoSkills(turn: number) {
+		if (!this.canProcessTurn(turn) || !this.accepting) {
+			return;
+		}
+
+		for (const unit of this.fight.getAllUnits()) {
+			if (!this.isPlayerSide(unit)) continue;
+
+			for (const skill of unit.skills.values()) {
+				const input: FightInput = { cmd: FightCmdEnum.skill, skill: skill.getId(), turn };
+				if (
+					this.skills.some(
+						(entry) => entry.id === unit.uid && entry.input.skill === input.skill,
+					)
+				) {
+					continue;
+				}
+
+				if (this.canCast(unit.uid, input, false, true)) {
+					this.skills.push({ id: unit.uid, input, automatic: true });
+				}
+			}
+		}
+	}
+	private canCast(id: number, input: FightInput, execution = false, automatic = false): boolean {
 		const fight = this.fight;
 		if (
 			!this.canProcessTurn() ||
@@ -90,7 +118,13 @@ export class FightLoopYanYu extends FightLoopOnline {
 		}
 
 		const unit = fight.getUnitById(id);
-		if (!unit?.needInput()) return false;
+		if (!unit || (!automatic && !unit.needInput())) {
+			return false;
+		}
+
+		if (automatic && (!this.isPlayerSide(unit) || !unit.findSkill(input.skill)?.isAutoUse())) {
+			return false;
+		}
 
 		if (unit.isDied()) {
 			unit.hintClient('已死亡，行动跳过');
@@ -103,6 +137,8 @@ export class FightLoopYanYu extends FightLoopOnline {
 		}
 
 		const checkedInput = execution ? fight.prepareActionInput(unit, input) : input;
+		if (automatic) return fight.checkPC(unit, checkedInput);
+
 		if (!fight.checkInput(unit, checkedInput)) return false;
 
 		const cost = unit.findSkill(input.skill).getCost();
@@ -128,7 +164,7 @@ export class FightLoopYanYu extends FightLoopOnline {
 				if (queued) {
 					activeUnit = this.fight.getUnitById(queued.id);
 					activeInput = queued.input;
-					if (!this.canCast(queued.id, queued.input, true)) continue;
+					if (!this.canCast(queued.id, queued.input, true, queued.automatic)) continue;
 					const unit = this.fight.getUnitById(queued.id);
 					ctx = this.fight.processUnit(unit, queued.input);
 					this.refreshActionOrder(ctx);
@@ -143,7 +179,7 @@ export class FightLoopYanYu extends FightLoopOnline {
 						unit instanceof FightUnitMonster && unit.ai ? unit.input : undefined;
 					ctx = action.inserted
 						? this.insertedContext(action)
-						: unit.getExtraActions().length
+						: unit instanceof FightUnitTempSummon || unit.getExtraActions().length
 							? this.freshInputContext(action, true)
 							: this.fight.processUnit(unit, input ?? { cmd: FightCmdEnum.attack });
 					this.finishAction(action, ctx);
@@ -156,6 +192,7 @@ export class FightLoopYanYu extends FightLoopOnline {
 				if (ctx) {
 					this.bcMsg(ctx.msgs);
 					await this.waitDrawOver();
+					if (ctx.actionStarted) this.enqueueAutoSkills(turn);
 				}
 			}
 			if (this.automaticTurn === turn || this.fight.isEnd()) {

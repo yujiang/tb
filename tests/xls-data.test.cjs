@@ -6,7 +6,7 @@ const path = require('node:path');
 const tb = require('../bin-debug');
 const { exportXlsOnce } = require('../bin-debug/tools/xls/watch_xls');
 const root = path.resolve(__dirname, '..');
-const names = ['skill', 'buff', 'passive', 'ai', 'rule', 'attr', 'monster', 'user', 'summon', 'zhen', 'side', 'fight', 'fight_global', 'character'];
+const names = ['skill', 'buff', 'passive', 'ai', 'rule', 'attr', 'monster', 'user', 'summon', 'soldier', 'zhen', 'side', 'fight', 'fight_global', 'character'];
 const readTables = folder => Object.fromEntries(names.map(name => [name, JSON.parse(fs.readFileSync(path.join(folder, `${name}_xls.json`), 'utf8'))]));
 
 function register(data) {
@@ -66,7 +66,7 @@ test('xls data: all workbooks export coherent linked templates', async (t) => {
 	const data = readTables(folder);
 	assert.deepEqual(data, readTables(path.join(root, 'resource/assets/json')));
 	const ref = (table, id) => assert.ok(data[table][id], `Unknown ${table}: ${id}`);
-	for (const type of ['user', 'monster', 'summon']) {
+	for (const type of ['user', 'monster', 'summon', 'soldier']) {
 		for (const unit of Object.values(data[type])) {
 			if (unit.character !== undefined) ref('character', unit.character);
 			for (const field of ['wugong', 'neigong', 'qinggong']) {
@@ -166,7 +166,7 @@ function exampleBattle(data) {
 test('xls data: examples cover implemented functions, buff classes and timing modes', () => {
 	const data = readTables(path.join(root, 'resource/assets/json'));
 	const funcs = new Set(Object.values(data.skill).map(row => row.func ?? 'normal'));
-	for (const func of ['normal', 'heal', 'poison', 'relife', 'nohurt', 'observe', 'entrust', 'mimic']) assert.ok(funcs.has(func), func);
+	for (const func of ['normal', 'heal', 'poison', 'relife', 'nohurt', 'observe', 'entrust', 'mimic', 'tempSummon']) assert.ok(funcs.has(func), func);
 	const classes = new Set(Object.values(data.buff).map(row => row.class));
 	for (const type of ['buqu', 'relife', 'taunt', 'reflect', 'rest', 'protect', 'trap', 'damageByUse']) assert.ok(classes.has(type), type);
 	const states = new Set(Object.values(data.buff).flatMap(row => row.status));
@@ -221,6 +221,13 @@ test('xls data: every configured skill executes with its prerequisites', async (
 				return;
 			}
 
+			if (row.func === 'tempSummon') {
+				let uid = 1000;
+				tb.initFightXls(data, () => uid++, () => fight.random());
+				const owner = tb.createSideByXls(11004).units[0];
+				for (const [id, factory] of owner.tempSummons) actor.tempSummons.set(id, factory);
+			}
+
 			let target = row.sel.target === 0 ? actor : row.sel.target === 2 ? allies[1] : enemies[0];
 			if (row.sel.target === tb.TargetSelectEnum.duiwei) {
 				target = fight.selectMainTarget(actor, actor.findSkill(row.id));
@@ -238,6 +245,7 @@ test('xls data: every configured skill executes with its prerequisites', async (
 			const previousHp = target.getHp();
 			const result = fight.executeUnit(actor, { cmd: tb.FightCmdEnum.skill, skill: row.id, target: target.uid });
 			assert.ok(result?.actionStarted, row.name);
+			if (row.func === 'tempSummon') assert.ok(fight.getTempSummon(actor), row.name);
 			if (row.rand === 1) assert.ok(actor.getSkillUseCount(row.id) > 0, row.name);
 			if (row.func === 'heal' || row.func === 'relife') assert.ok(target.getHp() > previousHp, row.name);
 			if (row.func === 'poison') assert.ok(target.getHp() < previousHp, row.name);
@@ -279,7 +287,9 @@ test('xls data: template examples instantiate and execute real skills', () => {
 			const second = makeSide(data, row, allocateUid);
 			assert.notStrictEqual(first.units[0].attr.point, second.units[0].attr.point);
 			const pets = row.type === 'user' ? row.ids.filter(id => data.user[id].fightSummon !== undefined).length : 0;
-			assert.equal(first.units.length, row.ids.length + pets);
+			const soldiers = row.type === 'user' && row.ids.length === 1 ? (data.user[row.ids[0]].fightSoldiers ?? []).length : 0;
+			assert.equal(first.units.length, row.ids.length + pets + soldiers);
+			assert.equal(first.units.filter(unit => unit.isSoldier()).length, soldiers);
 			assert.equal(new Set([...first.units, ...second.units].map(unit => unit.uid)).size, first.units.length * 2);
 		}
 		const fight = new tb.Fight(12001, data.fight[12001], 0);

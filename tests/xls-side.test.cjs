@@ -253,3 +253,24 @@ test('xls side: homogeneous monster sides instantiate independent behavior', () 
 	data.side[11002].ids = [8001];
 	assert.throws(() => create(data, 11002), /Unknown monster/);
 });
+
+// 重初始化表格依赖后，已有队伍的宠物和战士工厂仍使用创建该队伍时的模板及UID分配器。
+test('xls side: deferred companion factories keep their original creation context', () => {
+	const original = tables();
+	let uid = 10;
+	tb.initFightXls(original, () => uid++, () => 0.5);
+	const side = tb.createSideByXls(11005);
+	const owner = side.units.find(unit => unit.isUser());
+	const replacement = tables();
+	replacement.summon[9002].name = '另一组模板';
+	replacement.soldier[9101].name = '另一组战士';
+	tb.initFightXls(replacement, () => { throw new Error('不应使用后来的UID分配器'); }, () => 0.5);
+	const temp = owner.tempSummons.get(9002)();
+	const reserve = owner.summons.get(9002)();
+	const soldier = owner.soldiers.get(9101)();
+	assert.equal(temp.getName(), original.summon[9002].name);
+	assert.equal(reserve.getName(), original.summon[9002].name);
+	assert.equal(soldier.getName(), original.soldier[9101].name);
+	assert.deepEqual([temp.uid, reserve.uid, soldier.uid], [14, 15, 16]);
+	assert.ok([temp, reserve, soldier].every(unit => unit.fight === undefined));
+});

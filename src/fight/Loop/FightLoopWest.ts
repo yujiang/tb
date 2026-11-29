@@ -1,3 +1,6 @@
+// 梦幻西游
+// 网游的常规流程, 指令全部下完,统一处理
+
 import { setTimeout as delay } from 'node:timers/promises';
 import { FightContex } from '../Fight';
 import { FightInput } from '../struct';
@@ -5,12 +8,13 @@ import { FightUnit } from '../Unit/FightUnit';
 import { FightLoopOnline } from './FightLoopOnline';
 import { FightUnitMonster } from '../Unit/FightUnitMonster';
 
-// 梦幻西游
-// 网游的常规流程, 指令全部下完,统一处理
-
 export class FightLoopWest extends FightLoopOnline {
 	loopUnits: FightUnit[];
 	private inputOrderReady = false;
+	override nextTurn() {
+		this.inputOrderReady = false;
+		return super.nextTurn();
+	}
 
 	override sortUnitsByProcess(withInput = true) {
 		this.inputOrderReady = withInput;

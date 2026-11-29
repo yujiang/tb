@@ -143,6 +143,7 @@ export class FightMud extends FightReport {
 				);
 				return true;
 			case 'sort':
+			case 'sortNext':
 				return true;
 			case 'actor':
 				this.pending.length = 0;

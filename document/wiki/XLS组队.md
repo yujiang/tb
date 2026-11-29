@@ -10,7 +10,7 @@
 
 ## XlsUnitData / XlsUserData
 
-继承MonsterData中的id、展示、学习、装配及extraAction字段，详见[怪物与行为](./怪物与行为.md)。AI、规则、固定输入与extraAction只应用到怪物；玩家/宠物共用技能、被动与装配流程。
+继承MonsterData中的id、展示、学习、装配及extraAction字段，详见[怪物与行为](./怪物与行为.md)。AI应用于怪物与战士，规则、固定输入与extraAction仍只由怪物入口展开；玩家、战士与宠物共用技能、被动及装配流程。
 
 XlsUserData移除attackSkill、fbackSkill、supportSkill、ultimateSkill四个直接装配字段，user表中也不提供这些列，仍允许被动装配。summon保留这些可选字段，当前示例填0；monster维持模板装配。
 
@@ -22,10 +22,13 @@ XlsUserData移除attackSkill、fbackSkill、supportSkill、ultimateSkill四个�
 | wugong?/neigong?/qinggong? | 继承MonsterData：分别引用passive表的格挡/减伤/闪避文案；省略补0，仅表现，不自动学习 |
 | grade? | 未填attr时必填，非负整数等级，如60、70；不是技能等级 |
 | diff? | 未填attr时必填，整数1～5；与单位所在表类型和grade精确匹配唯一属性行 |
-| dieStay | 仅monster：布尔值，默认false；真实死亡后dismiss离场，true保留尸体用于复活和守尸 |
-| aiId? | 怪物AI表ID，省略无AI；查找失败报错，每单位新建AI实例 |
+| dieStay | monster、soldier及summon（含临时宠物）：布尔值，默认false；真实死亡后dismiss离场，true保留尸体用于复活和守尸；玩家忽略 |
+| aiId? | 怪物或战士的AI表ID，省略无AI并回退普通攻击；查找失败报错，每单位新建AI实例 |
 | ruleIds? | 怪物rule表ID数组，省略空；按顺序创建独立实例，不共享监听和计数 |
 | fightSummon? | 仅user：出战宠物summon表ID，省略不出战，0有效，可同时出现在summons中 |
+| fightSoldiers? | 仅user：soldier表ID数组，省略空，0有效，可重复并生成独立UID；只在该方为单人user时按序上场，多人忽略 |
+| zhen? | 仅user：单人共享阵法ID，0有效；首位给玩家，后续给fightSoldiers；省略沿用side.zhen，多人忽略，地图尺寸也取实际阵法 |
+| zhenPos? | 仅user：单人队按玩家、fightSoldiers顺序指定阵法槽位下标，省略为[0,1,2,...]；使用实际阵法，独立于side.zhenPos，多人忽略 |
 | summons? | 仅user：可替换宠物ID数组，省略空；每个ID必须存在，初始仅生成fightSummon，其余注册按需创建工厂；每只本场只出战一次 |
 
 显式attr时单位的grade/diff不参与属性选择，战斗等级使用属性行grade。每次展开都创建独立FightAttr及嵌套对象，不修改表格行。
@@ -38,7 +41,23 @@ XlsUserData移除attackSkill、fbackSkill、supportSkill、ultimateSkill四个�
 | name? | 编辑用说明，不参与战斗 |
 | type | 必填user或monster，整队只查询这一类单位表，不支持summon队或混填 |
 | ids | 必填模板ID数组，允许重复模板，但运行UID必须各自独立 |
-| zhen | 必填阵法ID，读取mapsize和pos；按ids顺序分配主人/怪物pos，阵位数量不足报错 |
+| zhen | 必填阵法ID，读取mapsize和pos；多人玩家/怪物按ids排序，单人user可被user.zhen覆盖；阵位数量不足报错 |
+| zhenPos? | 多人玩家与怪物队按ids顺序指定阵法槽位下标，省略为[0,1,2,...]；单人user使用user.zhenPos |
+
+## ZhenData
+
+| 字段 | 含义、范围与默认 |
+| --- | --- |
+| id | 阵法ID，0有效 |
+| mapsize? | 地图[宽,高]，正安全整数；XLS入口必填，旧MonsterSide入口可省略 |
+| pos | 槽位对应的地图位置，位置为y*nx+x；XLS按zhenPos选择槽位，旧MonsterSide直接取前N项 |
+| zhenSkill? | 阵法公共被动ID，省略或0不附加；XLS中占主阵位的玩家、战士及怪物获得，宠物不继承 |
+| zhenLevel? | 公共被动等级，非负整数，省略为1，显式0级有效 |
+| posSkills? | 与pos下标一一对应的额外被动ID，固定1级；省略、缺少对应项或0均无位置被动 |
+
+例如`pos=[6,4,0]`、`zhenPos=[2,0,1]`，三个单位依次放在地图位置`0、6、4`，分别获得`posSkills[2]、posSkills[0]、posSkills[1]`。映射填写时须覆盖成员数，实际使用项必须是非负安全整数且小于pos长度，选出的位置不能重复或越界；多余映射项忽略。宠物只避让实际选中的主阵位。
+
+`createUnit`在初始化时依次合并模板被动、zhenSkill和当前槽位被动，统一走原有被动流程，保留模板显式装配的优先级，不修改表格配置。战士的延迟工厂保留其槽位被动；普通、备用及临时宠物均不继承阵法被动。旧`MonsterSide`入口仍只使用站位。
 
 阵法 `mapsize:[宽,高]` 在XLS组队入口必填，两个元素都是正安全整数，如[5,5]，支持非正方形。生成的FightSide持有尺寸副本，原表后续修改不改变已有队伍。Fight.createSide要求双方尺寸一致；没有地图则自动建图，有地图则校验尺寸；都不带mapsize的旧FightSide仍沿用原行为。
 
@@ -52,7 +71,7 @@ XlsUserData移除attackSkill、fbackSkill、supportSkill、ultimateSkill四个�
 | --- | --- |
 | id | 属性表整数ID，0有效，用于显式引用 |
 | name? | 编辑用名称 |
-| type | 必填user/summon/monster，显式引用也校验类型 |
+| type | 必填user/summon/monster/soldier，显式引用也校验类型；soldier用于soldier表 |
 | grade | 非负整数，组合键之一，同时写入FightAttr.grade |
 | diff | 整数1～5，组合键之一；同type/grade/diff必须唯一 |
 | hp | 正数生命点，同时初始化point.hp/hpMax |
@@ -70,6 +89,22 @@ XlsUserData移除attackSkill、fbackSkill、supportSkill、ultimateSkill四个�
 
 ## FightXlsTables
 
-各字段均为按ID索引的JSON对象：attr、user、summon、monster、side、zhen、skill、buff、passive、ai、rule，必填，空表用空对象。创建队伍前注册skill/buff/passive；其余按引用读取。重复模块注册ID沿用已有注册表覆盖规则，宿主不要在同一规则版本下混用不同表内容。
+各字段均为按ID索引的JSON对象：attr、user、summon、monster、side、zhen、skill、buff、passive、ai、rule，必填，空表用空对象；另有soldier战士表，可在旧宿主中省略，但fightSoldiers引用时必须提供对应模板。initAllDatas读取soldier_xls.json并调用initSoldiers；旧目录缺失此文件返回空表，JSON损坏仍报错。创建队伍前注册skill/buff/passive；其余按引用读取。重复模块注册ID沿用已有注册表覆盖规则，宿主不要在同一规则版本下混用不同表内容。
 
 fight、fight_global、fight_const由宿主单独用于Fight构造及全局初始化，不属于组队函数的必需字段。
+
+
+技能func=tempSummon按tempSummon列指定summon表ID，不要求列在玩家的summons中。initFightXls组队会绑定全表临时工厂；每次施法创建独立临时宠物，只替换同主临时槽，和普通fightSummon分开。示例技能1057引用9002；将技能1057加入玩家skills即可在fmud施放。详见[技能配置](技能配置.md#临时召唤技能)。
+
+
+## 单人玩家与战士
+
+战士使用`soldier.xlsx`（沿用本项目XLSX导表格式），导出`soldier_xls.json`；表名、运行类型及属性分类统一为`soldier`，通过`tables.soldier`读取。XlsSoldierData复用XlsUnitData，属性、学习、被动、装配、人物表达字段见本页共同字典；aiId引用AI表，dieStay默认false死亡离场、true留尸。属性须使用type=soldier的预设，不能直接引用user或summon分类。
+
+仅`side.type='user' && side.ids.length===1`时展开该玩家的fightSoldiers。实际阵法取`user.zhen ?? side.zhen`，首位放玩家，后续位置按fightSoldiers顺序放战士，再生成普通宠物。预留玩家和战士的全部主阵位，宠物按前/左/右/后再随机找空位。多人user忽略个人fightSoldiers和zhen，怪物队保持原流程。地图宽高分别校验，拒绝阵位不足、重复、越界及未知模板。模板可重复，运行UID、属性、技能和AI实例均独立。
+
+战士的user绑定主人UID；owner.soldiers为已选模板登记新实例工厂，同模板重复出战仍只登记一个工厂键。Fight.getFightSummon只查普通宠物，不把战士当作宠物替换槽。FightUnitSoldier.needInput按共享FightGlobalData.loopType决定：pc/yanyu=true；pc逐单位等待指令，yanyu可提交即时技能且不占普通行动位；west=false，由AI自动行动，aiId省略或AI无候选时退回普通攻击流程。技能费用与冷却沿用普通单位流程。
+
+示例：玩家8004配置fightSoldiers=[9101,9102]、zhen=10001；队伍11005仅引用8004。上场为佣兵队长、佣兵刀客、佣兵术士和灵狼；队伍自身zhen=10002，用于演示单人时被玩家阵法覆盖。`npm run fmud -- 12001 11005 11002 --no-color`可试玩，loopType取选用的全局配置。源码还保留从FightUnitUser模块导入FightUnitSummon的兼容入口。
+
+组队代码按职责拆分：createSideByXls只查队伍并分流，内部createSolo处理单人玩家与战士，createParty处理多人玩家及怪物队；createSideContext集中验证地图和预留阵位，createUnit/addUnit分开实例创建与站位入队，addUserSummons统一注册临时/备用工厂并安排出战宠物。辅助函数不新增公共调用入口，延迟工厂继续捕获所属队伍创建时的表格依赖及UID分配器。

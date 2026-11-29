@@ -193,7 +193,7 @@ for (const state of ['rest', 'shield']) {
 	});
 }
 
-// 已休息怪物在建立本轮队列时也直接排除，普通眩晕不被当作不可恢复的破盾眩晕。
+// 回合前状态结算后排除仍休息的怪物，普通眩晕不被当作不可恢复的破盾眩晕。
 test('action bar: initial rest is excluded but ordinary stun remains', (t) => {
 	const s = setup(t, true);
 	tb.initBuffs([
@@ -205,6 +205,7 @@ test('action bar: initial rest is excluded but ordinary stun remains', (t) => {
 	s.ally.addBuff(s.actor, 'test', 992012, 1, ctx);
 	s.loop.bcMsg(ctx.msgs);
 	s.loop.nextTurn();
+	s.loop.processBeforeTurn(s.fight.turn, tb.initFightContex(s.fight));
 	assert.ok(!s.loop.processUnits.includes(s.monster));
 	assert.ok(s.loop.processUnits.includes(s.ally));
 });
@@ -314,4 +315,290 @@ test('damage by use: the final use expires after contributing its bonus', (t) =>
 	assert.equal(s.actor.findBuff(992015), undefined);
 	assert.equal(s.actor.getSkillTypeUseCount('support'), 1);
 	assert.equal(s.actor.contextEmitter.listenerCount('useSkill'), 0);
+});
+
+// 双行动条在回合开始复制已生成的下轮记录，当前出队不会消费下轮，速度变化同时排序。
+test('action bars: next queue survives consumption and is promoted with its records', (t) => {
+	const s = setup(t, true);
+	s.loop.nextTurn();
+	assert.equal(s.loop.nextActions.length, 3);
+	const next = s.loop.nextActions.map((a) => ({ id: a.id, uid: a.unit.uid }));
+	s.loop.takeAction();
+	assert.equal(s.loop.actions.length, 2);
+	assert.deepEqual(
+		s.loop.nextActions.map((a) => ({ id: a.id, uid: a.unit.uid })),
+		next,
+	);
+	s.loop.nextTurn();
+	assert.deepEqual(
+		s.loop.actions.map((a) => ({ id: a.id, uid: a.unit.uid })),
+		next,
+	);
+	assert.ok(s.loop.nextActions.every((a) => !s.loop.actions.some((b) => b.id === a.id)));
+	assert.deepEqual(
+		s.client.nextSort,
+		s.loop.nextActions.map((a) => a.unit.uid),
+	);
+	s.loop.takeAction();
+	s.actor.attr.speed = 10000;
+	s.loop.onChangeSpeed(s.actor);
+	assert.equal(s.loop.nextActions[0].unit, s.actor);
+	assert.equal(s.client.nextSort[0], s.actor.uid);
+});
+
+// 破盾只取消本轮行动，下轮已排定的行动保留，回盾后可以恢复出手。
+test('action bars: shield stun removes current actions but preserves next round', (t) => {
+	const s = setup(t, true, 1);
+	s.loop.nextTurn();
+	s.monster.attr.shield = 0;
+	s.monster.lastShieldBreakTurn = s.fight.turn;
+	s.loop.refreshActionOrder();
+	assert.ok(!s.loop.actions.some((a) => a.unit === s.monster));
+	assert.ok(s.loop.nextActions.some((a) => a.unit === s.monster));
+	s.loop.nextTurn();
+	s.loop.processBeforeTurn(s.fight.turn, tb.initFightContex(s.fight));
+	assert.ok(s.loop.actions.some((a) => a.unit === s.monster));
+});
+
+// 回合末事件改变已行动单位的速度，也必须立即同步排定的下回合行动条。
+test('action bars: after-turn speed changes reorder next actions immediately', (t) => {
+	const s = setup(t, true);
+	s.actor.attr.speed = 1;
+	s.loop.nextTurn();
+	while (s.loop.actions.length) s.loop.takeAction();
+	s.actor.onContex('afterTurn', () => {
+		s.actor.attr.speed = 10000;
+	});
+	const ctx = tb.initFightContex(s.fight);
+	s.loop.processAfterTurn(s.fight.turn, ctx);
+	s.loop.bcMsg(ctx.msgs);
+	assert.equal(s.loop.nextActions[0].unit, s.actor);
+	assert.equal(s.client.nextSort[0], s.actor.uid);
+});
+
+// 上轮保护指令不能污染下一轮尚未收指令的行动顺序，两条队列只按当前速度排列。
+test('action bars: west resets prior-turn protect priority when promoting', (t) => {
+	const s = setup(t, true);
+	s.loop.nextTurn();
+	s.actor.attr.speed = 10000;
+	s.monster.input = { cmd: tb.FightCmdEnum.protect, target: s.ally.uid };
+	s.loop.sortUnitsByProcess(true);
+	s.loop.nextTurn();
+	s.loop.processBeforeTurn(s.fight.turn, tb.initFightContex(s.fight));
+	assert.equal(s.loop.actions[0].unit, s.actor);
+});
+
+// 模板额外行动每回合生成，本回合临时插队不带入下回合，复制后的指令也不共享对象。
+test('action bars: template extras repeat but inserted actions stay in their round', (t) => {
+	const s = setup(t, true);
+	s.monster.addSkill(992000, 0);
+	s.monster.setExtraActions([[0.5, 992000]]);
+	s.loop.nextTurn();
+	assert.equal(s.loop.nextActions.filter((a) => a.unit === s.monster).length, 2);
+	const next = s.loop.nextActions.map((a) => a.id);
+	assert.equal(
+		s.loop.insertAction(s.actor, { cmd: tb.FightCmdEnum.attack }, tb.InsertActionPos.first),
+		true,
+	);
+	assert.deepEqual(
+		s.loop.nextActions.map((a) => a.id),
+		next,
+	);
+	const futureExtra = s.loop.nextActions.find((a) => a.extraAction);
+	s.loop.nextTurn();
+	assert.deepEqual(
+		s.loop.actions.map((a) => a.id),
+		next,
+	);
+	const currentExtra = s.loop.actions.find((a) => a.id === futureExtra.id);
+	assert.notEqual(currentExtra, futureExtra);
+	assert.notEqual(currentExtra.input, futureExtra.input);
+});
+
+// 回合前先处理的单位死亡离场，不能提前删掉尚未处理回盾的其他怪物行动。
+test('action bars: before-turn dismissal does not remove pending shield recovery', (t) => {
+	const s = setup(t, true, 1);
+	s.loop.nextTurn();
+	s.monster.attr.shield = 0;
+	s.monster.lastShieldBreakTurn = s.fight.turn;
+	s.loop.refreshActionOrder();
+	s.loop.nextTurn();
+	s.ally.dieStay = false;
+	const before = s.actor.processBeforeTurn.bind(s.actor);
+	s.actor.processBeforeTurn = (turn, ctx) => {
+		before(turn, ctx);
+		s.ally.onHurt(s.actor, '周期伤害', 1000, ctx);
+	};
+	s.loop.processBeforeTurn(s.fight.turn, tb.initFightContex(s.fight));
+	assert.equal(s.monster.attr.shield, 1);
+	assert.ok(s.loop.actions.some((a) => a.unit === s.monster));
+});
+
+for (const pos of [
+	tb.InsertActionPos.first,
+	tb.InsertActionPos.last,
+	tb.InsertActionPos.afterSelf,
+	tb.InsertActionPos.random,
+]) {
+	// 下回合插队只修改下轮队列，位置与自身锚点属于下轮，切换后沿用同一行动记录。
+	test(`insert action: next round position ${pos} uses its own queue`, (t) => {
+		const s = setup(t, true);
+		s.actor.attr.speed = 10000;
+		s.loop.nextTurn();
+		s.loop.takeAction();
+		const current = s.loop.actions.map((a) => a.id);
+		const before = s.loop.nextActions.map((a) => a.id);
+		let draws = 0;
+		s.fight.random = () => {
+			draws++;
+			return 0.5;
+		};
+		const ctx = tb.initFightContex(s.fight);
+		const input = { cmd: tb.FightCmdEnum.attack };
+		assert.equal(s.fight.insertAction(s.actor, input, pos, undefined, ctx, true), true);
+		input.cmd = tb.FightCmdEnum.defend;
+		assert.deepEqual(
+			s.loop.actions.map((a) => a.id),
+			current,
+		);
+		const action = s.loop.nextActions.find((a) => !before.includes(a.id));
+		assert.ok(action);
+		assert.equal(action.input.cmd, tb.FightCmdEnum.attack);
+		const index = s.loop.nextActions.indexOf(action);
+		if (pos === tb.InsertActionPos.first) assert.equal(index, 0);
+		if (pos === tb.InsertActionPos.last) assert.equal(index, before.length);
+		if (pos === tb.InsertActionPos.afterSelf) assert.equal(index, 1);
+		if (pos === tb.InsertActionPos.random) assert.equal(index, 2);
+		assert.equal(draws, pos === tb.InsertActionPos.random ? 1 : 0);
+		s.loop.bcMsg(ctx.msgs);
+		assert.ok(s.client.nextActions.some((a) => a.id === action.id));
+		s.loop.nextTurn();
+		assert.ok(s.loop.actions.some((a) => a.id === action.id));
+		assert.ok(!s.loop.nextActions.some((a) => a.id === action.id));
+	});
+}
+
+// 回合轴配置nextTurn时安排下一轮额外技能；同一边界不重复，默认仍插入本轮。
+test('turn rule: nextTurn schedules one extra skill in the selected round', (t) => {
+	const s = setup(t, true);
+	s.monster.addSkill(992000, 0);
+	s.loop.nextTurn();
+	const rule = new tb.FightRuleTurn({
+		type: 'turn',
+		everyTurn: 1,
+		skill: 992000,
+		pos: tb.InsertActionPos.first,
+		nextTurn: true,
+	});
+	rule.startFight(s.monster);
+	const ctx = tb.initFightContex(s.fight);
+	rule.beforeTurn(s.monster, s.fight.turn, ctx);
+	rule.beforeTurn(s.monster, s.fight.turn, ctx);
+	assert.equal(s.loop.actions.filter((a) => a.inserted).length, 0);
+	assert.equal(s.loop.nextActions.filter((a) => a.inserted).length, 1);
+	assert.equal(s.loop.nextActions[0].input.skill, 992000);
+});
+
+// 下回合倍率插队随变速排序；可按独立ID取消，不能改变本轮或把预算还给目标回合。
+test('insert action: next-round speed sorting, cancellation and limit share the destination queue', (t) => {
+	const s = setup(t, true);
+	s.loop.nextTurn();
+	const before = s.loop.actions.map((a) => a.id);
+	const ctx = tb.initFightContex(s.fight);
+	assert.equal(
+		s.fight.insertAction(s.actor, { cmd: tb.FightCmdEnum.attack }, undefined, 10, ctx, true),
+		true,
+	);
+	const action = s.loop.nextActions.find((a) => a.inserted);
+	assert.equal(s.loop.nextActions[0].id, action.id);
+	s.monster.attr.speed = 10000;
+	s.loop.onChangeSpeed(s.monster);
+	assert.equal(s.loop.nextActions[0].unit, s.monster);
+	assert.ok(s.loop.nextActions.findIndex((a) => a.id === action.id) > 0);
+	assert.equal(s.loop.cancelAction(action.id), true);
+	assert.equal(s.loop.cancelAction(action.id), false);
+	assert.ok(!s.client.nextActions.some((a) => a.id === action.id));
+	for (let i = 0; i < 63; i++) {
+		assert.equal(
+			s.fight.insertAction(
+				s.actor,
+				{ cmd: tb.FightCmdEnum.attack },
+				tb.InsertActionPos.last,
+				undefined,
+				ctx,
+				true,
+			),
+			true,
+		);
+	}
+	assert.throws(
+		() =>
+			s.fight.insertAction(
+				s.actor,
+				{ cmd: tb.FightCmdEnum.attack },
+				tb.InsertActionPos.last,
+				undefined,
+				ctx,
+				true,
+			),
+		/Action insertion limit/,
+	);
+	assert.equal(
+		s.fight.insertAction(s.actor, { cmd: tb.FightCmdEnum.attack }, tb.InsertActionPos.last),
+		true,
+	);
+	assert.equal(s.loop.actions.length, before.length + 1);
+});
+
+// 下回合插队仍需当前合法技能，停止战斗后不能写入任何队列。
+test('insert action: next round keeps validation and stopped-loop rejection', (t) => {
+	const s = setup(t, true);
+	s.loop.nextTurn();
+	const length = s.loop.nextActions.length;
+	assert.equal(
+		s.fight.insertAction(
+			s.actor,
+			{ cmd: tb.FightCmdEnum.skill, skill: 999999 },
+			undefined,
+			1,
+			undefined,
+			true,
+		),
+		false,
+	);
+	assert.equal(s.loop.nextActions.length, length);
+	s.loop.end();
+	assert.equal(
+		s.fight.insertAction(
+			s.actor,
+			{ cmd: tb.FightCmdEnum.attack },
+			undefined,
+			1,
+			undefined,
+			true,
+		),
+		false,
+	);
+	assert.equal(s.loop.nextActions.length, 0);
+});
+
+// 宿主手动建立当前队列时，首次向下回合插队应先建立下轮基础记录，不能切换时丢失。
+test('insert action: manually initialized current queue can schedule the first next queue', (t) => {
+	const s = setup(t, true);
+	s.loop.processUnits = s.fight.getAllUnits();
+	assert.equal(
+		s.fight.insertAction(
+			s.actor,
+			{ cmd: tb.FightCmdEnum.attack },
+			tb.InsertActionPos.first,
+			undefined,
+			undefined,
+			true,
+		),
+		true,
+	);
+	assert.equal(s.loop.nextActions.length, 4);
+	const action = s.loop.nextActions.find((a) => a.inserted);
+	s.loop.nextTurn();
+	assert.ok(s.loop.actions.some((a) => a.id === action.id));
 });

@@ -9,7 +9,7 @@ import { initBuffs } from './BuffDatas';
 import { initPassives } from './PassiveDatas';
 import { initSkills, SkillData } from './SkillDatas';
 import { initSides } from './XlsSideDatas';
-import { initMonsters, initUsers, initSummons, XlsUnitData } from './XlsUnitDatas';
+import { initMonsters, initUsers, initSummons, initSoldiers, XlsUnitData } from './XlsUnitDatas';
 import { initZhens } from '../ZhenDatas';
 import { MonsterData } from './MonsterDatas';
 import { BaseAttack, FightAttr, FightTypeAttr } from '../FightAttr';
@@ -48,11 +48,17 @@ function formatAttrJson(json: Record<number, XlsAttrData>) {
 
 /** 读取JSON目录中的表格，注册已有数据表并返回组队及客户端所需数据。 */
 export function initAllDatas(dir: string): AllDatas {
-	const names = ['fight', 'fight_global', 'attr', 'user', 'summon', 'monster', 'side', 'zhen', 'skill', 'buff', 'passive', 'ai', 'rule', 'character', 'form_type'] as const;
+	const names = ['fight', 'fight_global', 'attr', 'user', 'summon', 'soldier', 'monster', 'side', 'zhen', 'skill', 'buff', 'passive', 'ai', 'rule', 'character', 'form_type'] as const;
 	const tables = Object.fromEntries(names.map(name => {
 	 const file = resolve(dir, `${name}_xls.json`);
 	 try { return [name, JSON.parse(readFileSync(file, 'utf8'))]; }
-	 catch (error) { throw new Error(`读取表格失败：${file}：${error instanceof Error ? error.message : String(error)}`); }
+	 catch (error) {
+		if (name === 'soldier' && (error as NodeJS.ErrnoException).code === 'ENOENT') {
+			return [name, {}];
+		}
+
+		throw new Error(`读取表格失败：${file}：${error instanceof Error ? error.message : String(error)}`);
+	 }
 	})) as AllDatas;
 
 	formatSkillJson(tables.skill);
@@ -66,6 +72,7 @@ export function initAllDatas(dir: string): AllDatas {
 	initSides(Object.values(tables.side));
 	initUsers(Object.values(tables.user));
 	initSummons(Object.values(tables.summon));
+	initSoldiers(Object.values(tables.soldier));
 	initMonsters(Object.values(tables.monster));
 	initZhens(Object.values(tables.zhen));
 	return tables;

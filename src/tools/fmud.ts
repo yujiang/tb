@@ -215,6 +215,10 @@ export async function runFmud(args: string[], input: Readable = process.stdin, o
 		terminal?.close();
 	};
 	process.on('SIGINT', stop);
+	const actionOrder = (actions: FightClient['actions'], order: number[]) => {
+		const entries = actions.length ? actions : order.map(uid => ({ uid, inserted: false }));
+		return entries.map(action => `${client.getUnitById(action.uid)?.display.name ?? '未知单位'}(#${action.uid})${action.inserted ? '[追加]' : ''}`).join(' → ') || '空';
+	};
 	const stateText = () => {
 		const lines = [`\n战况 第${fight.turn}回合 地图${fight.map.nx}×${fight.map.ny}`];
 		for (const [side, units] of client.sides.entries()) {
@@ -225,7 +229,8 @@ export async function runFmud(args: string[], input: Readable = process.stdin, o
 				lines.push(`#${unit.uid} ${unit.display.name} (${unit.pos % fight.map.nx},${Math.floor(unit.pos / fight.map.nx)}) HP ${p.hp}/${p.hpMax} MP ${p.mp}/${p.mpMax}${p.spMax ? ` SP ${p.sp}/${p.spMax}` : ''}${p.jpMax ? ` JP ${p.jp}/${p.jpMax}` : ''}${unit.dead ? ' [死亡]' : ''} Buff:${buffs}`);
 			}
 		}
-		lines.push(`行动条：${client.actions.length ? client.actions.map(action => `#${action.uid}(行动${action.id})`).join(' → ') : client.sort.map(uid => `#${uid}`).join(' → ') || '空'}`);
+		lines.push(`本回合行动条：${actionOrder(client.actions, client.sort)}`);
+		lines.push(`下回合行动条：${actionOrder(client.nextActions, client.nextSort)}`);
 		return lines.join('\n');
 	};
 	const state = () => print(stateText());
@@ -378,7 +383,7 @@ export async function runFmud(args: string[], input: Readable = process.stdin, o
 	}
 	loop.on('end', () => terminal?.close());
 	const bindHint = (unit: FightUnit) => {
-		if (!unit.isUser() && !unit.isUserSummon()) {
+		if (!unit.isUserOrSoldier() && !unit.isUserSummon()) {
 			return;
 		}
 
@@ -401,12 +406,17 @@ export async function runFmud(args: string[], input: Readable = process.stdin, o
 	});
 	client.bindFightLoop(loop);
 	let pendingStateTurn: number | undefined;
+	let currentOrderReady = false;
 	loop.onMsg(msgs => {
 		const batch = typeof msgs[0] === 'string' ? [msgs] : msgs;
 		for (const msg of batch) {
-			if (msg[0] === 'turn') pendingStateTurn = msg[1];
-			// 等客户端收齐新回合行动条后显示，后续重排、输入重试和换人都不重复。
-			if (msg[0] === 'sort' && pendingStateTurn !== undefined) {
+			if (msg[0] === 'turn') {
+				pendingStateTurn = msg[1];
+				currentOrderReady = false;
+			}
+			if (msg[0] === 'sort') currentOrderReady = true;
+			// 新回合先收当前条，再等对应的下回合条；避免首轮空白或显示上一份下回合队列。
+			if (msg[0] === 'sortNext' && currentOrderReady && pendingStateTurn !== undefined) {
 				pendingStateTurn = undefined;
 				renderer.writeBlock(stateText());
 			}

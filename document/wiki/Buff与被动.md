@@ -66,7 +66,7 @@ BuffData 和 PassiveData 都包含下面这些字段；“只要是状态 Buff �
 | class | 参数 | 行为要点 |
 | --- | --- | --- |
 | `buqu` | 无专用字段 | 致死伤害改为留下 1 血，每场每单位一次；固定监听 beforeHurt，通常排在伤害修正链后面 |
-| `relife` | `relifeRatio`，缺省 0.2 | 真实死亡后等完整action结束自动复活，每个实例一次，重新附加可再复活；dieNotRemove必须true，怪物还需dieStay=true |
+| `relife` | `relifeRatio`，缺省 0.2 | 真实死亡后等完整action结束自动复活，每个实例一次，重新附加可再复活；dieNotRemove必须true，怪物、战士、普通及临时宠物还需dieStay=true |
 | `taunt` | 不读取 | 挂在被嘲讽者身上，施加者成为强制主目标；不是禁止对方行动 |
 | `reflect` | `reflectMagicOnly`，缺省 true | 默认转移魔法伤害给攻击者，治疗转给随机存活敌人；false 也转移物理伤害 |
 | `rest` | 不读取 | 兼容提供休息状态；新配置直接用 status:["休息"] 即可，持续时间由 turnType/lastTurn 配置 |

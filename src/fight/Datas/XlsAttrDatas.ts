@@ -1,7 +1,7 @@
 import { BaseAttack, FinalAttack } from '../FightAttr';
 
 /** 属性预设分类；显式属性引用和组合查找均按单位类型校验。 */
-export type XlsUnitType = 'user' | 'summon' | 'monster';
+export type XlsUnitType = 'user' | 'summon' | 'monster' | 'soldier';
 
 export interface xlsFightTypeAttr {
 	/** 普通攻击/主攻击使用的基础属性。 */
@@ -27,7 +27,7 @@ export interface XlsAttrData {
 	id: number;
 	/** 编辑用名称，不参与战斗。 */
 	name?: string;
-	/** 适用单位类型，必填；组合键的第一项。 */
+	/** 适用单位类型，必填user/summon/monster/soldier；组合键第一项，soldier用于soldier表中的战士。 */
 	type: XlsUnitType;
 	/** 单位等级，非负整数，如60或70；组合键的第二项。 */
 	grade: number;

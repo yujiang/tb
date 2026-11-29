@@ -20,6 +20,10 @@ export class FightClient {
 	sides: [FightClientUnit[], FightClientUnit[]] = [[], []];
 	sort: number[] = [];
 	actions: FightActionDisplay[] = [];
+	/** 已排定的下回合单位顺序，actor消息只消费当前回合。 */
+	nextSort: number[] = [];
+	/** 下回合独立行动记录，回合切换时由服务端复制为当前行动条。 */
+	nextActions: FightActionDisplay[] = [];
 	actor: number | undefined;
 	private boundLoops = new WeakMap<FightLoop, { autocheck: boolean }>();
 
@@ -66,6 +70,8 @@ export class FightClient {
 					this.sides = [[], []];
 					this.sort = [];
 					this.actions = [];
+					this.nextSort = [];
+					this.nextActions = [];
 					this.actor = undefined;
 					break;
 				case 'side':
@@ -87,6 +93,8 @@ export class FightClient {
 					this.actor = undefined;
 					this.sort = [];
 					this.actions = [];
+					this.nextSort = [];
+					this.nextActions = [];
 					break;
 				case 'runaway':
 					if (msg[2]) this.runaway = true;
@@ -102,9 +110,15 @@ export class FightClient {
 					}
 					this.sort = this.sort.filter((id) => id !== uid);
 					this.actions = this.actions.filter((action) => action.uid !== uid);
+					this.nextSort = this.nextSort.filter((id) => id !== uid);
+					this.nextActions = this.nextActions.filter((action) => action.uid !== uid);
 					if (this.actor === uid) this.actor = undefined;
 					break;
 				}
+				case 'sortNext':
+					this.nextSort = [...msg[1]];
+					this.nextActions = structuredClone(msg[2]);
+					break;
 				case 'sort':
 					this.sort = [...msg[1]];
 					this.actions = msg[2]

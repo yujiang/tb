@@ -17,6 +17,20 @@ export interface FightAction {
 export class FightActionQueue {
 	private entries: FightAction[] = [];
 	private nextId = 0;
+	constructor(private readonly allocateId?: () => number) {}
+	private newId() {
+		return this.allocateId ? this.allocateId() : this.nextId++;
+	}
+	// 复制记录与指令，两个回合各自消费，不共享可变行动对象。
+	copyFrom(source: FightActionQueue) {
+		this.entries = source.entries.map((action) => ({
+			...action,
+			...(action.input ? { input: { ...action.input } } : {}),
+		}));
+		this.firstActions = new Set(source.firstActions);
+		this.insertedCount = source.insertedCount;
+		this.nextId = Math.max(this.nextId, source.nextId);
+	}
 	// 尚未执行的队首插队行动ID；Set保留添加顺序，用于让多次队首插入保持先来先执行。
 	// 例如原队列[A,B]，依次插入X、Y后为[X,Y,A,B]，而不是每次插下标0得到[Y,X,A,B]。
 	private firstActions = new Set<number>();
@@ -40,8 +54,12 @@ export class FightActionQueue {
 		this.firstActions.clear();
 		this.insertedCount = 0;
 		this.entries = [];
+		this.addUnits(units);
+	}
+	// 用于补入下回合中新入场的单位，已有记录保持原ID。
+	addUnits(units: FightUnit[]) {
 		for (const unit of units) {
-			this.entries.push({ id: this.nextId++, unit, inserted: false });
+			this.entries.push({ id: this.newId(), unit, inserted: false });
 			for (const [speedRate, skill] of unit.getExtraActions()) {
 				assert.ok(
 					Number.isFinite(speedRate) && speedRate >= 0,
@@ -54,7 +72,7 @@ export class FightActionQueue {
 				if (this.insertedCount >= 64)
 					throw new Error('Action insertion limit exceeded (64 per round)');
 				this.entries.push({
-					id: this.nextId++,
+					id: this.newId(),
 					unit,
 					inserted: true,
 					speedRate,
@@ -146,7 +164,7 @@ export class FightActionQueue {
 			}
 		}
 		const action: FightAction = {
-			id: this.nextId++,
+			id: this.newId(),
 			unit,
 			input: { ...input },
 			inserted: true,

@@ -3,7 +3,9 @@ import { FightMap } from './FightMap';
 import { FightMimic } from './FightMimic';
 import { FightSide } from './FightSide';
 import { FightUnit, UnitEventFunc, sortByAttr } from './Unit/FightUnit';
-import { FightUnitSummon, FightUnitUser } from './Unit/FightUnitUser';
+import { FightUnitUser } from './Unit/FightUnitUser';
+import { FightUnitSummon } from './Unit/FightUnitSummon';
+import { FightUnitTempSummon } from './Unit/FightUnitTempSummon';
 import { selectSummonPos } from './SummonPos';
 import { FightUnitEvent } from './Datas/BuffDatas';
 import type { FightUnitEventMap } from './Datas/BuffDatas';
@@ -116,6 +118,7 @@ export class Fight {
 		pos: InsertActionPos | undefined,
 		ctx?: FightContex,
 		speedRate?: number,
+		nextTurn?: boolean,
 	) => boolean;
 	setActionInserter(handler: NonNullable<typeof this.actionInserter>) {
 		this.actionInserter = handler;
@@ -123,14 +126,16 @@ export class Fight {
 	clearActionInserter(handler: typeof this.actionInserter) {
 		if (this.actionInserter === handler) this.actionInserter = undefined;
 	}
+	/** 插入独立行动；nextTurn省略/false为本回合，true为下回合；位置与速度倍率作用于所选队列，ctx用于同步本次消息。 */
 	insertAction(
 		unit: FightUnit,
 		input: FightInput,
 		pos?: InsertActionPos,
 		speedRate?: number,
 		ctx?: FightContex,
+		nextTurn = false,
 	): boolean {
-		return this.actionInserter?.(unit, { ...input }, pos, ctx, speedRate) ?? false;
+		return this.actionInserter?.(unit, { ...input }, pos, ctx, speedRate, nextTurn) ?? false;
 	}
 	fid: number;
 	// seed为随机数种子
@@ -346,8 +351,20 @@ export class Fight {
 	/** 当前在场宠物，包含死亡尚未移除的宠物；主人UID为0同样有效。 */
 	getFightSummon(user: FightUnit): FightUnitSummon | undefined {
 		return this.getSideUnits(user.side).find(
-			(value) => value instanceof FightUnitSummon && value.user === user.uid,
+			(value) => value instanceof FightUnitSummon && value.isUserSummon() && value.user === user.uid,
 		) as FightUnitSummon | undefined;
+	}
+	/** 同一玩家独立的临时宠物槽；包含死亡仍在场的临时宠物。 */
+	getTempSummon(user: FightUnit): FightUnitTempSummon | undefined {
+		return this.getSideUnits(user.side).find(value => value instanceof FightUnitTempSummon && value.user === user.uid) as FightUnitTempSummon | undefined;
+	}
+	/** 只检查临时召唤工厂和场地，不分配UID、不抽样；施法状态、费用和CD仍走技能校验。 */
+	canTempSummon(unit: FightUnit, id: number): boolean {
+		if (!(unit instanceof FightUnitUser) || !Number.isSafeInteger(id) || id < 0 || !unit.tempSummons.has(id)) {
+			return false;
+		}
+
+		return !!this.map && (!!this.getTempSummon(unit) || this.getSideUnits(unit.side).length < this.map.nx * this.map.ny);
 	}
 	getAllUnits(): FightUnit[] {
 		return this.AllUnits.flat();
@@ -478,6 +495,12 @@ export class Fight {
 
 		const skill = this.getDefaultSkill();
 		return this.selectMainTarget(unit, skill);
+	}
+
+	isLegalTargetNormal(unit: FightUnit, target: FightUnit, skill: FightSkill): boolean {
+		return target &&
+				target.side !== unit.side &&
+				!target.isDied() && this.isLegalTarget(unit, target, skill);
 	}
 
 	// 目标资格由技能判断，阵营和对位规则由战斗判断。
@@ -667,7 +690,7 @@ export class Fight {
 				: equipped?.isMulti()
 					? equipped
 					: undefined) ??
-			(attack && input.target !== undefined ? getDefaultAttackSkill() : this.getDefaultSkill());
+			(attack && this.getDefaultSkill());
 		const explicit = input.target !== undefined ? this.getUnitById(input.target) : undefined;
 		if (input.target !== undefined && !explicit) {
 			unit.hintClient('目标不存在');
@@ -766,7 +789,7 @@ export class Fight {
 		}
 
 		// 普攻可以显式指定死亡敌人守尸；自动选目标仍只选存活敌人。
-		let skill = input.target !== undefined ? getDefaultAttackSkill() : this.getDefaultSkill();
+		let skill = this.getDefaultSkill();
 		let guardCorpse = input.cmd === FightCmdEnum.attack || input.cmd === FightCmdEnum.none;
 		if (input.cmd === FightCmdEnum.protect) {
 			if (
@@ -802,6 +825,9 @@ export class Fight {
 			}
 
 			if (!skill.getSel()) return false;
+			if (skill.getFunc() === 'tempSummon' && (skill.isMulti() || !this.canTempSummon(unit, skill.getXls().tempSummon))) {
+				return false;
+			}
 
 			if (skill.isMimicAny() && skill.isMulti()) {
 				unit.hintClient('高级模仿只能选择一个行动来源');
@@ -881,7 +907,7 @@ export class Fight {
 		const skill =
 			input.cmd === FightCmdEnum.skill
 				? unit.findSkill(input.skill)
-				: (unit.getAttackSkill() ?? getDefaultAttackSkill());
+				: unit.getAttackSkillOrDefault();
 		if (!skill || skill.canTarget(target)) {
 			return input;
 		}
@@ -946,33 +972,32 @@ export class Fight {
 	exeSummon(unit: FightUnitUser, id: number, ctx?: FightContex): FightContex {
 		if (!this.validateInput(unit, { cmd: FightCmdEnum.summon, summon: id })) return;
 
-		const old = this.getFightSummon(unit);
-		const pos =
-			old?.pos ??
-			selectSummonPos(
-				unit.pos,
-				this.map,
-				new Set(this.getSideUnits(unit.side).map((value) => value.pos)),
-				new Set(),
-				() => this.random(),
-			);
 		const pet = unit.summons.get(id)();
-		assert.ok(
-			pet instanceof FightUnitSummon && !pet.isDied(),
-			'Summon factory must create a living pet',
+		unit.summons.delete(id);
+		return this.placeSummon(unit, pet, this.getFightSummon(unit), ctx);
+	}
+	/** 从玩家绑定的summon表工厂召唤临时宠物，只替换该玩家自己的临时槽。 */
+	exeTempSummon(unit: FightUnit, id: number, ctx?: FightContex): FightContex {
+		if (!this.canTempSummon(unit, id)) return;
+
+		const owner = unit as FightUnitUser;
+		const pet = owner.tempSummons.get(id)();
+		assert.ok(pet instanceof FightUnitTempSummon, 'Temporary summon factory must create a temporary pet');
+		return this.placeSummon(owner, pet, this.getTempSummon(owner), ctx);
+	}
+	private placeSummon(unit: FightUnitUser, pet: FightUnitSummon, old: FightUnitSummon | undefined, ctx?: FightContex): FightContex {
+		const pos = old?.pos ?? selectSummonPos(
+			unit.pos, this.map,
+			new Set(this.getSideUnits(unit.side).map(value => value.pos)),
+			new Set(), () => this.random(),
 		);
-		assert.ok(
-			Number.isSafeInteger(pet.uid) &&
-				!this.hasUnit(pet.uid) &&
-				!this.dismissedUids.has(pet.uid),
-			'Summon UID must be unique',
-		);
+		assert.ok(pet instanceof FightUnitSummon && !pet.isDied(), 'Summon factory must create a living pet');
+		assert.ok(Number.isSafeInteger(pet.uid) && !this.hasUnit(pet.uid) && !this.dismissedUids.has(pet.uid), 'Summon UID must be unique');
 		assert.ok(!pet.fight, 'Summon factory must create a fresh instance');
 		pet.user = unit.uid;
 		pet.setPos(pos);
 		pet.setFight(this, unit.side);
 		pet.startFight(this);
-		unit.summons.delete(id);
 		ctx ??= { ...initFightContex(this), attack: unit };
 		ctx.actionStarted = true;
 		ctx.defend = null;

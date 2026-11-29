@@ -339,3 +339,58 @@ test('fmud: yanyu accepts realtime skills without a PC input turn', async () => 
 		assert.match(text, /已退出本场战斗/);
 	} finally { process.env.FMUD_GLOBAL_ID = '13001'; input.destroy(); }
 });
+
+// fmud每回合战况需等两条行动条收齐再渲染，下轮记录不能为空或误用刚复制的上一份队列。
+test('fmud: renders current and fresh next action bars together each round', async () => {
+	const blocks = [];
+	const output = new Writable({ write(chunk, _encoding, done) {
+		const text = chunk.toString();
+		if (text.includes('战况 第')) blocks.push(text);
+		done();
+	} });
+	assert.equal(await runFmud(['12001', '11001', '11002', '--auto', '--no-color'], Readable.from([]), output), 0);
+	assert.ok(blocks.length > 1);
+	for (const block of blocks) {
+		assert.match(block, /本回合行动条：[^\n]+\(#\d+\)[^\n]*\n下回合行动条：[^\n]+\(#\d+\)/);
+		const current = block.match(/本回合行动条：([^\n]+)/)[1];
+		const next = block.match(/下回合行动条：([^\n]+)/)[1];
+		assert.doesNotMatch(current + next, /行动\d+/);
+		assert.match(next, /[^#]+\(#\d+\)/);
+	}
+});
+
+// show查询显示单位名称与UID，变速后的下回合顺序及两条队列的追加标记均应正确。
+test('fmud: show renders next action order after a speed change', async (t) => {
+	const nextTurn = tb.FightLoop.prototype.nextTurn;
+	let loop;
+	t.mock.method(tb.FightLoop.prototype, 'nextTurn', function () {
+		loop = this;
+		return nextTurn.call(this);
+	});
+	const input = new PassThrough();
+	const blocks = [];
+	let prompts = 0;
+	const output = new Writable({ write(chunk, _encoding, done) {
+		const text = chunk.toString();
+		if (text.includes('战况 第')) blocks.push(text);
+		if (text.endsWith('指令 > ')) {
+			if (prompts++ === 0) {
+				const unit = loop.fight.getUnitById(8);
+				unit.attr.speed = 10000;
+				loop.onChangeSpeed(unit);
+				loop.fight.insertAction(unit, { cmd: tb.FightCmdEnum.attack }, tb.InsertActionPos.last);
+				loop.fight.insertAction(unit, { cmd: tb.FightCmdEnum.attack }, tb.InsertActionPos.last, undefined, undefined, true);
+				input.write('show\n');
+			} else input.write('quit\n');
+		}
+		done();
+	} });
+	try {
+		assert.equal(await runFmud(['12001', '11001', '11002', '--no-color'], input, output), 0);
+		assert.equal(blocks.length, 2);
+		assert.match(blocks[1], /下回合行动条：山贼医师\(#8\)/);
+		assert.match(blocks[1], /本回合行动条：[^\n]*山贼医师\(#8\)\[追加\]/);
+		assert.match(blocks[1], /下回合行动条：[^\n]*山贼医师\(#8\)\[追加\]/);
+		assert.doesNotMatch(blocks[1], /行动\d+/);
+	} finally { input.destroy(); }
+});

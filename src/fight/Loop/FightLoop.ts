@@ -23,7 +23,17 @@ export interface FightErrorContext {
 export type FightLoopType = 'west' | 'yanyu' | 'pc';
 
 export abstract class FightLoop {
-	protected readonly actionQueue = new FightActionQueue();
+	private nextActionId = 0;
+	// 当前行动条和下回合行动条（用于预览）
+	// 如果没有下回合行动条 就难以做出复杂的操作。
+	protected readonly actionQueue = new FightActionQueue(() => this.nextActionId++);
+	private readonly nextActionQueue = new FightActionQueue(() => this.nextActionId++);
+	private nextQueueReady = false;
+	private beforeTurnPending = false;
+	/** 已排定的下回合行动；与本回合共享速度变化，各自消费，回合开始复制为当前队列。 */
+	get nextActions(): readonly FightAction[] {
+		return this.nextActionQueue.actions;
+	}
 	protected currentAction: FightAction | undefined;
 	private queueTurn = -1;
 	get actions(): readonly FightAction[] {
@@ -43,36 +53,46 @@ export abstract class FightLoop {
 		pos: InsertActionPos | undefined,
 		ctx?: FightContex,
 		speedRate?: number,
-	) => this.insertAction(unit, input, pos, ctx, speedRate);
+		nextTurn?: boolean,
+	) => this.insertAction(unit, input, pos, ctx, speedRate, nextTurn);
 	insertAction(
 		unit: FightUnit,
 		input: FightInput,
 		pos?: InsertActionPos,
 		ctx?: FightContex,
 		speedRate?: number,
+		nextTurn = false,
 	): boolean {
 		if (!this.canProcessTurn(this.queueTurn) || !this.fight.checkPC(unit, input)) {
 			return false;
 		}
 
 		const rate = pos === undefined ? speedRate : undefined;
-		this.actionQueue.insert(
+		if (nextTurn && !this.nextQueueReady) {
+			this.flushAttrs();
+			this.buildNextActionOrder();
+		}
+
+		const queue = nextTurn ? this.nextActionQueue : this.actionQueue;
+		queue.insert(
 			unit,
 			input,
 			rate !== undefined ? InsertActionPos.last : (pos ?? InsertActionPos.first),
 			() => this.fight.random(),
-			this.currentAction,
+			nextTurn ? undefined : this.currentAction,
 			rate,
 		);
 		if (rate !== undefined) {
 			this.flushAttrs();
-			this.actionQueue.sort((a, b) => this.compareProcessActions(a, b, false));
+			queue.sort((a, b) => this.compareProcessActions(a, b, false));
 		}
 		this.syncActionOrder(ctx);
 		return true;
 	}
 	cancelAction(id: number): boolean {
-		if (!this.actionQueue.cancel(id)) return false;
+		if (!this.actionQueue.cancel(id) && !this.nextActionQueue.cancel(id)) {
+			return false;
+		}
 
 		this.syncActionOrder();
 		return true;
@@ -83,6 +103,16 @@ export abstract class FightLoop {
 		if (this.actions.some((action) => action.inserted)) msg.push(this.actionQueue.display());
 		if (ctx) ctx.msgs.push(msg);
 		else this.bcMsg(msg);
+		this.syncNextActionOrder(ctx);
+	}
+	private syncNextActionOrder(ctx?: FightContex) {
+		const msg: fightMsg = [
+			'sortNext',
+			this.nextActionQueue.units.map((unit) => unit.uid),
+			this.nextActionQueue.display(),
+		];
+		if (ctx) ctx.msgs.push(msg);
+		else this.bcMsg(msg);
 	}
 	protected takeAction() {
 		this.refreshActionOrder();
@@ -90,6 +120,7 @@ export abstract class FightLoop {
 	}
 	private dismissListener = (unit: FightUnit, ctx: FightContex) => {
 		this.actionQueue.removeUnit(unit);
+		this.nextActionQueue.removeUnit(unit);
 		this.syncActionOrder(ctx);
 	};
 	// 只有普通行动位和模板extraAction推动集气；规则插入、即时技能、大招及内部反应链不推动。
@@ -204,10 +235,13 @@ export abstract class FightLoop {
 	没有外层包裹，`afterAction()` 在动作外会直接执行。例如单位被第一个毒 Buff 毒死，就可能当场复活，接着又被后面的毒 Buff 扣血；现在则等整批回合前效果处理完再复活。
 */
 	processBeforeTurn(turn: number, ctx: FightContex) {
+		// 回合前可能嵌套死亡离场；等全部单位回盾与Buff到期后再清理行动。
+		this.beforeTurnPending = true;
 		this.fight.resolveAction(() => {
 			for (const unit of this.fight.getAllUnits()) unit.processBeforeTurn(turn, ctx);
 		});
-		this.flushAttrs();
+		this.beforeTurnPending = false;
+		this.refreshActionOrder(ctx);
 	}
 
 	abstract processOneTurn(turn: number): Promise<void>;
@@ -216,7 +250,7 @@ export abstract class FightLoop {
 		this.fight.resolveAction(() => {
 			for (const unit of this.fight.getAllUnits()) unit.processAfterTurn(turn, ctx);
 		});
-		this.flushAttrs();
+		this.refreshActionOrder(ctx);
 	}
 
 	async run() {
@@ -277,6 +311,10 @@ export abstract class FightLoop {
 		this.stopped = false;
 		this.failed = false;
 		this.actionQueue.clear();
+		this.nextActionQueue.clear();
+		this.nextActionId = 0;
+		this.nextQueueReady = false;
+		this.beforeTurnPending = false;
 		this.queueTurn = -1;
 		this.currentAction = undefined;
 		this.fight.setActionInserter(this.actionInserter);
@@ -305,6 +343,8 @@ export abstract class FightLoop {
 		this.fight.offUnitEvent('dismiss', this.dismissListener);
 		this.fight.clearActionInserter(this.actionInserter);
 		this.actionQueue.clear();
+		this.nextActionQueue.clear();
+		this.nextQueueReady = false;
 		this.queueTurn = -1;
 		this.currentAction = undefined;
 		for (const unit of this.fight.getAllUnits()) {
@@ -342,8 +382,15 @@ export abstract class FightLoop {
 		this.emitEvent('turn');
 		this.bcMsg(['turn', turn]);
 		this.currentAction = undefined;
-		this.sortUnitsByProcess(false);
+		this.flushAttrs();
+		if (!this.nextQueueReady) this.buildNextActionOrder();
+		this.refreshNextActionOrder();
+		this.actionQueue.copyFrom(this.nextActionQueue);
+		this.queueTurn = turn;
+		this.beforeTurnPending = true;
+		this.buildNextActionOrder();
 		this.syncActionOrder();
+		this.beforeTurnPending = false;
 		return turn;
 	}
 
@@ -358,16 +405,21 @@ export abstract class FightLoop {
 		const before = this.actions.map((action) => action.id);
 		this.removeUnavailableMonsterActions();
 		this.sortRemainingActions();
-		if (this.actions.length !== before.length || this.actions.some((action, index) => action.id !== before[index])) {
+		this.refreshNextActionOrder(ctx);
+		if (
+			this.actions.length !== before.length ||
+			this.actions.some((action, index) => action.id !== before[index])
+		) {
 			this.syncActionOrder(ctx);
 		}
 	}
 	// 兼容宿主显式要求重排；Loop 不再监听单位 speed 事件。
 	onChangeSpeed(unit: FightUnit) {
-		if (!this.processUnits?.includes(unit)) return;
+		if (this.fight.getUnitById(unit.uid) !== unit) return;
 
 		this.flushAttrs();
 		this.sortRemainingActions();
+		this.refreshNextActionOrder();
 		this.syncActionOrder();
 	}
 	protected sortRemainingActions() {
@@ -375,8 +427,31 @@ export abstract class FightLoop {
 	}
 
 	private removeUnavailableMonsterActions() {
+		if (this.beforeTurnPending) return;
+
 		for (const unit of new Set(this.processUnits)) {
 			if (this.skipMonsterThisTurn(unit)) this.actionQueue.removeUnit(unit);
+		}
+	}
+	private buildNextActionOrder() {
+		this.nextActionQueue.reset(this.fight.getAllUnits());
+		this.nextActionQueue.sort((a, b) => this.compareProcessActions(a, b, false));
+		this.nextQueueReady = true;
+	}
+	private refreshNextActionOrder(ctx?: FightContex) {
+		if (!this.nextQueueReady) return;
+
+		const before = this.nextActions.map((action) => action.id);
+		const scheduled = new Set(this.nextActionQueue.units);
+		this.nextActionQueue.addUnits(
+			this.fight.getAllUnits().filter((unit) => !scheduled.has(unit)),
+		);
+		this.nextActionQueue.sort((a, b) => this.compareProcessActions(a, b, false));
+		if (
+			this.nextActions.length !== before.length ||
+			this.nextActions.some((action, index) => action.id !== before[index])
+		) {
+			this.syncNextActionOrder(ctx);
 		}
 	}
 
@@ -425,7 +500,7 @@ export abstract class FightLoop {
 	// protect指令下了需要重排序
 	sortUnitsByProcess(withInput = true) {
 		this.flushAttrs();
-		const all = this.fight.getAllUnits().filter(unit => !this.skipMonsterThisTurn(unit));
+		const all = this.fight.getAllUnits().filter((unit) => !this.skipMonsterThisTurn(unit));
 		// all包括死亡单位，如果他中途被复活了，还在列表中，就可以行动；否则下个回合才能行动！
 		// 客户端渲染需要剔除死亡的
 		//sortByAttr(all, "speed", true);

@@ -33,13 +33,16 @@ export interface SkillData {
 	cd?: number;
 
 	/**
-	 * 效果函数：normal/heal/poison/relife/nohurt/observe/entrust/mimic；缺省或未识别名称走 normal。
+	 * 效果函数：normal/heal/poison/relife/nohurt/observe/entrust/mimic/tempSummon；缺省或未识别名称走 normal。
+	 * tempSummon仅玩家单体技能，按tempSummon字段从summon表生成临时宠物；建议sel=self，普通技能费用/CD/概率生效；ownerAttack AI优先主人本轮攻击输入目标，其次上次攻击目标，无候选则退回none走普通选人。
 	 * entrust仅PC普通行动可用，单体选择存活的其他队友，把当前行动位交给目标并重新等其输入，保留目标原行动；费用/CD沿用主动技能配置。
 	 * mimic建议单体self，保存本场最近普攻或normal主动技能的输入指令及等级，使用自身属性；保护/防御等不覆盖记录。目标选择及失效回退复用普通流程，群攻不锁定上次目标集合。
 	 * mimic配sel.target=any为高级模仿，单体选择任一已实际行动的在场来源，复制其最新指令（含防御、保护、治疗等）及技能等级；双方均可，来源死亡不清记录。敌方来源的普攻/技能清空原target后重选，己方保留原target；回放仍须通过普通校验。
 	 * 被模仿技能不要求已学，内部回放指令用ignoreCostCD免除全部资源与CD检查/启动，不改变原技能已有CD；仅结算模仿技能本身的费用/CD，其他检查不变。客户端不能设置ignoreCostCD=true。
 	 */
 	func?: string;
+	/** func=tempSummon时必填的summon表ID，非负安全整数，0有效；只允许玩家施放单体技能，建议sel=self。工厂由initFightXls组队时绑定，不要求在玩家备用列表，不消耗配置；只替换同主临时宠物，普通宠物保留；费用/CD/发动概率走技能通用流程。 */
+	tempSummon?: number;
 
 	// 数据与level加成 => al*(level)+a;
 	/** 攻击类数值的固定加成，可填 {}；加到单位对应阶段的 BaseAttack 上。 */

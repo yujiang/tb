@@ -7,7 +7,9 @@ export interface XlsSideData {
 	type: 'user' | 'monster';
 	/** 对应类型的模板ID列表，可重复；每次生成分配独立运行UID。 */
 	ids: number[];
-	/** zhen表ID，按ids顺序分配主人/怪物的位置；宠物按前、左、右、后找空位，再随机空位。 */
+	/** 各ids成员使用的阵法槽位下标，非负整数且在zhen.pos范围内；省略为[0,1,2,...]，填写时须覆盖成员数，已用位置不能重复；单人user使用user.zhenPos。 */
+	zhenPos?: number[];
+	/** zhen表ID，按ids顺序分配玩家/怪物的位置；单人user可被user.zhen覆盖，首位放玩家、后续放fightSoldiers；宠物避开保留阵位，按前、左、右、后再随机选空位。 */
 	zhen: number;
 }
 

@@ -7,6 +7,7 @@ import {
 	FightAttr,
 	FightSide,
 	FightUnitUser,
+	FightUnitTempSummon,
 	FightUnitMonster,
 	FightClient,
 	FightReport,
@@ -32,7 +33,8 @@ function attr(speed: number): FightAttr {
 		parry: 0,
 		defend: 0,
 		hurt: 0,
-		hurtP: 0,		critP: 0,
+		hurtP: 0,
+		critP: 0,
 		critPAnit: 0,
 		critDeep: 0,
 		critDeepAnit: 0,
@@ -742,4 +744,181 @@ test('yanyu: a winning immediate action stops both pending queues', async () => 
 	s.loop.end();
 	assert.equal(s.client.result, FightResultEnum.attack);
 	assert.equal(await s.input(), false);
+});
+
+// 烟雨每个完整动作后自动释放玩家设为autoUse的技能，仍保留所有普通行动，CD阻止重复施放。
+test('yanyu autoUse: enabled instance casts after an action without consuming ordinary turns', async () => {
+	const s = await setup(2);
+	s.a.findSkill(skillId).autoUse = true;
+	await s.loop.processOneTurn(1);
+	const actors = s.messages.filter(msg => msg[0] === 'actor');
+	assert.deepEqual(actors.slice(0, 2).map(msg => [msg[1], msg[3]]), [[s.a.uid, undefined], [s.a.uid, 'skill']]);
+	assert.equal(actors.filter(msg => msg[3] !== 'skill').length, 4);
+	assert.equal(s.a.getSkillUseCount(skillId), 1);
+	assert.equal(s.a.attr.point.mp, 90);
+	assert.equal(s.b.getSkillUseCount(skillId), 0);
+	assert.ok(s.client.checkSame(s.fight));
+	s.loop.end();
+});
+
+// 首次不够费用的自动技能，在后续动作恢复资源后应立即重新检测并施放。
+test('yanyu autoUse: a later action making resources available triggers a fresh check', async () => {
+	const s = await setup(2);
+	const cost = s.a.attr.point.mp;
+	const spent = initFightContex(s.fight);
+	s.a.costSkill({mp: cost}, spent);
+	s.loop.bcMsg(spent.msgs);
+	s.a.findSkill(skillId).autoUse = true;
+	let restored = false;
+	for (const target of [s.c, s.d]) {
+		target.onContex('hurt', (_unit, ctx, attacker) => {
+			if (attacker === s.b && !restored) {
+				restored = true;
+				s.a.addMp(10, ctx);
+			}
+		});
+	}
+	await s.loop.processOneTurn(1);
+	assert.equal(restored, true);
+	assert.equal(s.a.getSkillUseCount(skillId), 1);
+	const actors = s.messages.filter(msg => msg[0] === 'actor');
+	assert.ok(actors.findIndex(msg => msg[1] === s.b.uid && msg[3] !== 'skill') < actors.findIndex(msg => msg[1] === s.a.uid && msg[3] === 'skill'));
+	assert.ok(s.client.checkSame(s.fight));
+	s.loop.end();
+});
+
+// 玩家可以随时关闭autoUse；已排入队列但尚未执行的自动技能也应重新验证，不扣费。
+test('yanyu autoUse: disabling a queued skill prevents its execution', async () => {
+	const s = await setup(2);
+	s.a.findSkill(skillId).autoUse = true;
+	s.b.findSkill(skillId).autoUse = true;
+	let draws = 0;
+	s.loop.waitDrawOver = async () => {
+		if (++draws === 2) s.b.findSkill(skillId).autoUse = false;
+	};
+	await s.loop.processOneTurn(1);
+	assert.equal(s.a.getSkillUseCount(skillId), 1);
+	assert.equal(s.b.getSkillUseCount(skillId), 0);
+	assert.equal(s.b.attr.point.mp, 100);
+	assert.equal(draws, 5);
+	s.loop.end();
+});
+
+// 怪物一方不参与自动技能扫描，玩家可同时开启多个单位的自动技能，按稳定顺序各施放一次。
+test('yanyu autoUse: excludes the monster side and queues player skills once', async () => {
+	const s = await setup(2);
+	for (const unit of [s.a, s.b, s.c]) unit.findSkill(skillId).autoUse = true;
+	await s.loop.processOneTurn(1);
+	assert.deepEqual(s.messages.filter(msg => msg[0] === 'actor' && msg[3] === 'skill').map(msg => msg[1]), [s.a.uid, s.b.uid]);
+	assert.equal(s.c.getSkillUseCount(skillId), 0);
+	assert.equal(s.c.getSkillCd(skillId), 0);
+	s.loop.end();
+});
+
+// 手动即时技能也是完整action，结束后自动检测，不消费任何普通行动位。
+test('yanyu autoUse: a manual skill triggers automatic checking too', async () => {
+	const s = await setup(2);
+	s.b.findSkill(skillId).autoUse = true;
+	await s.input();
+	assert.deepEqual(s.messages.filter(msg => msg[0] === 'actor' && msg[3] === 'skill').map(msg => msg[1]), [s.a.uid, s.b.uid]);
+	assert.equal(s.loop.actions.length, 4);
+	assert.equal(s.b.getSkillUseCount(skillId), 1);
+	s.loop.end();
+});
+
+// 自动技能改变资源后继续检测，能接着释放另一单位刚满足费用的自动技能。
+test('yanyu autoUse: an automatic action can enable another automatic action', async () => {
+	const s = await setup(2);
+	const spent = initFightContex(s.fight);
+	s.b.costSkill({mp: 100}, spent);
+	s.loop.bcMsg(spent.msgs);
+	s.a.findSkill(skillId).autoUse = true;
+	s.b.findSkill(skillId).autoUse = true;
+	s.a.onContex('useSkill', (_unit, ctx, skill) => {
+		if (skill.getId() === skillId) s.b.addMp(10, ctx);
+	});
+	await s.loop.processOneTurn(1);
+	assert.deepEqual(s.messages.filter(msg => msg[0] === 'actor' && msg[3] === 'skill').map(msg => msg[1]), [s.a.uid, s.b.uid]);
+	assert.equal(s.b.attr.point.mp, 0);
+	assert.ok(s.client.checkSame(s.fight));
+	s.loop.end();
+});
+
+// autoUse是玩家对当前技能实例的设置，跨回合保留，CD在后续全局回合恢复后再次施放。
+test('yanyu autoUse: runtime settings persist and cooldown recovery re-enables casting', async () => {
+	const s = await setup(2);
+	s.a.findSkill(skillId).autoUse = true;
+	await s.loop.processOneTurn(1);
+	assert.equal(s.a.getSkillUseCount(skillId), 1);
+	for (const turn of [2, 3]) {
+		s.loop.nextTurn();
+		const ctx = initFightContex(s.fight);
+		await s.loop.waitInput(turn, ctx);
+		s.loop.bcMsg(ctx.msgs);
+		await s.loop.processOneTurn(turn);
+		assert.equal(s.a.getSkillUseCount(skillId), turn === 2 ? 1 : 2);
+	}
+	assert.equal(s.a.findSkill(skillId).isAutoUse(), true);
+	assert.equal(s.b.findSkill(skillId).isAutoUse(), false);
+	assert.equal(Object.prototype.hasOwnProperty.call(s.a.findSkill(skillId).getXls(), 'autoUse'), false);
+	s.loop.end();
+});
+
+// 自动施法范围按玩家阵营判断，玩家一方的临时宠物也可设置autoUse，不能误按needInput排除。
+test('yanyu autoUse: includes temporary pets on the player side', async () => {
+	const s = await setup(2);
+	const pet = new FightUnitTempSummon(4, attr(20), {name: '临时宠物'});
+	pet.user = s.a.uid;
+	pet.setPos(2);
+	pet.setFight(s.fight, s.a.side);
+	pet.addSkill(skillId, 1);
+	pet.findSkill(skillId).autoUse = true;
+	pet.startFight(s.fight);
+	s.fight.getSide(s.a.side).units.push(pet);
+	s.loop.bcMsg(['summon', s.a.uid, s.a.side, pet.getUnitMsg()]);
+	assert.equal(pet.needInput(), false);
+	await s.loop.processOneTurn(1);
+	assert.equal(pet.getSkillUseCount(skillId), 1);
+	assert.equal(pet.attr.point.mp, 100);
+	assert.ok(s.client.checkSame(s.fight));
+	s.loop.end();
+});
+
+for (const reason of ['dead', 'sealed', 'cost', 'ultimate'] as const) {
+	// 自动技能必须遵守存活、封印、费用和大招槽限制，不满足条件不得扣费或触发。
+	test(`yanyu autoUse: rejects ${reason} actors or skills`, async (t) => {
+		const s = await setup(2);
+		s.a.findSkill(skillId).autoUse = true;
+		if (reason === 'dead') {
+			const ctx = initFightContex(s.fight);
+			s.a.onHurt(s.c, 'test', s.a.getHp(), ctx, {source: 'buff'});
+			s.loop.bcMsg(ctx.msgs);
+		}
+		if (reason === 'sealed') {
+			t.mock.method(s.a, 'isForbid', (action: string) => action === 'skill');
+		}
+		if (reason === 'cost') {
+			const ctx = initFightContex(s.fight);
+			s.a.costSkill({mp: 100}, ctx);
+			s.loop.bcMsg(ctx.msgs);
+		}
+		if (reason === 'ultimate') s.a.ultimateSkill = skillId;
+		await s.loop.processOneTurn(1);
+		assert.equal(s.a.getSkillUseCount(skillId), 0);
+		assert.equal(s.a.getSkillCd(skillId), 0);
+		s.loop.end();
+	});
+}
+
+// 完整动作及死亡反应已决定胜负时，不再扫描或支付其他单位的自动技能费用。
+test('yanyu autoUse: battle-ending action stops automatic skills', async () => {
+	const s = await setup(2);
+	s.b.findSkill(skillId).autoUse = true;
+	s.a.attr.physic.base.attack = 2000;
+	s.c.onContex('die', (_unit, ctx) => s.d.onHurt(s.a, 'test', s.d.getHp(), ctx));
+	await s.loop.processOneTurn(1);
+	assert.equal(s.fight.result, FightResultEnum.attack);
+	assert.equal(s.b.getSkillUseCount(skillId), 0);
+	assert.equal(s.b.attr.point.mp, 100);
+	s.loop.end();
 });

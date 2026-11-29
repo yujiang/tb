@@ -28,7 +28,7 @@ export interface FightGlobalData {
 	/** 缺省false；敌方最后一面盾打破且全体存活单位均破盾后，完整动作结束后由实际破盾者自动施放装配大招，每队每回合最多一次；无大招或无法施放直接跳过。 */
 	allShieldBreak?: boolean;
 
-	/** 循环类型pc/yanyu/west，默认pc；由createFightLoop创建对应驱动，省略更新时保留当前值。 */
+	/** 循环类型pc/yanyu/west，默认pc；createFightLoop据此创建驱动，省略更新保留当前值；战士在pc逐单位接受指令，yanyu接受即时技能，west自动行动。 */
 	loopType?: FightLoopType;
 
 	/** 每点实际受伤增加的怒气，非负有限数；默认0，0不增加，例如0.2表示受伤100点增加20怒气。 */

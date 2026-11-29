@@ -216,8 +216,9 @@ export class FightReport {
 					this.write(`第 ${msg[1]} 回合`);
 					break;
 				case 'sort':
+				case 'sortNext':
 					this.write(
-						`剩余行动顺序：${
+						`${msg[0] === 'sortNext' ? '下回合行动顺序' : '剩余行动顺序'}：${
 							(msg[1] as number[])
 								.map((uid, index) => {
 									const action = msg[2]?.[index];

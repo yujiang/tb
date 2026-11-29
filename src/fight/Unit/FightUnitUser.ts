@@ -1,6 +1,10 @@
 import { FightContex } from '../Fight';
 import { SkillCost } from '../struct';
+import type { FightUnitTempSummon } from './FightUnitTempSummon';
 import { FightUnit, UnitType } from './FightUnit';
+import { getFightGlobalData } from '../Datas/FightGlobalData';
+import { FightUnitSummon } from './FightUnitSummon';
+import { FightUnitSoldier } from './FightUnitSoldier';
 
 export class FightUnitCost extends FightUnit {
 	userGameId = 0; // 跟game的userId对应
@@ -66,18 +70,12 @@ export class FightUnitUser extends FightUnitCost {
 	override type = UnitType.user;
 	/** 本场尚未使用的备用宠物：键为宿主宠物配置ID（0有效），工厂创建全新、存活且UID唯一的实例；成功召唤后删除，初始出战宠物不加入。 */
 	readonly summons = new Map<number, () => FightUnitSummon>();
+	/** summon表的临时宠物工厂，键为表ID（0有效）；不消耗、不受备用宠物列表限制，原生宿主可自行注册。 */
+	readonly tempSummons = new Map<number, () => FightUnitTempSummon>();
+
+	/** 单人组队时为fightSoldiers中的模板登记独立实例工厂；键为soldier表ID，0有效，不是运行UID，不作为普通宠物替换槽。 */
+	readonly soldiers = new Map<number, () => FightUnitSoldier>();
 }
 
-export class FightUnitSummon extends FightUnitCost {
-	override type = UnitType.summon;
-
-	/** 主人FightUnit的uid，由宿主创建召唤物时设置，0有效；dismiss通过此字段校验操作者，不配置时不能被指令移除。 */
-	user: number;
-	findUser() {
-		return this.fight?.getUnitById(this.user) as FightUnitUser;
-	}
-
-	override hintClient(msg: string) {
-		this.findUser()?.hintClient(msg);
-	}
-}
+// 兼容拆分文件之前的公开导入路径。
+export { FightUnitSummon } from './FightUnitSummon';

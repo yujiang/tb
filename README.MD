@@ -269,7 +269,7 @@ Buff 配置 `class: "buqu"` 创建 `BuffBuqu`，省略 `class` 仍创建普通 `
 
 待复活效果通过 `Fight.afterAction(callback)` 登记，在最外层 `resolveAction()` 的反应链结束后、胜负检查前执行；宿主直接组合底层伤害时，应使用 `fight.resolveAction(() => { ... })` 包住整次动作。没有动作作用域时 `afterAction` 直接执行。收尾时重新检查单位是否仍在本场、仍死亡、持有原 Buff 且未禁复活；期间已被其他效果复活或 Buff 被移除、替换则取消，异常动作的待处理效果不会带到下一动作。
 
-`禁复活` 生效时不复活，发送 `无法复活`，且不消耗成功触发机会；状态解除并经其他方式复活后，下一次死亡仍可触发。成功消耗后可以重新添加新的自动复活Buff，再次获得复活机会；没有每场次数限制，外部复活也不消耗持有实例。怪物还必须配置dieStay=true保留尸体。若同时有不屈，不屈先拦截伤害，只有之后真正死亡时才消耗自动复活机会；两个机制分别计次。`notRemove`、持续时间与死亡保留字段仍按原规则处理，`times` 不用于增加自动复活次数。
+`禁复活` 生效时不复活，发送 `无法复活`，且不消耗成功触发机会；状态解除并经其他方式复活后，下一次死亡仍可触发。成功消耗后可以重新添加新的自动复活Buff，再次获得复活机会；没有每场次数限制，外部复活也不消耗持有实例。怪物及普通/临时宠物还必须配置dieStay=true保留尸体。若同时有不屈，不屈先拦截伤害，只有之后真正死亡时才消耗自动复活机会；两个机制分别计次。`notRemove`、持续时间与死亡保留字段仍按原规则处理，`times` 不用于增加自动复活次数。
 
 嘲讽配置 `class: "taunt"` 创建 `BuffTaunt`，Buff 挂在被嘲讽者身上，`buff.attacker` 是嘲讽来源。技能通过已有 `addBuff` 配置施加，或由宿主直接调用 `被嘲讽者.addBuff(嘲讽来源, 原因, BuffID, 等级, ctx)`。`tags` 只作分类，不控制嘲讽。配置要点例如（其他通用字段照常填写）：
 
@@ -457,7 +457,7 @@ monster.addRule(new FightRuleHurt({ type: "hurt", everyHurt: 3 }));
 
 `MonsterData` 保存怪物模板：`id/name/character`、`attr: FightAttr`、`skills/passiveSkills`、`attackSkill/fbackSkill/supportSkill/ultimateSkill/inputSkill`、单个 `ai: AIData` 和 `rules: RuleData[]`。`CreateMonsterSide` 一次完成 AI、规则及被动装配，不要求宿主生成后再逐只绑定。模板不保存战斗 `uid` 或站位。同一模板 ID 可以反复生成，运行单位用 `monsterId` 保留来源 ID。属性既可提供 FightAttr 实例，也可由表加载为同结构的 JSON 对象，生成时恢复为 FightAttr 并深拷贝。
 
-`AIData` 使用平铺字段 `type/skill/self/contributions/friend/career/pos/cond/condData`，工厂只内置 `target`（FightAITarget）。旧cond类型合并为target配置：`self: true, cond: "hpLow", condData: 0.5, skill: healId`。条件先判断；不配置cond时直接选人，self优先于贡献和职业/站位筛选；技能省略使用普攻。条件可以和任意选人策略组合，参数通过condData提供，不再使用custom/getCustom。完整字段见[怪物与行为字典](document/wiki/怪物与行为.md)。`RuleData` 使用一个平铺结构：`type: string` 加可选的 `prior/lines/everyTurn/everyHurt/skill/pos/speedRate/shieldAdd`，便于XLS固定列，各规则按类型校验和读取适用字段。支持 `{ type: "hp", lines, prior? }`、`{ type: "turn", everyTurn, skill, pos?, speedRate?, prior? }`、`{ type: "hurt", everyHurt, skill?, prior? }`，由 `createRule` 创建多条规则。每只怪物的 AI、Rule 均为独立实例。具体类创建集中在 `AI/AIFactory.ts` 和 `Rules/RuleFactory.ts`，与 Buff 工厂一致；可从 `FightAI`/`FightRule` 模块导入 `createAI`/`createRule`，原 `AIDatas`/`RuleDatas` 导入路径及包入口继续可用，数据类型使用 `import type`。技能用 `[id, level]` 明确学习，AI、Rule 或装配不会自动学习技能。生成顺序为属性/显示、学习技能、初始化被动、显式装配、绑定规则与 AI；显式装配包括 0 会覆盖被动，省略则保留被动装配。初始生命为 0 时生成死亡单位并执行普通死亡清理。
+`AIData` 使用平铺字段 `type/skill/self/contributions/friend/career/pos/cond/condData`，工厂内置 `target`（FightAITarget）与 `ownerAttack`（FightAIOwnerAttack，跟随宠物主人的当前/上次攻击目标）。旧cond类型合并为target配置：`self: true, cond: "hpLow", condData: 0.5, skill: healId`。条件先判断；不配置cond时直接选人，self优先于贡献和职业/站位筛选；技能省略使用普攻。条件可以和任意选人策略组合，参数通过condData提供，不再使用custom/getCustom。完整字段见[怪物与行为字典](document/wiki/怪物与行为.md)。`RuleData` 使用一个平铺结构：`type: string` 加可选的 `prior/lines/everyTurn/everyHurt/skill/pos/nextTurn/speedRate/shieldAdd`，便于XLS固定列，各规则按类型校验和读取适用字段。支持 `{ type: "hp", lines, prior? }`、`{ type: "turn", everyTurn, skill, pos?, nextTurn?, speedRate?, prior? }`、`{ type: "hurt", everyHurt, skill?, prior? }`，由 `createRule` 创建多条规则。每只怪物的 AI、Rule 均为独立实例。具体类创建集中在 `AI/AIFactory.ts` 和 `Rules/RuleFactory.ts`，与 Buff 工厂一致；可从 `FightAI`/`FightRule` 模块导入 `createAI`/`createRule`，原 `AIDatas`/`RuleDatas` 导入路径及包入口继续可用，数据类型使用 `import type`。技能用 `[id, level]` 明确学习，AI、Rule 或装配不会自动学习技能。生成顺序为属性/显示、学习技能、初始化被动、显式装配、绑定规则与 AI；显式装配包括 0 会覆盖被动，省略则保留被动装配。初始生命为 0 时生成死亡单位并执行普通死亡清理。
 
 阵型独立使用 `ZhenData { id, pos: number[] }`，通过 `initZhens()` 注册。生成时传阵型 ID `zhen`，由 `getZhenPos(zhen)` 查位置，`ids[i]` 对应位置数组第 i 项；函数返回副本。模板不承载阵型，玩家的阵型加成可由宿主基于同一个阵型 ID 扩展，怪物生成当前只消费站位。
 
@@ -775,8 +775,20 @@ MUD出招文案支持多句轮换，按明确的兵器资料区分刀剑拳掌�
 
 默认反击示例为1093，所有全局预设配置defaultFBackSkill=1093，技能rand=0.1、nofback=true，无额外费用及后续链。装配反击优先；默认和装配反击统一读取对应fback阶段属性，概率、命中和攻击加成由技能表配置，不再读取fback.rand。反击协议与使用次数保留fback类型，并使用真实技能表ID。
 
-怪物模板与monster表新增dieStay：false或省略时，真实死亡回调后发送dismiss并离场，取消全部剩余行动、清理监听；true保留尸体，允许复活与守尸。玩家和召唤物不受此规则影响。直接new FightUnitMonster时可在第三个参数传入dieStay。自动离场复用公共dismiss流程，不截断反伤或完整动作后的胜负判断。
+怪物模板、monster、soldier及summon表使用dieStay：false或省略时，真实死亡回调后发送dismiss并离场，取消全部剩余行动、清理监听；true保留尸体，允许复活与守尸。玩家不受此规则影响，普通宠物和临时宠物也遵循dieStay。直接new FightUnitMonster/FightUnitSummon/FightUnitTempSummon时可在第三个参数传入dieStay。自动离场复用公共dismiss流程，不截断反伤或完整动作后的胜负判断。
 
 休息、破盾眩晕的怪物会从本轮行动队列移除，普通行动及所有追加行动一并取消，通过sort同步客户端；普通眩晕、死亡留场单位和玩家的休息机会不按此规则永久删除。下轮重新按当时状态建队，破盾怪物回盾后恢复参与。PC、西游和烟雨共用此规则。
 
 FightUnit.getUsed(key)/addUsed(key,num=1)保存本场功能计数；同一Fight内死亡、复活、替换Buff及重启循环不重置，绑定新的Fight时清空。不屈使用buqu计数保证同场一次，自动复活按实例消耗、不写used。单位的Buff增伤汇总入口为getBuffDamageRate(skill,type)，Buff自身仍通过getDamageRate提供贡献。
+
+双行动条由 FightLoop 维护：nextActions 是提前生成的下回合独立队列。回合开始把它复制为 actions，再生成新的 nextActions；回合内变速同时重排两条队列，当前行动结束不消费下回合；插队默认作用于本回合，也可指定nextTurn=true提前安排下回合。FightClient 通过 sortNext 消息保存 nextSort/nextActions，原 sort/actions 继续保存本回合剩余行动。回合前状态结算后再剔除仍休息或破盾的怪物，避免先删行动再回盾导致漏掉本轮机会。详见[客户端与表现](document/wiki/客户端与表现.md)。
+
+fmud 战况面板（含 `show` 查询）同时渲染本回合与下回合行动条；每回合等两条队列消息收齐后整块输出。
+
+
+临时召唤：技能配置`func: 'tempSummon', tempSummon: 9002`（建议单体self），示例1057「召唤灵狐」。玩家学习后从summon表创建自动攻击的FightUnitTempSummon，不消耗备用summons、不替换普通宠物，只替换同主临时宠物。位置沿用普通召唤规则，新宠从下一回合行动；每次出手优先本轮玩家攻击输入的有效目标，其次跨回合保留的最近直接攻击目标，均无效则返回none交由普通战斗流程选人；吃药/防御等非攻击输入不覆盖记忆，上一轮残留输入也不视为本轮意图。详见[临时召唤技能](document/wiki/技能配置.md#临时召唤技能)。
+
+烟雨自动技能由玩家设置在当前技能实例：`unit.findSkill(skillId).autoUse = true`，默认false，不进入XLS。每个完整action结束并等待绘制后，检查玩家一方所有单位（含宠物），不扫描怪物一方；满足施放条件则加入即时技能FIFO，出队复验并按普通技能流程选人、收费、启动CD，不占普通行动位。自动技能有CD，不额外设置每回合限次；完整动作决定胜负后不再触发。详见[烟雨自动技能](document/wiki/战斗与输入.md#烟雨自动技能)。
+
+
+单人战士队：user表可配置`fightSoldiers: [9101, 9102]`及`zhen`。仅单人user队伍展开战士，玩家占首个阵位，战士依次占后续阵位，宠物再找邻位；多人队伍保持side.zhen及原成员。新增`soldier.xlsx/soldier_xls.json`（运行类型及属性type为soldier），示例队伍11005可用`npm run fmud -- 12001 11005 11002 --no-color`试玩。战士在pc逐单位接受指令，yanyu可提交即时技能，west由表格AI自动行动，均由FightGlobalData.loopType控制；模板、属性和AI实例独立，dieStay决定死亡留尸。详见[单人玩家与战士](document/wiki/XLS组队.md#单人玩家与战士)。

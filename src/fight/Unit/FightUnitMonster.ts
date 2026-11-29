@@ -1,9 +1,7 @@
 import { Fight, FightContex } from '../Fight';
 import {
 	FightCmdEnum,
-	FightDisplayInput,
 	FightInput,
-	IdLevelArray,
 	SkillCost,
 	SpeedSkill,
 } from '../struct';
@@ -12,37 +10,9 @@ import { FightAI } from '../AI/FightAI';
 import { FightRule, createRule } from '../Rules/FightRule';
 import { FightAttr } from '../FightAttr';
 import { strict as assert } from 'node:assert';
-import type { AIData } from '../Datas/AIDatas';
 import type { RuleData } from '../Datas/RuleDatas';
-import { createAI } from '../AI/AIFactory';
 
 export class FightUnitMonster extends FightUnit {
-	/** 默认false；死亡后离场，true保留尸体用于复活与守尸。 */
-	dieStay: boolean;
-	constructor(
-		id: number,
-		attr: FightAttr,
-		display: FightDisplayInput & { dieStay?: boolean },
-		passiveSkills: IdLevelArray = [],
-	) {
-		super(id, attr, display, passiveSkills);
-		this.dieStay = display.dieStay ?? false;
-	}
-
-	override onDie(attacker: FightUnit, why: string, ctx: FightContex) {
-		super.onDie(attacker, why, ctx);
-		if (this.dieStay || !this.isDied() || ctx.fight.getUnitById(this.uid) !== this) {
-			return;
-		}
-
-		// 复用离场消息、队列取消和监听清理，保留当前受伤动作的上下文。
-		const defender = ctx.defend;
-		const started = ctx.actionStarted;
-		ctx.fight.exeDismiss(attacker, this.uid, ctx);
-		ctx.defend = defender;
-		ctx.actionStarted = started;
-	}
-
 	monsterId?: number;
 	extraAction: SpeedSkill[] = [];
 	override getExtraActions(): readonly SpeedSkill[] {
@@ -66,25 +36,8 @@ export class FightUnitMonster extends FightUnit {
 			return [rate, skill];
 		});
 	}
-	private decisionAI: FightAI | undefined;
 	private ruleEntries: { rule: FightRule; prior: number; order: number }[] = [];
 	private nextRuleOrder = 0;
-	get ai(): FightAI | undefined {
-		return this.decisionAI;
-	}
-	set ai(value: FightAI | undefined) {
-		assert.ok(value === undefined || value instanceof FightAI, 'ai must be a FightAI');
-		if (this.decisionAI === value) return;
-
-		value?.bind(this); // 先确认新实例可绑定，失败时保留原 AI。
-		this.decisionAI?.unbind(this);
-		this.decisionAI = value;
-		this.attrDirty = true;
-	}
-	setAI(value?: FightAI | AIData) {
-		this.ai =
-			value instanceof FightAI ? value : value === undefined ? undefined : createAI(value);
-	}
 	get rules(): readonly FightRule[] {
 		return this.ruleEntries.map((entry) => entry.rule);
 	}
@@ -148,22 +101,20 @@ export class FightUnitMonster extends FightUnit {
 	}
 	override startFight(fight: Fight) {
 		super.startFight(fight);
-		this.ai?.bind(this);
-		this.ai?.startFight(this);
 		for (const entry of [...this.ruleEntries]) {
 			entry.rule.bind(this);
 			entry.rule.startFight(this);
 		}
-		if (this.ai || this.ruleEntries.length) {
+		if (this.ruleEntries.length) {
 			this.attrDirty = true;
 		}
 	}
 	override endFight() {
-		this.ai?.unbind(this);
+		super.endFight();
 		for (const entry of this.ruleEntries) entry.rule.unbind(this);
 	}
 	protected override modifyAttr(attr: FightAttr) {
-		this.ai?.modifyAttr(this, attr);
+		super.modifyAttr(attr);
 		for (const entry of [...(this.ruleEntries ?? [])]) {
 			if (this.ruleEntries.includes(entry)) entry.rule.modifyAttr(this, attr);
 		}

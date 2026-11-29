@@ -277,6 +277,12 @@ export class FightSkill {
 	getPower() {
 		return this.xls.power ?? this.level;
 	}
+
+	/** 烟雨的玩家运行时自动施放设置，默认false；只属于当前技能实例，不读取或写入XLS。 */
+	autoUse = false;
+	isAutoUse() {
+		return this.autoUse;
+	}
 }
 
 

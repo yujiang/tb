@@ -72,7 +72,7 @@ export type BuffFuncEnum = 'poison' | 'heal';
 export interface BuffData extends StaticData {
 	/** 特殊实现名：buqu/relife/taunt/reflect/rest/protect/trap/damageByUse；省略或未知名使用普通FightBuff；damageByUse按出手次数增加同类型伤害，配置见damageUse；trap按来袭技能isMove判断近身物理攻击，死亡清理由dieNotRemove控制；rest等同提供休息状态。 */
 	class?: string;
-	/** 自动复活恢复的最大生命比例，数值 (0, 1]，缺省0.2；仅relife读取，每个Buff实例触发一次后移除，重新附加可再次复活，无每场次数限制。怪物需dieStay=true保留尸体。 */
+	/** 自动复活恢复的最大生命比例，数值 (0, 1]，缺省0.2；仅relife读取，每个Buff实例触发一次后移除，重新附加可再次复活，无每场次数限制。怪物、战士、普通及临时宠物需dieStay=true保留尸体。 */
 	relifeRatio?: number;
 	/** 反射是否只转移魔法伤害，缺省 true；false 也转移物理伤害。仅 reflect 读取，治疗转移不受此字段限制。 */
 	reflectMagicOnly?: boolean;

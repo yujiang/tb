@@ -90,5 +90,78 @@
     "wugong": 3004,
     "neigong": 3005,
     "qinggong": 3006
+  },
+  "8004": {
+    "id": 8004,
+    "name": "佣兵队长",
+    "character": 8001,
+    "attr": 6001,
+    "grade": 60,
+    "diff": 1,
+    "skills": [
+      [
+        1001,
+        1
+      ]
+    ],
+    "passiveSkills": [
+      [
+        3001,
+        1
+      ]
+    ],
+    "fightSummon": 9001,
+    "summons": [
+      9001,
+      9002
+    ],
+    "weaponName": "雁翎刀",
+    "wugong": 3004,
+    "neigong": 3005,
+    "qinggong": 3006,
+    "fightSoldiers": [
+      9101,
+      9102
+    ],
+    "zhen": 10001
+  },
+  "8005": {
+    "id": 8005,
+    "name": "阵法演示队长",
+    "character": 8001,
+    "attr": 6001,
+    "grade": 60,
+    "diff": 1,
+    "skills": [
+      [
+        1001,
+        1
+      ]
+    ],
+    "passiveSkills": [
+      [
+        3001,
+        1
+      ]
+    ],
+    "fightSummon": 9001,
+    "summons": [
+      9001,
+      9002
+    ],
+    "weaponName": "雁翎刀",
+    "wugong": 3004,
+    "neigong": 3005,
+    "qinggong": 3006,
+    "fightSoldiers": [
+      9101,
+      9102
+    ],
+    "zhen": 10004,
+    "zhenPos": [
+      2,
+      0,
+      1
+    ]
   }
 }
