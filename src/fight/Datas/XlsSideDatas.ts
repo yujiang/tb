@@ -1,3 +1,4 @@
+import type { DeepReadonly } from '../../public/DeepReadonly';
 export interface XlsSideData {
 	/** 队伍模板ID，不是实际阵营0/1，0有效。 */
 	id: number;
@@ -13,15 +14,15 @@ export interface XlsSideData {
 	zhen: number;
 }
 
-const sides = new Map<number, XlsSideData>();
+const sides = new Map<number, DeepReadonly<XlsSideData>>();
 
-export function initSides(datas: XlsSideData[]) {
+export function initSides(datas: readonly DeepReadonly<XlsSideData>[]) {
 	for (const data of datas) {
 		sides.set(data.id, data);
 	}
 }
 
-export function getSideData(id: number): XlsSideData {
+export function getSideData(id: number): DeepReadonly<XlsSideData> {
 	if (!id) return;
 
 	return sides.get(id);

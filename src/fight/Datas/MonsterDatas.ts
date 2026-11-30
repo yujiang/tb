@@ -1,3 +1,6 @@
+import { checkAIData } from './AIDatas';
+import { checkRules } from './RuleDatas';
+import type { DeepReadonly } from '../../public/DeepReadonly';
 import { FightAttr } from '../FightAttr';
 import { FightDisplayInput, IdLevelArray, SpeedSkill } from '../struct';
 import { RuleData } from './RuleDatas';
@@ -37,10 +40,15 @@ export interface MonsterData extends FightDisplayInput {
 	extraAction?: SpeedSkill[];
 }
 
-const monsters = new Map<number, MonsterData>();
-export function initMonsters(datas: MonsterData[]) {
+const monsters = new Map<number, DeepReadonly<MonsterData>>();
+export function initMonsters(datas: readonly DeepReadonly<MonsterData>[]) {
+	for (const data of datas) {
+		if (data.ai) checkAIData(data.ai);
+		if (data.rules) checkRules(data.rules);
+	}
+
 	for (const data of datas) monsters.set(data.id, data);
 }
-export function getMonsterData(id: number): MonsterData | undefined {
+export function getMonsterData(id: number): DeepReadonly<MonsterData | undefined> {
 	return monsters.get(id);
 }

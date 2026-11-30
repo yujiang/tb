@@ -2,6 +2,7 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import {
 	FightRuleHp,
+	checkRuleData,
 	HpAxisLine,
 	FightAttr,
 	FightUnitMonster,
@@ -68,6 +69,7 @@ function setup() {
 	return { ...s, hurt };
 }
 function rule(lines: { hp: number; buff: [number, number] }[]) {
+	checkRuleData({ type: 'hp', lines });
 	return new FightRuleHp({ type: 'hp', lines });
 }
 
@@ -176,7 +178,7 @@ test('HP buff: jumping from a to c removes only the actual previous buff', () =>
 	s.loop.end();
 });
 
-// 表格血线必须按a>b>c严格递减，反序或重复配置在构造阶段拒绝，不做运行时排序。
+// 表格血线必须按a>b>c严格递减，反序或重复配置在校验入口拒绝，不做运行时排序。
 test('HP buff: threshold definitions must be strictly descending', () => {
 	const s = setup();
 	assert.throws(

@@ -151,7 +151,7 @@ test('low HP heal AI: factory creates independent instances and validates skill 
 	for (const id of [0, -1, 1.5, NaN])
 		assert.throws(
 			() =>
-				new FightAITarget({
+				createAI({
 					id: 1, type: 'target',
 					self: true,
 					cond: 'hpLow',

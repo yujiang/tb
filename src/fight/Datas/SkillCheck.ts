@@ -1,10 +1,14 @@
+import type { DeepReadonly } from '../../public/DeepReadonly';
 import type { SkillData } from './SkillDatas';
 import { TargetSelectEnum } from '../struct';
 
 const childFields = ['next', 'combo', 'kill', 'spread'] as const;
 
 // 只诊断填表建议，不修改配置、不参与运行时结算。
-export function warnSkillConfigs(datas: SkillData[], skills: ReadonlyMap<number, SkillData>) {
+export function warnSkillConfigs(
+	datas: DeepReadonly<SkillData[]>,
+	skills: ReadonlyMap<number, DeepReadonly<SkillData>>,
+) {
 	const incoming = new Set(datas.map((data) => data.id));
 	const checking = new Set(incoming);
 	const children = new Set<number>();

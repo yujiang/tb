@@ -1,3 +1,4 @@
+import type { DeepReadonly } from '../../public/DeepReadonly';
 import { FightContex } from '../Fight';
 import { FightUnit, PendingHurt, UnitContextEventFunc } from '../Unit/FightUnit';
 import { BuffData, BuffTurnEnum } from '../Datas/BuffDatas';
@@ -11,7 +12,7 @@ export const MAX_POWER = 9999;
 export const MAX_LEVEL = 100;
 
 export class FightBuff extends FightStatic {
-	protected override xls: BuffData;
+	protected override xls: DeepReadonly<BuffData>;
 	start = 0;
 	lastTurn = 0;
 	times = 0;
@@ -19,7 +20,7 @@ export class FightBuff extends FightStatic {
 	private lastProcessedTurn: number;
 
 	//level用于
-	constructor(xls: BuffData, level: number, attacker: FightUnit, turn: number) {
+	constructor(xls: DeepReadonly<BuffData>, level: number, attacker: FightUnit, turn: number) {
 		super(xls, level);
 		this.attacker = attacker;
 		this.start = turn;

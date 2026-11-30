@@ -1,3 +1,4 @@
+import type { DeepReadonly } from '../public/DeepReadonly';
 import { strict as assert } from 'node:assert';
 import { FightSide } from './FightSide';
 import { FightAttr } from './FightAttr';
@@ -44,7 +45,7 @@ export class MonsterSide extends FightSide {
 		);
 	}
 
-	private createUnit(data: MonsterData, uid: number, pos: number): FightUnitMonster {
+	private createUnit(data: DeepReadonly<MonsterData>, uid: number, pos: number): FightUnitMonster {
 		const attr = Object.assign(new FightAttr(), clone(data.attr));
 		const unit = new FightUnitMonster(uid, attr, data);
 		unit.monsterId = data.id;

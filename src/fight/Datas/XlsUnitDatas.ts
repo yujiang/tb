@@ -1,3 +1,4 @@
+import type { DeepReadonly } from '../../public/DeepReadonly';
 import { MonsterData } from './MonsterDatas';
 
 /** 整数闭区间[min,max]，min<=max；两端相同不消耗随机数。 */
@@ -41,56 +42,56 @@ export type XlsMonsterData = XlsUnitData;
 export type XlsSummonData = XlsUnitData;
 export type XlsSoldierData = XlsUnitData;
 
-const monsters = new Map<number, XlsMonsterData>();
+const monsters = new Map<number, DeepReadonly<XlsMonsterData>>();
 
-export function initMonsters(datas: XlsMonsterData[]) {
+export function initMonsters(datas: readonly DeepReadonly<XlsMonsterData>[]) {
 	for (const data of datas) {
 		monsters.set(data.id, data);
 	}
 }
 
-export function getMonsterData(id: number): XlsMonsterData {
+export function getMonsterData(id: number): DeepReadonly<XlsMonsterData> {
 	if (!id) return;
 
 	return monsters.get(id);
 }
 
-const users = new Map<number, XlsUserData>();
+const users = new Map<number, DeepReadonly<XlsUserData>>();
 
-export function initUsers(datas: XlsUserData[]) {
+export function initUsers(datas: readonly DeepReadonly<XlsUserData>[]) {
 	for (const data of datas) {
 		users.set(data.id, data);
 	}
 }
 
-export function getUserData(id: number): XlsUserData {
+export function getUserData(id: number): DeepReadonly<XlsUserData> {
 	if (!id) return;
 
 	return users.get(id);
 }
 
-const summons = new Map<number, XlsSummonData>();
+const summons = new Map<number, DeepReadonly<XlsSummonData>>();
 
-export function initSummons(datas: XlsSummonData[]) {
+export function initSummons(datas: readonly DeepReadonly<XlsSummonData>[]) {
 	for (const data of datas) {
 		summons.set(data.id, data);
 	}
 }
 
-export function getSummonData(id: number): XlsSummonData {
+export function getSummonData(id: number): DeepReadonly<XlsSummonData> {
 	if (!id) return;
 
 	return summons.get(id);
 }
 
-const soldiers = new Map<number, XlsSoldierData>();
+const soldiers = new Map<number, DeepReadonly<XlsSoldierData>>();
 
-export function initSoldiers(datas: XlsSoldierData[]) {
+export function initSoldiers(datas: readonly DeepReadonly<XlsSoldierData>[]) {
 	for (const data of datas) {
 		soldiers.set(data.id, data);
 	}
 }
 
-export function getSoldierData(id: number): XlsSoldierData {
+export function getSoldierData(id: number): DeepReadonly<XlsSoldierData> {
 	return soldiers.get(id);
 }

@@ -1,3 +1,4 @@
+import type { DeepReadonly } from '../../public/DeepReadonly';
 import { IdLevelArray } from '../struct';
 import { FightUnit } from '../Unit/FightUnit';
 import { getPassiveData, PassiveData } from '../Datas/PassiveDatas';
@@ -5,8 +6,8 @@ import { FightStatic } from './FightStatic';
 
 // 被动技能跟buff反而更像
 export class PassiveSkill extends FightStatic {
-	protected override xls: PassiveData;
-	constructor(xls: PassiveData, level: number) {
+	protected override xls: DeepReadonly<PassiveData>;
+	constructor(xls: DeepReadonly<PassiveData>, level: number) {
 		super(xls, level);
 	}
 
@@ -33,6 +34,6 @@ export class PassiveSkill extends FightStatic {
 	}
 }
 
-export function createPassiveSkills(passiveSkills: IdLevelArray) {
+export function createPassiveSkills(passiveSkills: DeepReadonly<IdLevelArray>) {
 	return passiveSkills.map(([id, level]) => new PassiveSkill(getPassiveData(id), level));
 }

@@ -1,3 +1,4 @@
+import type { DeepReadonly } from '../../../src';
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import {
@@ -21,7 +22,7 @@ const slow = 400,
 function setup() {
 	const s = setupChain({ rootSelfBuff: false, finalReactions: false });
 	initBuffs(
-		[slow, fast].map((id): BuffData => ({
+		[slow, fast].map((id): DeepReadonly<BuffData> => ({
 			...getBuffData(chainIds.rest),
 			id,
 			class: undefined,

@@ -1,7 +1,7 @@
+import type { DeepReadonly } from '../../public/DeepReadonly';
 // 受伤轴，每受伤多少次，在attack行动完毕之后，对attack做出反击
 // 反击不进入行动条
 
-import { strict as assert } from 'node:assert';
 import { FightRule } from './FightRule';
 import type { FightUnit, HurtOptions } from '../Unit/FightUnit';
 import type { RuleData } from '../Datas/RuleDatas';
@@ -17,18 +17,8 @@ export class FightRuleHurt extends FightRule {
 		return this.xls.skill;
 	}
 
-	constructor(xls: RuleData) {
+	constructor(xls: DeepReadonly<RuleData>) {
 		super(xls);
-		assert.ok(
-			Number.isSafeInteger(xls.everyHurt) && xls.everyHurt > 0,
-			'everyHurt must be a positive safe integer',
-		);
-		if (xls.skill !== undefined) {
-			assert.ok(
-				Number.isSafeInteger(xls.skill) && xls.skill > 0,
-				'skill must be a positive safe integer',
-			);
-		}
 	}
 
 	override startFight(unit: FightUnit) {

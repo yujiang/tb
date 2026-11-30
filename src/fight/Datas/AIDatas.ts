@@ -1,3 +1,5 @@
+import { strict as assert } from 'node:assert';
+import type { DeepReadonly } from '../../public/DeepReadonly';
 // 单位唯一决策 AI；选择方法与技能独立配置，怪物固定行为组合放在 RuleData 中。
 export type AIData = {
 	/** AI表ID，非负安全整数；直接创建内置配置可填0，不自动注册到AI表。 */
@@ -29,15 +31,27 @@ export type AIData = {
 };
 
 
-const AIs = new Map<number, AIData>();
+/** 校验单条AI配置；同时供AI表和怪物内嵌AI使用，不创建运行实例。 */
+export function checkAIData(xls: DeepReadonly<AIData>) {
+	if (xls.skill !== undefined) {
+		assert.ok(
+			Number.isSafeInteger(xls.skill) && xls.skill > 0,
+			'AI skill must be a positive safe integer',
+		);
+	}
+}
 
-export function initAIs(datas: AIData[]) {
+const AIs = new Map<number, DeepReadonly<AIData>>();
+
+export function initAIs(datas: readonly DeepReadonly<AIData>[]) {
+	for (const data of datas) checkAIData(data);
+
 	for (const data of datas) {
 		AIs.set(data.id, data);
 	}
 }
 
-export function getAIData(id: number): AIData {
+export function getAIData(id: number): DeepReadonly<AIData> {
 	if (!id) return;
 
 	return AIs.get(id);

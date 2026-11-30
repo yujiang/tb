@@ -1,3 +1,4 @@
+import type { DeepReadonly } from '../../public/DeepReadonly';
 import { strict as assert } from 'node:assert';
 import { FightUnit } from './FightUnit';
 import type { MonsterData } from '../Datas/MonsterDatas';
@@ -6,7 +7,7 @@ import { getPassiveData } from '../Datas/PassiveDatas';
 import { clone } from '../../public/Utilts';
 
 /** 玩家、战士、宠物与怪物共用学习/被动/装配顺序；AI和规则由对应组队入口绑定。 */
-export function applyUnitTemplate(unit: FightUnit, data: MonsterData) {
+export function applyUnitTemplate(unit: FightUnit, data: DeepReadonly<MonsterData>) {
 	for (const [id, level] of data.skills ?? []) {
 		assert.ok(getSkillData(id), `Unit ${data.id}: unknown skill ${id}`);
 		unit.addSkill(id, level);

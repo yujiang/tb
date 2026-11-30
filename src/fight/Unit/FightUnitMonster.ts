@@ -1,3 +1,4 @@
+import type { DeepReadonly } from '../../public/DeepReadonly';
 import { Fight, FightContex } from '../Fight';
 import {
 	FightCmdEnum,
@@ -18,7 +19,7 @@ export class FightUnitMonster extends FightUnit {
 	override getExtraActions(): readonly SpeedSkill[] {
 		return this.extraAction;
 	}
-	setExtraActions(actions: readonly SpeedSkill[]) {
+	setExtraActions(actions: DeepReadonly<SpeedSkill[]>) {
 		assert.ok(actions.length <= 64, 'extraAction must contain at most 64 entries');
 		this.extraAction = actions.map(([rate, skill]) => {
 			assert.ok(
@@ -42,7 +43,7 @@ export class FightUnitMonster extends FightUnit {
 		return this.ruleEntries.map((entry) => entry.rule);
 	}
 	// 可直接使用表里的规则配置；传入已有实例时保留其计数、阶段和监听。
-	setRules(values: readonly (FightRule | RuleData)[], ctx?: FightContex) {
+	setRules(values: readonly (FightRule | DeepReadonly<RuleData>)[], ctx?: FightContex) {
 		const entries = values.map((value, index) => {
 			assert.ok(!(value instanceof FightAI), 'Assign decision AI through ai, not setRules');
 			return {

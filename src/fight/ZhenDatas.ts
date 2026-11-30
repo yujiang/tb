@@ -1,3 +1,4 @@
+import type { DeepReadonly } from '../public/DeepReadonly';
 import { strict as assert } from 'node:assert';
 
 // 阵型定义站位与被动；XLS入口同时使用站位和被动，旧MonsterSide入口仍只消费pos。
@@ -16,11 +17,11 @@ export interface ZhenData {
 	zhenLevel?: number;
 }
 
-const zhens = new Map<number, ZhenData>();
-export function initZhens(datas: ZhenData[]) {
+const zhens = new Map<number, DeepReadonly<ZhenData>>();
+export function initZhens(datas: readonly DeepReadonly<ZhenData>[]) {
 	for (const data of datas) zhens.set(data.id, data);
 }
-export function getZhenData(id: number): ZhenData | undefined {
+export function getZhenData(id: number): DeepReadonly<ZhenData | undefined> {
 	return zhens.get(id);
 }
 export function getZhenPos(zhen: number): number[] {

@@ -1,3 +1,4 @@
+import type { DeepReadonly } from '../public/DeepReadonly';
 import { strict as assert } from 'node:assert';
 import type { FightContex } from './Fight';
 import type { FightAttr } from './FightAttr';
@@ -7,8 +8,8 @@ import { EnemySide, FightCmdEnum, FightInput } from './struct';
 
 // AI与Rule共用的配置、绑定、监听和生命周期；每个实例只能绑定一个单位。
 export class FightBehavior<T extends { type: string; skill?: number }> {
-	protected xls: T;
-	constructor(xls: T) {
+	protected xls: DeepReadonly<T>;
+	constructor(xls: DeepReadonly<T>) {
 		this.xls = xls;
 	}
 	getXls() {

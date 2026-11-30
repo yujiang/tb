@@ -1,3 +1,4 @@
+import type { DeepReadonly } from '../../public/DeepReadonly';
 // FightData 填xls实现
 
 export interface FightData {
@@ -19,15 +20,15 @@ export interface FightData {
 	dSide?: number;
 }
 
-const fights = new Map<number, FightData>();
+const fights = new Map<number, DeepReadonly<FightData>>();
 
-export function initFights(datas: FightData[]) {
+export function initFights(datas: readonly DeepReadonly<FightData>[]) {
 	for (const data of datas) {
 		fights.set(data.id, data);
 	}
 }
 
-export function getFightData(id: number): FightData {
+export function getFightData(id: number): DeepReadonly<FightData> {
 	if (!id) return;
 
 	return fights.get(id);

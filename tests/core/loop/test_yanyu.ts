@@ -1,3 +1,4 @@
+import type { SkillData } from '../../../src';
 import '../../fixtures/default_skills';
 import { setFightGlobalData } from '../../../src/fight/Datas/FightGlobalData';
 import { strict as assert } from 'node:assert';
@@ -57,7 +58,7 @@ function attr(speed: number): FightAttr {
 	return attr;
 }
 async function setup(cd?: number) {
-	initSkills([
+	const skillDatas: SkillData[] = [
 		{
 			id: skillId,
 			name: '即时技能',
@@ -72,7 +73,8 @@ async function setup(cd?: number) {
 			nosupport: true,
 			sel: { target: TargetSelectEnum.enemy },
 		},
-	]);
+	];
+	initSkills(skillDatas);
 	setFightGlobalData({
 		protectBuff: undefined,
 		allShieldBreak: false,
@@ -129,7 +131,7 @@ async function setup(cd?: number) {
 			turn: fight.turn,
 			...extra,
 		});
-	return { fight, loop, client, report, messages, a, b, c, d, input };
+	return { skillDatas, fight, loop, client, report, messages, a, b, c, d, input };
 }
 
 for (const inserted of [false, true]) {
@@ -262,7 +264,7 @@ test('yanyu: active cooldown is enforced by shared execution without blocking ot
 // 测试：技能已尝试施放但未发动时仍消耗费用并进入冷却。
 test('yanyu: failed skill probability still consumes active cooldown', async () => {
 	const s = await setup(2);
-	s.a.findSkill(skillId).getXls().rand = 0;
+	s.skillDatas[0].rand = 0;
 	assert.equal(await s.input(), true);
 	assert.equal(s.c.getHp(), 1000);
 	assert.equal(s.a.attr.point.mp, 90);
@@ -533,7 +535,7 @@ test('yanyu: insufficient input costs hint the caster without spending or broadc
 		hints: string[] = [];
 	s.a.hintClient = (msg) => hints.push(msg);
 	const count = s.messages.length;
-	const data = s.a.findSkill(skillId).getXls();
+	const data = s.skillDatas[0];
 	data.cost = { mp: 101 };
 	assert.equal(await s.input(), false);
 	data.cost = { hp: 1000 };
@@ -580,7 +582,7 @@ test('yanyu: shared skill execution hints insufficient costs', async () => {
 	const s = await setup(2),
 		hints: string[] = [];
 	s.a.hintClient = (msg) => hints.push(msg);
-	s.a.findSkill(skillId).getXls().cost = { mp: 101 };
+	s.skillDatas[0].cost = { mp: 101 };
 	const ctx = s.fight.processUnit(s.a, {
 		cmd: FightCmdEnum.skill,
 		skill: skillId,

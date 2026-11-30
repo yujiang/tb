@@ -1,10 +1,11 @@
+import type { DeepReadonly } from '../../public/DeepReadonly';
 import { StaticData } from '../Datas/StaticData';
 
 
 export class FightStatic {
-	protected xls: StaticData;
+	protected xls: DeepReadonly<StaticData>;
 	level = 0;
-	constructor(xls: StaticData, level: number) {
+	constructor(xls: DeepReadonly<StaticData>, level: number) {
 		this.xls = xls;
 		this.level = level;
 	}
@@ -21,7 +22,7 @@ export class FightStatic {
 		return this.xls.id;
 	}
 
-	getData() {
+	getData(): DeepReadonly<StaticData> {
 		return this.xls;
 	}
 

@@ -1,3 +1,5 @@
+import { strict as assert } from 'node:assert';
+import type { DeepReadonly } from '../../public/DeepReadonly';
 import { BaseAttack, FinalAttack, PropEnum } from '../FightAttr';
 import { IdLevelRand, IdRand, SelectParam, SkillCost } from '../struct';
 import { warnSkillConfigs } from './SkillCheck';
@@ -107,16 +109,30 @@ export interface SkillData {
 	noparry?: boolean;
 }
 
-const skills = new Map<number, SkillData>();
+/** 校验单条技能配置的合法性；注册前调用，不复制或修改配置。 */
+export function checkSkillData(xls: DeepReadonly<SkillData>) {
+	assert.ok(
+		xls.nomove === undefined || xls.nomove === 0 || xls.nomove === 1,
+		'nomove must be 0 or 1',
+	);
+	assert.ok(
+		Number.isSafeInteger(xls.cd ?? 0) && (xls.cd ?? 0) >= 0,
+		'cd must be a nonnegative safe integer',
+	);
+}
 
-export function initSkills(datas: SkillData[]) {
+const skills = new Map<number, DeepReadonly<SkillData>>();
+
+export function initSkills(datas: readonly DeepReadonly<SkillData>[]) {
+	for (const data of datas) checkSkillData(data);
+
 	for (const data of datas) {
 		skills.set(data.id, data);
 	}
 	warnSkillConfigs(datas, skills);
 }
 
-export function getSkillData(id: number): SkillData {
+export function getSkillData(id: number): DeepReadonly<SkillData> {
 	if (!id) return;
 
 	return skills.get(id);

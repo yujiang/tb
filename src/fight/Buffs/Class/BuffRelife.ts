@@ -1,3 +1,4 @@
+import type { DeepReadonly } from '../../../public/DeepReadonly';
 // 自动复活：真实死亡后等完整动作结束，按自身最大生命比例复活。
 // 触发一次就消失， times = 1
 
@@ -10,12 +11,10 @@ export class BuffRelife extends FightBuff {
 	override func: UnitContextEventFunc<'die'>;
 	private readonly ratio: number;
 
-	constructor(xls: BuffData, level: number, attacker: FightUnit, turn: number) {
+	constructor(xls: DeepReadonly<BuffData>, level: number, attacker: FightUnit, turn: number) {
 		super(xls, level, attacker, turn);
 		this.ratio = xls.relifeRatio ?? 0.2;
-		if (!Number.isFinite(this.ratio) || this.ratio <= 0 || this.ratio > 1) {
-			throw new RangeError('relifeRatio must be a number in (0, 1]');
-		}
+
 	}
 
 	override onAdded(unit: FightUnit) {

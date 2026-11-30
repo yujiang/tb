@@ -1,3 +1,5 @@
+import { strict as assert } from 'node:assert';
+import type { DeepReadonly } from '../../public/DeepReadonly';
 import { StaticData } from './StaticData';
 import type { SkillUseType } from '../struct';
 import type { FightContex } from '../Fight';
@@ -119,15 +121,35 @@ export interface BuffData extends StaticData {
 	power?: number;
 }
 
-const buffs = new Map<number, BuffData>();
+/** 校验特殊Buff的静态参数；省略时沿用对应Buff默认值，不修改配置。 */
+export function checkBuffData(xls: DeepReadonly<BuffData>) {
+	if (xls.class === 'damageByUse') {
+		for (const value of [xls.damageUse?.rate ?? 0.05, xls.damageUse?.max ?? 0.5]) {
+			assert.ok(
+				Number.isFinite(value) && value >= 0,
+				'damageUse rate/max must be finite and nonnegative',
+			);
+		}
+	}
+	if (xls.class === 'relife') {
+		const ratio = xls.relifeRatio ?? 0.2;
+		if (!Number.isFinite(ratio) || ratio <= 0 || ratio > 1) {
+			throw new RangeError('relifeRatio must be a number in (0, 1]');
+		}
+	}
+}
 
-export function initBuffs(datas: BuffData[]) {
+const buffs = new Map<number, DeepReadonly<BuffData>>();
+
+export function initBuffs(datas: readonly DeepReadonly<BuffData>[]) {
+	for (const data of datas) checkBuffData(data);
+
 	for (const data of datas) {
 		buffs.set(data.id, data);
 	}
 }
 
-export function getBuffData(id: number): BuffData {
+export function getBuffData(id: number): DeepReadonly<BuffData> {
 	if (!id) return;
 
 	return buffs.get(id);

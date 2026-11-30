@@ -1,3 +1,4 @@
+import type { DeepReadonly } from '../../../src';
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import * as api from '../../../src';
@@ -18,7 +19,7 @@ function setup() {
 	initSkills([
 		{ ...state.skills[3], id: 400, name: '回合后治疗', attack: { attack: 10 }, final: {} },
 	]);
-	const data = (id: number, extra: Partial<BuffData> = {}): BuffData => ({
+	const data = (id: number, extra: Partial<BuffData> = {}): DeepReadonly<BuffData> => ({
 		...getBuffData(chainIds.rest),
 		id,
 		name: `计时${id}`,

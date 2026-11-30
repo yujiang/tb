@@ -1,3 +1,4 @@
+import type { DeepReadonly } from '../public/DeepReadonly';
 // 核心的战斗对象
 import { FightMap } from './FightMap';
 import { FightMimic } from './FightMimic';
@@ -140,9 +141,9 @@ export class Fight {
 	fid: number;
 	// seed为随机数种子
 	seed: number;
-	xls: FightData;
+	xls: DeepReadonly<FightData>;
 	/** 所有战斗共享的全局规则；每场xls只保存表格配置。 */
-	get globalData(): Readonly<FightGlobalData> {
+	get globalData(): DeepReadonly<FightGlobalData> {
 		return getFightGlobalData();
 	}
 

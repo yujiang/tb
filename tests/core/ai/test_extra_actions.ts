@@ -338,7 +338,7 @@ test('extraAction: configured actions respect cooldown on every execution', asyn
 		[0.75, ids.kill],
 		[0.5, ids.kill],
 	]);
-	s.boss.findSkill(ids.kill).getXls().cd = 2;
+	s.skills.find((data) => data.id === ids.kill)!.cd = 2;
 	await s.prepare();
 	await s.loop.processOneTurn(1);
 	const casts = () =>

@@ -6,6 +6,10 @@ tb = turnbase 回合制
 
 自动测试统一使用 TypeScript，按功能放在 `tests/core/` 的分类子目录中，详见[测试分类说明](tests/core/README.md)。`npm test` 会构建源码和测试，再运行各分类及 `tests/report/` 的编译产物；共享夹具放在 `tests/fixtures/`，手写示例通过 `npm run example` 运行。
 
+配置查询 `getFightData/getSkillData/getBuffData` 等统一返回 `DeepReadonly<T>`，嵌套字段、数组及元组成员均不可通过查询结果修改。`DeepReadonly` 从包入口导出；注册入口接受普通配置或只读配置。此约束仅作用于 TypeScript 编译期，查询仍返回原配置引用，不复制或冻结对象；运行中的单位属性和计数仍可正常更新。详见[配置只读约定](document/wiki/配置总览.md#配置只读约定)。
+
+静态配置合法性统一由 `checkSkillData/checkBuffData/checkAIData/checkRuleData` 校验，注册入口自动调用，构造函数只初始化实例。`initAllDatas` 同时校验规则表，原生怪物注册时校验内嵌AI和规则；直接传配置给 `createAI/createRule` 也复用相同校验。直接 `new` 未注册配置时，应先调用对应 `checkXXXData`。
+
 # 内容
 抽象的战斗逻辑
 

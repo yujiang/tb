@@ -19,13 +19,15 @@ import { setupChain, chainIds as ids } from '../../fixtures/skill_chain';
 
 function setup() {
 	const s = setupChain({ rootSelfBuff: false, finalReactions: false });
-	Object.assign(s.fight.xls, {
+	const data = {
+		...s.fight.xls,
 		runaway: true,
 		runawayGrade: 0,
 		deathPenalty: 7,
 		winRecover: 0.5,
 		winReward: 9,
-	});
+	};
+	s.fight.xls = data;
 	s.actor.attrOri.grade = 50;
 	s.actor.calcAttr();
 	const rewards: number[][] = [],
@@ -34,7 +36,7 @@ function setup() {
 		s.fight.getSide(side).onWin = (reward, recover) => rewards.push([side, reward, recover]);
 		s.fight.getSide(side).deathPenalty = (penalty) => penalties.push([side, penalty]);
 	}
-	return { ...s, rewards, penalties };
+	return { ...s, data, rewards, penalties };
 }
 
 // 测试：逃跑概率沿用等级差公式，并限制在0～1；等级差50为50%，差100为0。
@@ -122,7 +124,7 @@ for (const [grade, success] of [
 test('runaway: disabled table rules are rechecked without consuming randomness', () => {
 	const s = setup();
 	assert.equal(s.fight.checkPC(s.actor, { cmd: FightCmdEnum.runaway }), true);
-	s.fight.xls.runaway = false;
+	s.data.runaway = false;
 	let samples = 0;
 	s.fight.random = () => {
 		samples++;

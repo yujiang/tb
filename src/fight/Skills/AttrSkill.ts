@@ -1,3 +1,4 @@
+import type { DeepReadonly } from '../../public/DeepReadonly';
 // 只merge fightUnit的一部分(attr)作为FightSkill
 
 import { Fight, FightContex } from '../Fight';
@@ -18,7 +19,7 @@ export type AttrFunc = (
 export class AttrSkill extends FightSkill {
 	attr: string;
 	// 周期效果传undefined，仅使用表格与成长；主动技能传施放者，合并当前属性。
-	constructor(xls: SkillData, level: number, unit: FightUnit | undefined, attr: string) {
+	constructor(xls: DeepReadonly<SkillData>, level: number, unit: FightUnit | undefined, attr: string) {
 		super(xls, level);
 		this.attr = attr;
 		if (unit) this.mergeAttr(unit);

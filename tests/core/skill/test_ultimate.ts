@@ -1,3 +1,4 @@
+import type { SkillData } from '../../../src';
 import { setFightGlobalData } from '../../../src/fight/Datas/FightGlobalData';
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
@@ -32,7 +33,7 @@ function setup(enabled = true) {
 			skills[0].nosupport = true;
 		},
 	});
-	initSkills([
+	const skillDatas: SkillData[] = [
 		{
 			id: ultimateId,
 			name: '天外飞仙',
@@ -46,7 +47,8 @@ function setup(enabled = true) {
 			nosupport: true,
 			sel: s.skills[0].sel,
 		},
-	]);
+	];
+	initSkills(skillDatas);
 	const ally = new FightUnitUser(
 		3,
 		Object.assign(new FightAttr(), structuredClone(s.actor.attrOri)),
@@ -96,7 +98,7 @@ function setup(enabled = true) {
 		hit(s.target);
 		return hit(s.other);
 	};
-	return { ...s, ally, hit, breakAll };
+	return { skillDatas, ...s, ally, hit, breakAll };
 }
 
 function ultimates(ctx: ReturnType<typeof initFightContex>) {
@@ -122,7 +124,7 @@ test('ultimate auto: the last shield breaker immediately casts their equipped sk
 // 群体大招无需指定主目标，沿用技能选人配置并同步每个目标的伤害。
 test('ultimate auto: area skill needs no explicit target', () => {
 	const s = setup();
-	s.actor.getUltimateSkill().getXls().sel = { ...s.skills[0].sel, num: 99 };
+	s.skillDatas[0].sel = { ...s.skills[0].sel, num: 99 };
 	const ctx = s.breakAll();
 	assert.equal(ultimates(ctx).length, 1);
 	assert.equal(s.target.getHp(), 700);
@@ -165,9 +167,9 @@ for (const blocked of ['skill', 'action', 'cost', 'cooldown'] as const) {
 	// 破盾者无法施法时直接跳过，不保留选择窗口，费用和冷却继续使用普通技能规则。
 	test('ultimate auto: skips unavailable caster for ' + blocked, () => {
 		const s = setup();
-		if (blocked === 'cost') s.actor.getUltimateSkill().getXls().cost = { mp: 1000 };
+		if (blocked === 'cost') s.skillDatas[0].cost = { mp: 1000 };
 		else if (blocked === 'cooldown') {
-			s.actor.getUltimateSkill().getXls().cd = 2;
+			s.skillDatas[0].cd = 2;
 			const ctx = initFightContex(s.fight);
 			s.actor.startSkillCd(s.actor.getUltimateSkill(), ctx);
 			s.flush(ctx);
@@ -261,7 +263,7 @@ test('ultimate auto: ordinary input cannot submit an ultimate', () => {
 // 概率未发动仍消耗正常费用和冷却，同队本回合不再补发。
 test('ultimate auto: failed activation spends costs cooldown and the round trigger', () => {
 	const s = setup();
-	const data = s.actor.getUltimateSkill().getXls();
+	const data = s.skillDatas[0];
 	data.rand = 0;
 	data.cd = 2;
 	const ctx = s.breakAll();
@@ -277,7 +279,7 @@ for (const Loop of [FightLoopPC, FightLoopWest, FightLoopYanYu]) {
 		'ultimate auto integration: ' + Loop.name + ' casts without waiting for input',
 		async () => {
 			const s = setup();
-			s.actor.getUltimateSkill().getXls().sel = { ...s.skills[0].sel, num: 99 };
+			s.skillDatas[0].sel = { ...s.skills[0].sel, num: 99 };
 			const loop = new Loop(s.fight);
 			const client = new FightClient();
 			const messages: fightMsg[] = [];

@@ -1,3 +1,4 @@
+import type { DeepReadonly } from '../../public/DeepReadonly';
 // 战斗技能
 
 import { Fight, FightContex } from '../Fight';
@@ -10,20 +11,13 @@ import { strict as assert } from 'node:assert';
 import { isDebugHit, isDebugMiss, isDebugParry } from '../FightDebug';
 import { getFightGlobalData } from '../Datas/FightGlobalData';
 
+// FightSkill属于数据类，而非行为类，一般不要从FightSkill派生类
 export class FightSkill {
-	protected xls: SkillData; //因为很多都跟自身level有关，所以外部直接用xls多半不行
+	protected xls: DeepReadonly<SkillData>; //因为很多都跟自身level有关，所以外部直接用xls多半不行
 	level = 0; //但是user身上是有level的！
-	constructor(xls: SkillData, level: number) {
+	constructor(xls: DeepReadonly<SkillData>, level: number) {
 		this.xls = xls;
 		this.level = level;
-		assert.ok(
-			xls.nomove === undefined || xls.nomove === 0 || xls.nomove === 1,
-			'nomove must be 0 or 1',
-		);
-		assert.ok(
-			Number.isSafeInteger(xls.cd ?? 0) && (xls.cd ?? 0) >= 0,
-			'cd must be a nonnegative safe integer',
-		);
 		// 未与单位属性合并的技能（周期 Buff、复活、普攻）也能直接读取等级数值。
 		this.attack = this.mergeAttackData(ZeroBaseAttack());
 		this.final = mergeTableLevel(

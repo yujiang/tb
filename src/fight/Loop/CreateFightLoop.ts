@@ -1,5 +1,5 @@
 import { Fight } from '../Fight';
-import { FightLoopPC } from '../PC/FightLoopPC';
+import { FightLoopPC } from './FightLoopPC';
 import { FightLoopWest } from './FightLoopWest';
 import { FightLoopYanYu } from './FightLoopYanYu';
 

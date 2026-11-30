@@ -1,9 +1,11 @@
+import type { SkillData } from '../../../src';
 import { hpBuff } from '../../fixtures/hp_buff';
 import { EmptyAI } from '../../fixtures/empty_ai';
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import {
 	FightRuleHp,
+	checkRuleData,
 	FightRuleTurn,
 	FightRuleHurt,
 	FightCmdEnum,
@@ -31,7 +33,7 @@ function setup() {
 			for (const skill of skills) skill.attack = { ...skill.attack, hurtP: 0 };
 		},
 	});
-	initSkills([
+	const skillDatas: SkillData[] = [
 		{
 			id: counter,
 			name: '计次攻击',
@@ -56,7 +58,8 @@ function setup() {
 			nosupport: true,
 			sel: s.skills[0].sel,
 		},
-	]);
+	];
+	initSkills(skillDatas);
 	s.target.addSkill(counter, 1);
 	s.target.addSkill(cycle, 1);
 	s.target.attrOri.magic.fback.attack = 20;
@@ -72,7 +75,7 @@ function setup() {
 		s.target.onHeal(s.actor, 'test', amount, ctx);
 		s.flush(ctx);
 	};
-	return { ...s, hurt, heal };
+	return { skillDatas, ...s, hurt, heal };
 }
 
 // 测试：没有 AI 时仍使用 inputSkill、技能列表首项和无技能普攻的原有选择顺序。
@@ -252,7 +255,7 @@ test('rule turn: periodic skills insert once without replacing ordinary input', 
 // 测试：周期大招处于冷却或技能封印时回退普攻，技能的 CD 仍通过公共技能流程处理。
 test('rule turn: cooldown and skill prohibition prevent insertion', () => {
 	const s = setup();
-	s.target.findSkill(cycle).getXls().cd = 2;
+	s.skillDatas[1].cd = 2;
 	s.target.addRule(new FightRuleTurn({ type: 'turn', everyTurn: 1, skill: cycle }));
 	s.flush(
 		s.fight.processUnit(s.target, {
@@ -594,17 +597,17 @@ test('AI: replacing the single AI preserves independent rules', () => {
 // 受伤阈值和指定技能必须为正安全整数，避免取模静默失效。
 test('Rule hurt: invalid thresholds and skill ids are rejected', () => {
 	for (const everyHurt of [undefined, 0, -1, 1.5, NaN]) {
-		assert.throws(() => new FightRuleHurt({ type: 'hurt', everyHurt }), /positive/);
+		assert.throws(() => checkRuleData({ type: 'hurt', everyHurt }), /positive/);
 	}
 	for (const skill of [0, -1, 1.5, NaN]) {
-		assert.throws(() => new FightRuleHurt({ type: 'hurt', everyHurt: 1, skill }), /positive/);
+		assert.throws(() => checkRuleData({ type: 'hurt', everyHurt: 1, skill }), /positive/);
 	}
 });
 
 // 指定技能的受伤轴复用普通冷却，冷却期间不出手，结束后可再次触发且客户端同步。
 test('Rule hurt: configured skill uses normal cooldown and shared messages', () => {
 	const s = setup();
-	s.target.findSkill(counter).getXls().cd = 2;
+	s.skillDatas[0].cd = 2;
 	s.target.addRule(new FightRuleHurt({ type: 'hurt', everyHurt: 1, skill: counter }));
 	const first = s.cast();
 	assert.equal(s.actor.getHp(), 900);
@@ -621,7 +624,7 @@ test('Rule hurt: configured skill uses normal cooldown and shared messages', () 
 test('Rule hurt: configured skill pays normal costs in the original context', () => {
 	const s = setup();
 	s.actor.addSkill(counter, 1);
-	const data = s.actor.findSkill(counter).getXls();
+	const data = s.skillDatas[0];
 	data.cost = { mp: 3 };
 	data.cd = 2;
 	const rule = new FightRuleHurt({ type: 'hurt', everyHurt: 1, skill: counter });

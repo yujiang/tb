@@ -1,3 +1,4 @@
+import type { DeepReadonly } from '../../public/DeepReadonly';
 import type { SkillData } from '../Datas/SkillDatas';
 
 // 原创展示文案；动作只写攻势，不预先宣告命中、伤口、位移成功或状态效果。
@@ -31,7 +32,7 @@ const functions: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** 未配置技能action及角色出手文本时，按效果函数与魔法/物理选择通用出招。 */
-export function mudActionTexts(skill: SkillData | undefined): readonly string[] {
+export function mudActionTexts(skill: DeepReadonly<SkillData> | undefined): readonly string[] {
 	if (Object.prototype.hasOwnProperty.call(functions, skill?.func)) return functions[skill.func];
 
 	if (skill?.magic) return magic;

@@ -1,3 +1,4 @@
+import { checkRules } from './RuleDatas';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { FightXlsTables } from '../CreateSideByXls';
@@ -9,10 +10,8 @@ import { initBuffs } from './BuffDatas';
 import { initPassives } from './PassiveDatas';
 import { initSkills, SkillData } from './SkillDatas';
 import { initSides } from './XlsSideDatas';
-import { initMonsters, initUsers, initSummons, initSoldiers, XlsUnitData } from './XlsUnitDatas';
+import { initMonsters, initUsers, initSummons, initSoldiers } from './XlsUnitDatas';
 import { initZhens } from '../ZhenDatas';
-import { MonsterData } from './MonsterDatas';
-import { BaseAttack, FightAttr, FightTypeAttr } from '../FightAttr';
 import { XlsAttrData, xlsFightTypeAttr } from './XlsAttrDatas';
 import { mergeTable } from '../Skills/Calc';
 
@@ -64,6 +63,7 @@ export function initAllDatas(dir: string): AllDatas {
 	formatSkillJson(tables.skill);
 	formatAttrJson(tables.attr);
 
+	checkRules(Object.values(tables.rule));
 	initFights(Object.values(tables.fight));
 	initAIs(Object.values(tables.ai));
 	initSkills(Object.values(tables.skill));

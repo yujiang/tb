@@ -296,7 +296,7 @@ for (const cmd of [FightCmdEnum.attack, FightCmdEnum.skill]) {
 			s.summon.attr.speed = 50;
 			for (const unit of s.fight.getAllUnits()) unit.speedRand = 0;
 			loop.sortUnitsByProcess();
-			b.findSkill(chainIds.first).getXls().cd = 2;
+			s.skills[0].cd = 2;
 			const before = initFightContex(s.fight);
 			const waiting = loop.waitInput(s.fight.turn, before);
 			const bInput: FightInput = {

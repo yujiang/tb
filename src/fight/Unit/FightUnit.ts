@@ -1,3 +1,4 @@
+import type { DeepReadonly } from '../../public/DeepReadonly';
 import { Fight, FightContex } from '../Fight';
 import { FightAttr, getAttackMul, PropEnum, WeaponEnum } from '../FightAttr';
 import {
@@ -956,7 +957,7 @@ export abstract class FightUnit {
 
 	// passive skills 不会add remove
 	passiveSkills: PassiveSkill[];
-	setPassiveSkills(passiveSkills: IdLevelArray) {
+	setPassiveSkills(passiveSkills: DeepReadonly<IdLevelArray>) {
 		this.passiveSkills = createPassiveSkills(passiveSkills);
 		for (const skill of this.passiveSkills) {
 			skill.onInit(this);
@@ -1117,7 +1118,7 @@ export abstract class FightUnit {
 		return rt;
 	}
 
-	addBuffsByPassiveSkill(addbuff: IdLevelArray) {
+	addBuffsByPassiveSkill(addbuff: DeepReadonly<IdLevelArray>) {
 		const added: FightBuff[] = [];
 		for (const buff of addbuff) {
 			const [id, lv] = buff;
@@ -1130,7 +1131,7 @@ export abstract class FightUnit {
 	addBuffs(
 		attacker: FightUnit,
 		why: string,
-		addbuff: [number, number, number][],
+		addbuff: DeepReadonly<[number, number, number][]>,
 		ctx: FightContex,
 	) {
 		const f = ctx.fight;
@@ -1206,7 +1207,7 @@ export abstract class FightUnit {
 	removeBuffs(
 		attacker: FightUnit,
 		why: string,
-		buffs: IdRand[],
+		buffs: DeepReadonly<IdRand[]>,
 		power: number,
 		ctx: FightContex,
 	): FightBuff[] {

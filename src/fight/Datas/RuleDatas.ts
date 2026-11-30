@@ -1,4 +1,7 @@
-import type { IdLevel, InsertActionPos } from '../struct';
+import type { DeepReadonly } from '../../public/DeepReadonly';
+import { strict as assert } from 'node:assert';
+import { InsertActionPos } from '../struct';
+import type { IdLevel } from '../struct';
 
 export interface HpAxisLine {
 	/** 血线比例，有限数(0,1]；当前hp/hpMax <= 此值时触发，包括初始生命已在血线以下；配置必须按hp严格递减；一次跨多条血线直接进入最深阶段，跳过中间阶段，回血不回退。 */
@@ -30,3 +33,80 @@ export type RuleData = {
 	/** shieldAdd规则必填，每次破盾增加的上限层数，新的上限为初始盾层数加上此值乘破盾次数，正安全整数，无缺省值；其他规则忽略。 */
 	shieldAdd?: number;
 };
+
+/** 校验单条规则配置；表格及怪物内嵌规则共用此入口，不创建规则实例。 */
+export function checkRuleData(xls: DeepReadonly<RuleData>) {
+	switch (xls.type) {
+		case 'hp': {
+			assert.ok(Array.isArray(xls.lines), 'lines must be an array');
+			for (const [index, line] of xls.lines.entries()) {
+				assert.ok(Number.isFinite(line.hp) && line.hp > 0 && line.hp <= 1, 'hp must be in (0, 1]');
+				if (index > 0) {
+					assert.ok(xls.lines[index - 1].hp > line.hp, 'hp lines must be strictly descending');
+				}
+				assert.ok(
+					Array.isArray(line.buff) &&
+						line.buff.length === 2 &&
+						Number.isSafeInteger(line.buff[0]) &&
+						line.buff[0] > 0 &&
+						Number.isSafeInteger(line.buff[1]) &&
+						line.buff[1] >= 0,
+					'buff must contain a positive ID and nonnegative level',
+				);
+			}
+			break;
+		}
+		case 'turn': {
+			const { everyTurn, skill } = xls;
+			const pos = xls.pos;
+			const speedRate = xls.speedRate ?? 1;
+			assert.ok(
+				Number.isSafeInteger(everyTurn) && everyTurn > 0,
+				'everyTurn must be a positive safe integer',
+			);
+			assert.ok(Number.isSafeInteger(skill) && skill > 0, 'skill must be a positive safe integer');
+			if (pos === undefined) {
+				assert.ok(
+					Number.isFinite(speedRate) && speedRate >= 0,
+					'speedRate must be finite and nonnegative',
+				);
+			} else {
+				assert.ok(
+					[
+						InsertActionPos.first,
+						InsertActionPos.last,
+						InsertActionPos.random,
+						InsertActionPos.afterSelf,
+					].includes(pos),
+					'Invalid insertion position',
+				);
+			}
+			break;
+		}
+		case 'hurt': {
+			assert.ok(
+				Number.isSafeInteger(xls.everyHurt) && xls.everyHurt > 0,
+				'everyHurt must be a positive safe integer',
+			);
+			if (xls.skill !== undefined) {
+				assert.ok(
+					Number.isSafeInteger(xls.skill) && xls.skill > 0,
+					'skill must be a positive safe integer',
+				);
+			}
+			break;
+		}
+		case 'shieldAdd': {
+			assert.ok(
+				Number.isSafeInteger(xls.shieldAdd) && xls.shieldAdd > 0,
+				'shieldAdd must be a positive safe integer',
+			);
+			break;
+		}
+	}
+}
+
+/** 校验整张规则表；规则定义由表格集合或怪物模板持有，不另建共享注册表。 */
+export function checkRules(datas: readonly DeepReadonly<RuleData>[]) {
+	for (const data of datas) checkRuleData(data);
+}

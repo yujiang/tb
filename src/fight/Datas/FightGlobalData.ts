@@ -1,3 +1,4 @@
+import type { DeepReadonly } from '../../public/DeepReadonly';
 import { strict as assert } from 'node:assert/strict';
 import { FightLoopType } from '../Loop/FightLoop';
 
@@ -59,7 +60,7 @@ let gData: FightGlobalData = {
 
 /** 返回独立烟雨预设（loopType=yanyu，对位和集气为true，attackDie为false）；查询不修改共享配置。 */
 
-export function getYanyuGlobalData(): Partial<FightGlobalData> {
+export function getYanyuGlobalData(): DeepReadonly<Partial<FightGlobalData>> {
 	return {
 		loopType: 'yanyu',
 		duiwei: true,
@@ -69,7 +70,7 @@ export function getYanyuGlobalData(): Partial<FightGlobalData> {
 }
 /** 查询进程共享的全局战斗配置；通过setFightGlobalData更新，表格行不覆盖这些字段。 */
 
-export function getFightGlobalData(): Readonly<FightGlobalData> {
+export function getFightGlobalData(): DeepReadonly<FightGlobalData> {
 	return gData;
 }
 /** 启动时按字段设置公共配置，省略字段保留当前值；loopType校验枚举，其余配置合法性由宿主保证。 */

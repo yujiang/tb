@@ -53,20 +53,21 @@ function setup(combo = false) {
 		nosupport: true,
 		nodback: true,
 	});
-	initSkills([
+	const skillDatas: SkillData[] = [
 		counter(original, 0),
 		counter(guaranteed, 1),
 		counter(replacement, 1),
 		{ ...counter(parry, 1), attack: { parry: 1 }, fbackSkill: guaranteed },
 		{ ...counter(anotherParry, 1), attack: { parry: 1 }, fbackSkill: replacement },
-	]);
+	];
+	initSkills(skillDatas);
 	for (const id of [original, guaranteed, replacement, parry, anotherParry])
 		s.target.addSkill(id, 1);
 	s.target.setFBackSkill(original);
 	s.target.setParrySkill(parry);
 	s.target.attr.physic.base.parry = 0;
 	setCounterChance(s.actor, 1);
-	return s;
+	return { ...s, skillDatas };
 }
 
 // 招架时替换为100%反击，受伤与延迟收尾中仍可读取临时装配；沿原反击入口执行一次，完整动作后恢复。
@@ -146,7 +147,7 @@ for (const mode of ['missedParry', 'noConfiguration', 'incomingNoFback'] as cons
 	test(`parry fback: ${mode} preserves the existing reaction restrictions`, () => {
 		const s = setup();
 		if (mode === 'missedParry') s.target.setParrySkill(0);
-		if (mode === 'noConfiguration') delete s.target.getParrySkill().getXls().fbackSkill;
+		if (mode === 'noConfiguration') delete s.skillDatas.find((data) => data.id === parry)!.fbackSkill;
 		if (mode === 'incomingNoFback') s.skills[0].nofback = true;
 		const ctx = s.cast();
 		assert.equal(

@@ -1,3 +1,4 @@
+import type { SkillData } from '../../../src';
 import '../../fixtures/default_skills';
 import { setFightGlobalData } from '../../../src/fight/Datas/FightGlobalData';
 import '../../../src/fight/Datas/BuffDatas';
@@ -59,7 +60,8 @@ function attributes(): FightAttr {
 	return a;
 }
 function setup(type: 'topThreat' | 'topHealer', magic = false) {
-	initSkills([createLethalSkillData(physical), createLethalSkillData(magical, true)]);
+	const skillDatas: SkillData[] = [createLethalSkillData(physical), createLethalSkillData(magical, true)];
+	initSkills(skillDatas);
 	initBuffs([
 		{
 			id: stone,
@@ -122,7 +124,7 @@ function setup(type: 'topThreat' | 'topHealer', magic = false) {
 		loop.bcMsg(ctx.msgs);
 		assert.equal(client.checkSame(fight), true);
 	};
-	return { fight, players, boss, ally, skill, decide, loop, client, flush };
+	return { skillDatas, fight, players, boss, ally, skill, decide, loop, client, flush };
 }
 
 for (const magic of [false, true]) {
@@ -215,7 +217,7 @@ for (const type of ['topThreat', 'topHealer'] as const) {
 			s.boss.inStatus = original;
 		}
 		const learned = s.boss.findSkill(s.skill);
-		learned.getXls().cd = 2;
+		s.skillDatas.find((data) => data.id === s.skill)!.cd = 2;
 		s.boss.startSkillCd(learned, initFightContex(s.fight));
 		assert.deepEqual(s.decide(), { cmd: FightCmdEnum.attack });
 		s.fight.nextTurn();
@@ -259,7 +261,7 @@ test('top healer AI: departed recipients do not erase team healing history', () 
 	assert.equal(s.decide().target, 0);
 });
 
-// 测试：工厂创建两种独立AI，物理/魔法致死配置互不共享，非法技能ID在构造时拒绝。
+// 测试：工厂创建两种独立AI，物理/魔法致死配置互不共享，非法技能ID由共用校验函数拒绝。
 test('contribution AI: factories create independent typed instances and validate skill IDs', () => {
 	assert.ok(
 		createAI({ id: 1, type: 'target', contributions: 'unitHurt', skill: physical }) instanceof
@@ -361,7 +363,7 @@ for (const magic of [false, true]) {
 // 测试：物理技能只有显式alwaysHit=true才跳过命中，false时仍可被闪避，必中不是提高命中属性。
 test('lethal skill: alwaysHit false preserves ordinary physical dodge checks', () => {
 	const s = setup('topThreat');
-	s.boss.findSkill(s.skill).getXls().alwaysHit = false;
+	s.skillDatas[0].alwaysHit = false;
 	s.boss.enemyHurt.set(0, 1);
 	s.players[0].attr.physic.base.dodge = 1e9;
 	const ctx = s.fight.processUnit(s.boss, s.decide());
@@ -409,7 +411,7 @@ for (const contributions of [
 		s.boss.setAI({ id: 1, type: 'target', contributions });
 		if (friendly) {
 			const skill = s.boss.findSkill(s.skill);
-			skill.getXls().sel.target = TargetSelectEnum.friend;
+			s.skillDatas.find((data) => data.id === skill.getId())!.sel.target = TargetSelectEnum.friend;
 			s.boss.setAI({ id: 1, type: 'target', contributions, skill: s.skill });
 		}
 		assert.equal(s.decide().target, target.uid);

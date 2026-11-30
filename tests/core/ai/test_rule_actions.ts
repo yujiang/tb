@@ -4,6 +4,7 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import {
 	FightRuleTurn,
+	checkRuleData,
 	setFightGlobalData,
 	FightLoopPC,
 	FightLoopWest,
@@ -272,7 +273,7 @@ for (const Loop of [FightLoopPC, FightLoopWest, FightLoopYanYu]) {
 // 动作开始时才再次校验冷却，重复插入同一个有 CD 的技能只施放第一条。
 test('actions: execution rechecks cooldown without advancing input turns', async () => {
 	const s = setup();
-	s.target.findSkill(chainIds.first).getXls().cd = 2;
+	s.skills[0].cd = 2;
 	s.loop.insertAction(s.target, { cmd: FightCmdEnum.skill, skill: chainIds.first });
 	s.loop.insertAction(s.target, { cmd: FightCmdEnum.skill, skill: chainIds.first });
 	const messages: fightMsg[] = [];
@@ -449,7 +450,7 @@ test('rule turn speed: invalid effective rates are rejected', () => {
 	for (const speedRate of [-1, NaN, Infinity]) {
 		assert.throws(
 			() =>
-				new FightRuleTurn({ type: 'turn', everyTurn: 1, skill: chainIds.first, speedRate }),
+				checkRuleData({ type: 'turn', everyTurn: 1, skill: chainIds.first, speedRate }),
 			/speedRate/,
 		);
 	}

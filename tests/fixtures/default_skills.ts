@@ -58,7 +58,8 @@ const counterSkillIds = new Map<number, number>();
 export function setCounterChance(unit: FightUnit, rand: number, magic = false) {
 	const equipped = unit.findSkill(unit.fbackSkill);
 	if (equipped) {
-		equipped.getXls().rand = rand;
+		initSkills([{ ...equipped.getXls(), rand }]);
+		unit.addSkill(equipped.getId(), equipped.level);
 		return;
 	}
 

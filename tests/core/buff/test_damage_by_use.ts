@@ -177,7 +177,7 @@ test('damage by use: reused skill objects do not retain the previous cast bonus'
 test('damage by use: all group targets share the same once-per-cast bonus', () => {
 	const s = setup({ damageUse: { type: 'fback' } });
 	const skill = s.actor.findSkill(chainIds.first);
-	skill.getXls().sel.num = 99;
+	s.skills[0].sel.num = 99;
 	skill.mergeAttack(s.actor.attr.magic.base, s.actor.attr.magic.final);
 	const side = s.fight.getSide(s.actor.side).units;
 	side.splice(side.indexOf(s.other), 1);

@@ -1,4 +1,5 @@
-import { IdLevel, IdLevelArray } from '../struct';
+import type { DeepReadonly } from '../../public/DeepReadonly';
+import { IdLevelArray } from '../struct';
 import { StaticData } from './StaticData';
 
 // 被动技能 有3种
@@ -21,15 +22,15 @@ export interface PassiveData extends StaticData {
 	ultimateSkill?: number;
 }
 
-const passives = new Map<number, PassiveData>();
+const passives = new Map<number, DeepReadonly<PassiveData>>();
 
-export function initPassives(datas: PassiveData[]) {
+export function initPassives(datas: readonly DeepReadonly<PassiveData>[]) {
 	for (const data of datas) {
 		passives.set(data.id, data);
 	}
 }
 
-export function getPassiveData(id: number): PassiveData {
+export function getPassiveData(id: number): DeepReadonly<PassiveData> {
 	if (!id) return;
 
 	return passives.get(id);

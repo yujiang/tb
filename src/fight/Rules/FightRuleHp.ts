@@ -1,7 +1,7 @@
+import type { DeepReadonly } from '../../public/DeepReadonly';
 // 血线轴，到达一定的血线给自己加buff，移除上一个血线的buff
 // 可以跳跃，比如3->1，跳过2段
 
-import { strict as assert } from 'node:assert';
 import { FightRule } from './FightRule';
 import type { FightContex } from '../Fight';
 import type { FightUnit } from '../Unit/FightUnit';
@@ -16,30 +16,8 @@ export class FightRuleHp extends FightRule {
 	private phaseBuff: FightBuff | undefined;
 	private checking = false;
 
-	constructor(xls: RuleData) {
+	constructor(xls: DeepReadonly<RuleData>) {
 		super(xls);
-		assert.ok(Array.isArray(xls.lines), 'lines must be an array');
-		for (const [index, line] of xls.lines.entries()) {
-			assert.ok(
-				Number.isFinite(line.hp) && line.hp > 0 && line.hp <= 1,
-				'hp must be in (0, 1]',
-			);
-			if (index > 0) {
-				assert.ok(
-					xls.lines[index - 1].hp > line.hp,
-					'hp lines must be strictly descending',
-				);
-			}
-			assert.ok(
-				Array.isArray(line.buff) &&
-					line.buff.length === 2 &&
-					Number.isSafeInteger(line.buff[0]) &&
-					line.buff[0] > 0 &&
-					Number.isSafeInteger(line.buff[1]) &&
-					line.buff[1] >= 0,
-				'buff must contain a positive ID and nonnegative level',
-			);
-		}
 		this.lines = xls.lines.map((line) => ({ hp: line.hp, buff: [...line.buff] as IdLevel }));
 	}
 

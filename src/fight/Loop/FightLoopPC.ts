@@ -1,7 +1,7 @@
 // 单机游戏
 
 import { FightContex, initFightContex } from '../Fight';
-import { FightLoop } from '../Loop/FightLoop';
+import { FightLoop } from './FightLoop';
 import { FightCmdEnum, FightInput } from '../struct';
 import { FightUnit } from '../Unit/FightUnit';
 
