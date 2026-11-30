@@ -11,6 +11,7 @@
 - Buff 已支持按全局回合或单位输入次数触发的回血/扣血、持续时间与事件次数限制。`FightLoopYanYu` 支持自动普攻与即时技能队列，`FightLoopPC` 支持按速度逐单位等待输入，主动技能支持全局回合冷却；多波、剧情暂停、快照恢复和录像尚未完成。
 - 当前实现使用 Node 的事件、断言及定时器 API，不要声称已经可以无适配地运行于浏览器。
 - 全体破盾大招使用 `FightGlobalData.allShieldBreak`：最后一面盾被打破时登记事件，完整动作及胜负检查后由实际破盾者自动施放装配的 `ultimateSkill`，无可用大招则跳过。每队每回合一次，回盾不取消。单体优先指定最后被破盾者，群体按技能配置选人，不占普通行动位。
+- 用ts书写不用cjs
 
 ## 设计原则
 
@@ -70,7 +71,7 @@
 | `tests/report/` | 简报、MUD、表现预解析测试及专用夹具 |
 | `tests/core/ai/` | AI 行为、生命周期和循环集成测试 |
 | `tests/simple/` | 用户手写的简单流程示例；新增自动测试不要放在这里 |
-| `tests/package.test.cjs` | 包入口及声明产物检查 |
+| `tests/core/package/test_package.ts` | 包入口及声明产物检查 |
 
 保留调度与技能结算的分离。普通攻击复用技能结算管线；动目标与副目标分别选择。`attrOri` 是重算属性的基础，`attr` 是包含被动和 Buff 的当前属性，不能通过修改基础属性来模拟临时 Buff。
 
@@ -123,7 +124,7 @@
 - `npm run build` 从 `src/` 生成 `bin-debug/` 下的 JavaScript、类型声明和 source map。包入口为 `bin-debug/index.js`，类型入口为 `bin-debug/index.d.ts`。
 - `.test-build/` 是测试编译产物。修改源码和测试源文件，不要手工修补生成目录。
 - 旧 `lib/` 可能残留另一套 `Battle/createBattle` 实现，不代表当前源码；不要依赖它通过构建、示例或测试。
-- `npm test` 构建源码和测试，运行 `tests/*.test.cjs` 与 `tests/core/`、`tests/report/` 下全部自动测试的编译产物。
+- 所有自动测试统一使用TypeScript，按功能放入`tests/core/`各分类子目录，分类见`tests/core/README.md`；`npm test`构建源码和测试，运行分类目录与`tests/report/`下全部自动测试的编译产物。
 - `npm run example` 运行手写示例 `tests/simple/test_loop.ts`，不是快照或录像验证。
 - 最近 0.0.9 检查后的验证基线为 80 个测试全部通过；后续以实际测试结果为准，不把数量当作固定要求。
 - 公共接口、结果值、输入约定和构建路径变化时同步更新 `README.MD`，保持文档与源码一致。

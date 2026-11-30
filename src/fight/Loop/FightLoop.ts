@@ -97,20 +97,25 @@ export abstract class FightLoop {
 		this.syncActionOrder();
 		return true;
 	}
+
+	sortMsg(next: boolean): fightMsg {
+		const queue = next ? this.nextActionQueue : this.actionQueue;
+		return [
+			next ? 'sortNext' : 'sort',
+			queue.units.map((unit) => unit.uid),
+			queue.display(),
+		];
+	}
 	protected syncActionOrder(ctx?: FightContex) {
 		this.removeUnavailableMonsterActions();
-		const msg: fightMsg = ['sort', this.processUnits.map((unit) => unit.uid)];
+		const msg: fightMsg = this.sortMsg(false);
 		if (this.actions.some((action) => action.inserted)) msg.push(this.actionQueue.display());
 		if (ctx) ctx.msgs.push(msg);
 		else this.bcMsg(msg);
 		this.syncNextActionOrder(ctx);
 	}
 	private syncNextActionOrder(ctx?: FightContex) {
-		const msg: fightMsg = [
-			'sortNext',
-			this.nextActionQueue.units.map((unit) => unit.uid),
-			this.nextActionQueue.display(),
-		];
+		const msg: fightMsg = this.sortMsg(true);
 		if (ctx) ctx.msgs.push(msg);
 		else this.bcMsg(msg);
 	}

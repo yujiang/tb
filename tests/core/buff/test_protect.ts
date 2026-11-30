@@ -103,7 +103,7 @@ test('protect: normal attack remains protectable', () => {
 // 测试：同一连招各段独立读取 protect，只有允许保护的段分担伤害。
 test('protect: combo segments use their own protection flags', () => {
 	const { fight, protector, victim, enemy, protect, flush, skills } = setup();
-	Object.assign(skills[0], { noprotect: false,  combo: ids.second , attack: { hurtP: -0.6 }});
+	Object.assign(skills[0], { noprotect: false, combo: ids.second, attack: { hurtP: -0.6 } });
 	Object.assign(skills[1], { noprotect: true });
 	Object.assign(skills[2], { noprotect: false });
 	protect();
@@ -278,6 +278,7 @@ test('protect: queue priority is sorted and sent to the client before actors exe
 	victim.input = { cmd: FightCmdEnum.defend };
 	enemy.input = { cmd: FightCmdEnum.skill, skill: ids.first, target: victim.uid };
 	loop.processUnits = [enemy, victim, protector];
+	const actionIds = new Map(loop.actions.map((action) => [action.unit.uid, action.id]));
 	const wire: fightMsg[] = [];
 	loop.onMsg((msgs) =>
 		wire.push(...(typeof msgs[0] === 'string' ? [msgs as fightMsg] : (msgs as fightMsg[]))),
@@ -285,7 +286,15 @@ test('protect: queue priority is sorted and sent to the client before actors exe
 	await loop.processOneTurn(fight.turn);
 	assert.deepEqual(
 		wire.find((msg) => msg[0] === 'sort'),
-		['sort', [protector.uid, enemy.uid, victim.uid]],
+		[
+			'sort',
+			[protector.uid, enemy.uid, victim.uid],
+			[
+				{ id: actionIds.get(protector.uid), uid: protector.uid },
+				{ id: actionIds.get(enemy.uid), uid: enemy.uid },
+				{ id: actionIds.get(victim.uid), uid: victim.uid },
+			],
+		],
 	);
 	assert.equal(wire.find((msg) => msg[0] === 'actor')[1], protector.uid);
 	assert.equal(protector.getHp(), 950);

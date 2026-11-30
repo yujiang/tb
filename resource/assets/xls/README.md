@@ -121,7 +121,7 @@ fight.createSide(attack, defend);
 - `heal.attack=healAttack`、`poison.attack=0`；治疗和毒的 `rand=0`。其余BaseAttack数值均0，包括闪避、固定/比例增减伤和暴击增减值。
 - 两组FinalAttack的 `bloodP/dbackP/immunity/immunityP` 初始均0。公共资源增长属性采用 `new FightAttr()` 的常量默认值，因此先调用 `initFightConsts` 再创建属性。
 
-具体展开、跨表校验、全部技能实际执行及陷阱消息顺序可参考 [整套表验证用例](../../../tests/xls-data.test.cjs)。终端输入现已提供 [fmud](../../../src/tools/fmud.ts)，使用方式见 [项目说明](../../../README.MD#fmud终端试玩)，当前没有图形客户端。
+具体展开、跨表校验、全部技能实际执行及陷阱消息顺序可参考 [整套表验证用例](../../../tests/core/xls/test_xls_data.ts)。终端输入现已提供 [fmud](../../../src/tools/fmud.ts)，使用方式见 [项目说明](../../../README.MD#fmud终端试玩)，当前没有图形客户端。
 
 ## 示例组合
 

@@ -13,11 +13,11 @@
 		"README.MD"
 	],
 	"scripts": {
-		"format": "prettier --write \"src/**/*.ts\" \"tests/**/*.{ts,cjs}\" \"*.json\" \".vscode/*.json\"",
-		"format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.{ts,cjs}\" \"*.json\" \".vscode/*.json\"",
+		"format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\" \"*.json\" \".vscode/*.json\"",
+		"format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\" \"*.json\" \".vscode/*.json\"",
 		"build": "tsc -p tsconfig.json",
 		"fmud": "npm run build && node bin-debug/tools/fmud.js",
-		"test": "npm run build && npm run test:build && node --test tests/*.test.cjs .test-build/tests/core/*.js .test-build/tests/core/buff/*.js .test-build/tests/core/skill/*.js .test-build/tests/core/ai/*.js .test-build/tests/report/*.js",
+		"test": "npm run build && npm run test:build && node --test .test-build/tests/core/*/*.js .test-build/tests/report/*.js",
 		"test:build": "node -e \"require('node:fs').rmSync('.test-build', { recursive: true, force: true })\" && tsc -p tsconfig.test.json",
 		"example": "npm run test:build && node .test-build/tests/simple/test_loop.js"
 	},
