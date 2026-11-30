@@ -7,7 +7,7 @@ import { ConsoleLineRenderer } from './ConsoleLineRenderer';
 import {
 	Fight,
 	FightLoopPC, FightLoopWest, FightLoopYanYu, createFightLoop, FightMud, FightClient, FightUnit, FightUnitUser, FightInput, FightCmdEnum, fightMsg,
-	initFightXls, initAllDatas, createSideByXls, setFightGlobalData, getBuffData,
+	initFightXls, initAllDatas, createSideByXls, createMonsterByGrade, setFightGlobalData, getBuffData,
 } from '../index';
 
 const projectRoot = resolve(__dirname, '../..');
@@ -190,7 +190,15 @@ export async function runFmud(args: string[], input: Readable = process.stdin, o
 	const fight = new Fight(options.fightId, tables.fight[options.fightId], options.seed);
 	let nextUid = 0;
 	initFightXls(tables, () => nextUid++, () => fight.random());
-	fight.createSide(createSideByXls(side1Id), createSideByXls(side2Id));
+	const aside = createSideByXls(side1Id);
+	const grades = aside.units.filter(unit => unit.isUser()).map(unit => unit.attr.grade);
+	const bside = sides[1].type === 'monster' && grades.length > 0
+		? createMonsterByGrade(side2Id, {
+			avg: Math.floor(grades.reduce((sum, grade) => sum + grade, 0) / grades.length),
+			max: Math.max(...grades),
+		})
+		: createSideByXls(side2Id);
+	fight.createSide(aside, bside);
 	const renderer = new ConsoleLineRenderer(print, lineMs);
 	const write = print;
 	const automatic = options.auto || userSides === 0;

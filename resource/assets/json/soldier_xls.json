@@ -6,18 +6,8 @@
     "attr": 6031,
     "grade": 60,
     "diff": 1,
-    "skills": [
-      [
-        1001,
-        1
-      ]
-    ],
-    "passiveSkills": [
-      [
-        3001,
-        1
-      ]
-    ],
+    "skills": [[1001, 1]],
+    "passiveSkills": [[3001, 1]],
     "attackSkill": 0,
     "fbackSkill": 0,
     "supportSkill": 0,
@@ -36,22 +26,8 @@
     "attr": 6032,
     "grade": 70,
     "diff": 2,
-    "skills": [
-      [
-        1003,
-        1
-      ],
-      [
-        1001,
-        1
-      ]
-    ],
-    "passiveSkills": [
-      [
-        3003,
-        1
-      ]
-    ],
+    "skills": [[1003, 1], [1001, 1]],
+    "passiveSkills": [[3003, 1]],
     "attackSkill": 0,
     "fbackSkill": 0,
     "supportSkill": 0,
@@ -70,16 +46,7 @@
     "attr": 6033,
     "grade": 60,
     "diff": 3,
-    "skills": [
-      [
-        1002,
-        1
-      ],
-      [
-        1001,
-        1
-      ]
-    ],
+    "skills": [[1002, 1], [1001, 1]],
     "passiveSkills": [],
     "attackSkill": 0,
     "fbackSkill": 0,

@@ -19,6 +19,7 @@ import { XlsAttrData, XlsUnitType, xlsFightTypeAttr } from './Datas/XlsAttrDatas
 import { XlsSideData } from './Datas/XlsSideDatas';
 import { XlsUserData, XlsUnitData } from './Datas/XlsUnitDatas';
 import { IdLevelArray } from './struct';
+import { mergeTableLevel } from './Skills/Calc';
 
 /** 导出的JSON对象，以各表ID为键；本入口不读取文件，也不设置共享全局规则。 */
 export interface FightXlsTables {
@@ -48,10 +49,19 @@ export interface FightXlsTables {
 	rule: Record<number, RuleData>;
 }
 
+/** 按对方玩家等级生成怪物时传入的参考等级，不修改怪物模板。 */
+export interface MonsterGradeParam {
+	/** 对方玩家平均等级，非负安全整数；由宿主统计并向下取整，不含战士及宠物。 */
+	avg: number;
+	/** 对方玩家最高等级，非负安全整数且不小于avg。 */
+	max: number;
+}
+
 type XlsContext = {
 	tables: FightXlsTables;
 	allocateUid: () => number;
 	random: () => number;
+	grades?: MonsterGradeParam;
 };
 
 let xlsContext: XlsContext;
@@ -103,35 +113,108 @@ function expandAttackGroup(data?: xlsFightTypeAttr): FightTypeAttr {
 	};
 }
 
-/** 显式attr优先；否则严格匹配类型、等级、难度，不近似匹配也不回退其他类型。 */
+// 标量与等端区间不抽样；其余闭区间均匀取整数，先等级后难度。
+function sampleXlsValue(
+	value: number | [number, number],
+	name: string,
+	min: number,
+	max: number,
+	random?: () => number,
+): number {
+	const bounds = Array.isArray(value) ? value : [value, value];
+	assert.ok(
+		bounds.length === 2 &&
+			bounds.every((v) => Number.isSafeInteger(v) && v >= min && v <= max) &&
+			bounds[0] <= bounds[1] &&
+			Number.isSafeInteger(bounds[1] - bounds[0] + 1),
+		`Invalid ${name}: expected an integer or inclusive [min,max] in ${min}..${max}`,
+	);
+	if (bounds[0] === bounds[1]) return bounds[0];
+
+	assert.equal(typeof random, 'function', `A random source is required for ${name} range`);
+	const draw = random();
+	assert.ok(Number.isFinite(draw) && draw >= 0 && draw < 1, 'Random source must return [0,1)');
+	return bounds[0] + Math.floor(draw * (bounds[1] - bounds[0] + 1));
+}
+
+// 只合并战斗数值；ID、等级、难度、职业及枚举始终来自基准行，不递归展开成长引用。
+function growXlsAttr(row: XlsAttrData, growth: XlsAttrData, level: number): XlsAttrData {
+	const result = { ...row };
+	const scalars = ['hp', 'mp', 'speed', 'spMax', 'jpMax', 'damageLimit'] as const;
+	Object.assign(
+		result,
+		mergeTableLevel(
+			Object.fromEntries(scalars.map((key) => [key, row[key] ?? 0])),
+			undefined,
+			Object.fromEntries(scalars.map((key) => [key, growth[key] ?? 0])),
+			level,
+		),
+	);
+	for (const group of ['physic', 'magic'] as const) {
+		result[group] = { ...row[group] };
+		for (const stage of ['base', 'next', 'kill', 'spread', 'fback', 'final'] as const) {
+			result[group][stage] = mergeTableLevel(
+				row[group]?.[stage],
+				undefined,
+				growth[group]?.[stage],
+				level,
+			);
+		}
+	}
+	for (const group of ['heal', 'poison'] as const) {
+		result[group] = mergeTableLevel(row[group], undefined, growth[group], level);
+	}
+	return result;
+}
+
+/** 显式attr优先且忽略grade/diff；否则按类型、抽样难度及不高于抽样等级的最高基准档查找，级差按levelXls成长。区间需传入战斗随机源。 */
 export function resolveXlsAttr(
 	tables: FightXlsTables,
 	type: XlsUnitType,
 	unit: XlsUnitData,
+	random?: () => number,
+	grades?: MonsterGradeParam,
 ): FightAttr {
 	let row: XlsAttrData;
+	let grade: number;
 	if (unit.attr !== undefined) {
 		row = findRow(tables.attr, unit.attr, 'attr');
 		assert.equal(row.type, type, `Attribute type mismatch for ${type} ${unit.id}`);
+		grade = row.grade;
 	} else {
-		assert.ok(
-			Number.isSafeInteger(unit.grade) && unit.grade >= 0,
-			'grade must be a nonnegative integer',
+		if (unit.gradeType !== undefined) {
+			assert.ok(unit.gradeType === 'avg' || unit.gradeType === 'max', 'Invalid gradeType');
+			assert.ok(grades, `Grade parameters are required for gradeType=${unit.gradeType}`);
+			grade = sampleXlsValue(
+				grades[unit.gradeType],
+				'grade parameter',
+				0,
+				Number.MAX_SAFE_INTEGER,
+			);
+		} else {
+			grade = sampleXlsValue(unit.grade, 'grade', 0, Number.MAX_SAFE_INTEGER, random);
+		}
+		const diff = sampleXlsValue(unit.diff, 'diff', 1, 5, random);
+		const candidates = Object.values(tables.attr).filter(
+			(value) => value.type === type && value.grade <= grade && value.diff === diff,
 		);
-		assert.ok(
-			Number.isSafeInteger(unit.diff) && unit.diff >= 1 && unit.diff <= 5,
-			'diff must be in 1..5',
-		);
-		const matches = Object.values(tables.attr).filter(
-			(value) =>
-				value.type === type && value.grade === unit.grade && value.diff === unit.diff,
-		);
+		const baseGrade = candidates.reduce((best, value) => Math.max(best, value.grade), -1);
+		const matches = candidates.filter((value) => value.grade === baseGrade);
 		assert.equal(
 			matches.length,
 			1,
-			`Expected one attr for ${type}/${unit.grade}/${unit.diff}, found ${matches.length}`,
+			`Expected one attr for ${type}/${grade}/${diff}, found ${matches.length}`,
 		);
 		row = matches[0];
+		if (grade !== row.grade) {
+			assert.ok(
+				row.levelXls !== undefined,
+				`Expected one attr for ${type}/${grade}/${diff}, found 0: base ${row.id} has no levelXls`,
+			);
+			const growth = findRow(tables.attr, row.levelXls, 'growth attr');
+			assert.equal(growth.type, type, `Attribute type mismatch for growth ${row.levelXls}`);
+			row = growXlsAttr(row, growth, grade - row.grade);
+		}
 	}
 
 	return Object.assign(new FightAttr(), {
@@ -146,7 +229,7 @@ export function resolveXlsAttr(
 			jpMax: row.jpMax ?? 0,
 		},
 		speed: row.speed ?? 0,
-		grade: row.grade,
+		grade,
 		career: row.career,
 		weapon: row.weapon ?? 0,
 		charProp: row.charProp ?? 0,
@@ -165,16 +248,32 @@ export function createSideByXls(id: number): FightSide {
 	const context = xlsContext;
 	const row = findRow(context.tables.side, id, 'side');
 	assert.ok(row.type === 'user' || row.type === 'monster', 'side.type must be user or monster');
-	if (row.type === 'user' && row.ids.length === 1) {
+	if (row.type === 'user' && row.unitAttrs.length === 1) {
 		return createSolo(context, row);
 	}
 
 	return createParty(context, row);
 }
 
+/** 按参考玩家等级创建monster队伍；只接受side表monster队伍ID，avg/max只影响gradeType对应模板，显式attr仍优先。沿用initFightXls的UID和随机源，不污染后续建队。 */
+export function createMonsterByGrade(id: number, param: MonsterGradeParam): FightSide {
+	assert.ok(xlsContext, 'Call initFightXls before createMonsterByGrade');
+	const row = findRow(xlsContext.tables.side, id, 'side');
+	assert.equal(row.type, 'monster', 'createMonsterByGrade requires a monster side');
+	assert.ok(
+		param &&
+			Number.isSafeInteger(param.avg) &&
+			param.avg >= 0 &&
+			Number.isSafeInteger(param.max) &&
+			param.max >= param.avg,
+		'Invalid monster grade parameters: expected 0 <= avg <= max as safe integers',
+	);
+	return createParty({ ...xlsContext, grades: { ...param } }, row);
+}
+
 // 单人玩家与战士共用玩家阵法；先占全部主阵位，再安排宠物。
 function createSolo(context: XlsContext, row: XlsSideData): FightSide {
-	const ownerId = row.ids[0];
+	const ownerId = row.unitAttrs[0];
 	const user = findRow(context.tables.user, ownerId, 'user');
 	const soldierIds = user.fightSoldiers ?? [];
 	for (const id of soldierIds) findRow(context.tables.soldier ?? {}, id, 'soldier');
@@ -212,8 +311,8 @@ function createSolo(context: XlsContext, row: XlsSideData): FightSide {
 
 // 多人玩家与怪物按队伍阵法逐个创建，保持主人及其宠物的原生成顺序。
 function createParty(context: XlsContext, row: XlsSideData): FightSide {
-	const build = createSideContext(context, row.zhen, row.ids.length, row.zhenPos);
-	row.ids.forEach((id, index) => {
+	const build = createSideContext(context, row.zhen, row.unitAttrs.length, row.zhenPos);
+	row.unitAttrs.forEach((id, index) => {
 		const unit = addUnit(build, row.type, id, build.positions[index], build.slots[index]);
 		if (row.type === 'user') {
 			addUserSummons(build, unit as FightUnitUser, context.tables.user[id]);
@@ -278,7 +377,7 @@ function createUnit(
 ): FightUnit {
 	const { tables, allocateUid, uids } = context;
 	const template = findRow(tables[type] ?? {}, id, type);
-	const attr = resolveXlsAttr(tables, type, template);
+	const attr = resolveXlsAttr(tables, type, template, context.random, context.grades);
 	const uid = allocateUid();
 	assert.ok(Number.isSafeInteger(uid) && !uids.has(uid), `Invalid or repeated UID: ${uid}`);
 	uids.add(uid);
@@ -292,10 +391,10 @@ function createUnit(
 	const passiveSkills: IdLevelArray = [...(template.passiveSkills ?? [])];
 	if (slot !== undefined) {
 		const { zhen } = context;
-		const lv = zhen.zhenLevel ?? 1
+		const lv = zhen.zhenLevel ?? 1;
 		if (zhen.zhenSkill) passiveSkills.push([zhen.zhenSkill, lv]);
 		const posSkill = zhen.posSkills?.[slot];
-		if (posSkill) passiveSkills.push([posSkill, lv]);
+		if (posSkill) passiveSkills.push([posSkill, 1]);
 	}
 	applyUnitTemplate(unit, { ...template, attr, passiveSkills });
 	if (unit instanceof FightUnitMonster) {

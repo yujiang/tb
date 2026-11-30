@@ -71,4 +71,20 @@ hp / 集气 / sp
 集气叫做 jp (跟 hp,sp,mp 一样2个字)
 FightUnit里需要 jpAdd = 1(每次集气增加)
 
+# 11.30
+XlsUnitData 的 grade和diff允许浮动，比如:
+grade=[50,54], 或者直接填52
+diff=[1,3]
+那么随机一个grade，比如grade=52
+那么取出xls=attr.find(50); return xls + 2*(xls.levelXls)
+因为一般增长都是线性的，足够了；特殊的自己再填。
+
+unitIds 改为 unitAttrs， 
+为了简化配置做以下调整：
+比如 fmud ASide, BSide
+ASide跟之前一样
+如果BSide是monster 那么就算出ASide的AvageGrade,MaxGrade;
+createMonsterByGrade(BSide, param:{avg:44, max:48}) 
+此时对于UnitData，如果gradeType=avg 使用传入的param.avg，而不用xls.grade了
+
 

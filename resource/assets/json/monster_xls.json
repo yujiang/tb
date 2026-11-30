@@ -6,24 +6,11 @@
     "attr": 6011,
     "grade": 60,
     "diff": 1,
-    "skills": [
-      [
-        1001,
-        1
-      ]
-    ],
-    "passiveSkills": [
-      [
-        3002,
-        1
-      ]
-    ],
+    "skills": [[1001, 1]],
+    "passiveSkills": [[3002, 1]],
     "attackSkill": 1001,
     "aiId": 4001,
-    "ruleIds": [
-      5001,
-      5003
-    ],
+    "ruleIds": [5001, 5003],
     "weaponName": "钢刀",
     "wugong": 3004,
     "neigong": 3005,
@@ -36,22 +23,10 @@
     "character": 7002,
     "grade": 70,
     "diff": 2,
-    "skills": [
-      [
-        1003,
-        1
-      ]
-    ],
-    "passiveSkills": [
-      [
-        3003,
-        1
-      ]
-    ],
+    "skills": [[1003, 1]],
+    "passiveSkills": [[3003, 1]],
     "aiId": 4003,
-    "ruleIds": [
-      5002
-    ],
+    "ruleIds": [5002],
     "weaponName": "骨符",
     "wugong": 3004,
     "neigong": 3005,
@@ -64,16 +39,7 @@
     "character": 7003,
     "grade": 60,
     "diff": 3,
-    "skills": [
-      [
-        1002,
-        1
-      ],
-      [
-        1001,
-        1
-      ]
-    ],
+    "skills": [[1002, 1], [1001, 1]],
     "passiveSkills": [],
     "aiId": 4002,
     "ruleIds": [],

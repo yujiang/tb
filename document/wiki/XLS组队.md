@@ -20,8 +20,9 @@ XlsUserData移除attackSkill、fbackSkill、supportSkill、ultimateSkill四个�
 | character? | 继承MonsterData：客户端人物描述表数字编号，0有效，省略无特征；进入display |
 | weaponName? | 继承MonsterData：实际兵器显示名称，省略无专属名称；进入display供MUD的$w读取 |
 | wugong?/neigong?/qinggong? | 继承MonsterData：分别引用passive表的格挡/减伤/闪避文案；省略补0，仅表现，不自动学习 |
-| grade? | 未填attr时必填，非负整数等级，如60、70；不是技能等级 |
-| diff? | 未填attr时必填，整数1～5；与单位所在表类型和grade精确匹配唯一属性行 |
+| grade? | 未填attr时必填，非负安全整数或整数闭区间[min,max]，如52或[50,54]；实例生成时均匀抽等级，不是技能等级 |
+| diff? | 未填attr时必填，1～5整数或整数闭区间[min,max]，如[1,3]；等级后独立抽样，按抽中的难度查表 |
+| gradeType? | avg取参考玩家平均等级，max取最高等级；由createMonsterByGrade传入，替代grade且不抽等级；省略按grade；显式attr优先并忽略此项 |
 | dieStay | monster、soldier及summon（含临时宠物）：布尔值，默认false；真实死亡后dismiss离场，true保留尸体用于复活和守尸；玩家忽略 |
 | aiId? | 怪物或战士的AI表ID，省略无AI并回退普通攻击；查找失败报错，每单位新建AI实例 |
 | ruleIds? | 怪物rule表ID数组，省略空；按顺序创建独立实例，不共享监听和计数 |
@@ -40,9 +41,9 @@ XlsUserData移除attackSkill、fbackSkill、supportSkill、ultimateSkill四个�
 | id | 队伍模板整数ID，0有效，不是阵营编号0/1 |
 | name? | 编辑用说明，不参与战斗 |
 | type | 必填user或monster，整队只查询这一类单位表，不支持summon队或混填 |
-| ids | 必填模板ID数组，允许重复模板，但运行UID必须各自独立 |
-| zhen | 必填阵法ID，读取mapsize和pos；多人玩家/怪物按ids排序，单人user可被user.zhen覆盖；阵位数量不足报错 |
-| zhenPos? | 多人玩家与怪物队按ids顺序指定阵法槽位下标，省略为[0,1,2,...]；单人user使用user.zhenPos |
+| unitAttrs | 必填模板ID数组，允许重复模板，但运行UID必须各自独立 |
+| zhen | 必填阵法ID，读取mapsize和pos；多人玩家/怪物按unitAttrs排序，单人user可被user.zhen覆盖；阵位数量不足报错 |
+| zhenPos? | 多人玩家与怪物队按unitAttrs顺序指定阵法槽位下标，省略为[0,1,2,...]；单人user使用user.zhenPos |
 
 ## ZhenData
 
@@ -72,8 +73,9 @@ XlsUserData移除attackSkill、fbackSkill、supportSkill、ultimateSkill四个�
 | id | 属性表整数ID，0有效，用于显式引用 |
 | name? | 编辑用名称 |
 | type | 必填user/summon/monster/soldier，显式引用也校验类型；soldier用于soldier表 |
-| grade | 非负整数，组合键之一，同时写入FightAttr.grade |
+| grade | 非负整数基准等级，组合键之一；非显式attr时FightAttr.grade为单位实际抽出的目标等级 |
 | diff | 整数1～5，组合键之一；同type/grade/diff必须唯一 |
+| levelXls? | 每级成长的attr行ID，0有效；同类型数值成长，省略时只支持精确等级，不递归展开引用 |
 | hp | 正数生命点，同时初始化point.hp/hpMax |
 | mp | 非负法力点，同时初始化point.mp/mpMax |
 | speed | 基础速度点数 |
@@ -85,7 +87,21 @@ XlsUserData移除attackSkill、fbackSkill、supportSkill、ultimateSkill四个�
 | spMax / jpMax | 非负资源上限点数，省略为0，初始sp/jp均0 |
 | damageLimit | 非负单次输出伤害上限点数，省略或0不限 |
 
-非零基础值明确填写，例如hit:100；默认普攻发动概率放在技能表rand中。阶段增量显式0表示不增加，负数表示减少；导入时各阶段得到独立的base+增量对象。直接调用resolveXlsAttr不再叠加base，需要传已合并的数据。mp、speed、weapon、charProp和weaponProp省略时也为0。公共资源增长属性使用全局配置。未配置的等级/难度组合报错，不猜测、插值或借用其他type。
+非零基础值明确填写，例如hit:100；默认普攻发动概率放在技能表rand中。阶段增量显式0表示不增加，负数表示减少；导入时各阶段得到独立的base+增量对象。直接调用resolveXlsAttr不再叠加base，需要传已合并的数据。mp、speed、weapon、charProp和weaponProp省略时也为0。公共资源增长属性使用全局配置。
+
+### 浮动等级与成长
+
+`createMonsterByGrade(sideId, { avg: 44, max: 48 })`创建monster队伍，复用普通XLS建队、阵法、AI、规则和成长流程。avg/max须为非负安全整数且avg<=max；只保存在本次创建上下文中，不修改全局依赖或模板。gradeType配置但未提供参数时明确报错；显式attr不受影响。直接调用`resolveXlsAttr(tables,type,unit,random?,grades?)`时也可在第五项传入参考等级。
+
+fmud先按原流程创建A方，只统计其中玩家（不含战士与普通/临时宠物）：avg为平均等级向下取整，max为最高等级。当B方为monster且A方存在玩家时，调用createMonsterByGrade；A方没有玩家时维持普通建队，B方动态gradeType因没有参考参数而报错。B方非monster时仍走普通入口，不反过来改变A方等级。
+
+未显式指定attr时，先抽grade再抽diff。区间两端均包含，必须是合法整数且min<=max；标量和[min,min]不抽样。建队、备用及临时宠物工厂使用所属队伍创建时绑定的随机源，每次生成分别抽样；同种子和相同生成顺序可复现。直接调用`resolveXlsAttr(tables,type,unit,random?)`时，非等端区间必须在第四项传入战斗随机源，返回值须在[0,1)。
+
+按同type、同diff下不超过目标等级的最高基准grade查找，重复基准档报错，不跨类型或难度回退。例如目标52级，最高可用档为50级，其levelXls=6100，则结果为`50级基准行 + 2 × attr[6100]`；若已有52档则直接取52档，若已到60档则从60档起算。没有低于或等于目标等级的档位、需要成长但未配levelXls、引用缺失或类型不匹配均报错。
+
+成长仅计算hp/mp/spMax/jpMax、speed、damageLimit及physic/magic所有阶段和final、heal/poison的数值。hp/mp同时初始化当前值和上限，sp/jp仍从0开始；ID、type、grade/diff、职业、兵器与五行不相加。成长行的grade/diff等分类字段不作为成长数值，需避免与同类型基准档的组合键重复。基准行和成长行的base均由initAllDatas先合并到各阶段，运行时只乘等级差一次，不修改原表。levelXls不递归引用。
+
+显式unit.attr保持原优先级：忽略grade/diff及其区间，不抽样、不按levelXls成长，等级仍取指定属性行grade。新增区间会消耗随机数，可能改变之后战斗抽样结果，宿主应将这类配置变化计入规则版本。
 
 ## FightXlsTables
 
@@ -101,7 +117,7 @@ fight、fight_global、fight_const由宿主单独用于Fight构造及全局初�
 
 战士使用`soldier.xlsx`（沿用本项目XLSX导表格式），导出`soldier_xls.json`；表名、运行类型及属性分类统一为`soldier`，通过`tables.soldier`读取。XlsSoldierData复用XlsUnitData，属性、学习、被动、装配、人物表达字段见本页共同字典；aiId引用AI表，dieStay默认false死亡离场、true留尸。属性须使用type=soldier的预设，不能直接引用user或summon分类。
 
-仅`side.type='user' && side.ids.length===1`时展开该玩家的fightSoldiers。实际阵法取`user.zhen ?? side.zhen`，首位放玩家，后续位置按fightSoldiers顺序放战士，再生成普通宠物。预留玩家和战士的全部主阵位，宠物按前/左/右/后再随机找空位。多人user忽略个人fightSoldiers和zhen，怪物队保持原流程。地图宽高分别校验，拒绝阵位不足、重复、越界及未知模板。模板可重复，运行UID、属性、技能和AI实例均独立。
+仅`side.type='user' && side.unitAttrs.length===1`时展开该玩家的fightSoldiers。实际阵法取`user.zhen ?? side.zhen`，首位放玩家，后续位置按fightSoldiers顺序放战士，再生成普通宠物。预留玩家和战士的全部主阵位，宠物按前/左/右/后再随机找空位。多人user忽略个人fightSoldiers和zhen，怪物队保持原流程。地图宽高分别校验，拒绝阵位不足、重复、越界及未知模板。模板可重复，运行UID、属性、技能和AI实例均独立。
 
 战士的user绑定主人UID；owner.soldiers为已选模板登记新实例工厂，同模板重复出战仍只登记一个工厂键。Fight.getFightSummon只查普通宠物，不把战士当作宠物替换槽。FightUnitSoldier.needInput按共享FightGlobalData.loopType决定：pc/yanyu=true；pc逐单位等待指令，yanyu可提交即时技能且不占普通行动位；west=false，由AI自动行动，aiId省略或AI无候选时退回普通攻击流程。技能费用与冷却沿用普通单位流程。
 

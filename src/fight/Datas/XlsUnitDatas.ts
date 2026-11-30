@@ -1,13 +1,18 @@
 import { MonsterData } from './MonsterDatas';
 
+/** 整数闭区间[min,max]，min<=max；两端相同不消耗随机数。 */
+export type GradeFloat = [number, number];
+
 /** 玩家、战士、宠物及怪物共用的表格模板；原生MonsterData仍接收完整attr。 */
 export interface XlsUnitData extends Omit<MonsterData, 'attr' | 'ai' | 'rules'> {
 	/** 显式attr表ID，0有效；省略才按type+grade+diff查找，填错ID不回退。 */
 	attr?: number;
-	/** 组合查找等级，省略attr时必填非负整数；显式attr时忽略。 */
-	grade?: number;
-	/** 组合查找难度，省略attr时必填整数1～5；显式attr时忽略。 */
-	diff?: number;
+	/** 动态等级来源，avg取参考玩家平均等级（宿主向下取整），max取最高等级；由createMonsterByGrade传入，省略按grade，配置后不抽样grade；显式attr优先并忽略本项，缺少参考参数时报错。 */
+	gradeType?: 'avg' | 'max';
+	/** 目标等级，省略attr时必填非负安全整数或闭区间[min,max]；创建实例时先用战斗随机源抽等级，再抽难度，按同类型/难度最高基准档及levelXls展开；显式attr时忽略且不抽样。 */
+	grade?: number | GradeFloat;
+	/** 难度，省略attr时必填1～5整数或范围在1～5的整数闭区间[min,max]；只查抽中的难度，不跨档回退；显式attr时忽略且不抽样。 */
+	diff?: number | GradeFloat;
 	/** 怪物或战士AI表ID，省略无AI并按原普通行动回退；不是运行AI实例，其他单位忽略。 */
 	aiId?: number;
 	/** 怪物rule表ID数组，省略空；按此顺序创建独立实例。 */

@@ -15,6 +15,43 @@ process.env.FMUD_CONST_ID = '14001';
 process.env.FMUD_DATA_DIR = path.join(root, 'resource/assets/json');
 const childEnv = { ...process.env };
 
+// B方怪物按A方玩家等级生成，平均等级向下取整，排除宠物与战士；复用原建队顺序。
+test('fmud: defender monsters use only attacker player average and maximum grades', async (t) => {
+	const folder = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'tb-fmud-grade-'));
+	t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
+	fs.cpSync(path.join(root, 'resource/assets/json'), folder, { recursive: true });
+	const read = name => JSON.parse(fs.readFileSync(path.join(folder, `${name}_xls.json`), 'utf8'));
+	const write = (name, data) => fs.writeFileSync(path.join(folder, `${name}_xls.json`), JSON.stringify(data));
+	const attrs = read('attr');
+	attrs[6001].grade = 40;
+	attrs[6002].grade = 45;
+	attrs[19100] = { id: 19100, type: 'monster', grade: 40, diff: 1, career: '战士', hp: 100, levelXls: 19101 };
+	attrs[19101] = { id: 19101, type: 'monster', grade: 0, diff: 5, career: '', hp: 10 };
+	write('attr', attrs);
+	const users = read('user');
+	users[8002].attr = 6002;
+	write('user', users);
+	const sides = read('side');
+	sides[11001].unitAttrs = [8001, 8002];
+	sides[11002].unitAttrs = [7001, 7002];
+	write('side', sides);
+	write('monster', {
+		7001: { id: 7001, gradeType: 'avg', grade: 90, diff: 1 },
+		7002: { id: 7002, gradeType: 'max', grade: 90, diff: 1 },
+	});
+	let captured;
+	const stop = new Error('captured grade-based sides');
+	t.mock.method(tb.Fight.prototype, 'createSide', (_a, b) => { captured = b; throw stop; });
+	const previousDir = process.env.FMUD_DATA_DIR;
+	const previousGlobal = { ...tb.getFightGlobalData() };
+	t.after(() => { process.env.FMUD_DATA_DIR = previousDir; tb.setFightGlobalData(previousGlobal); });
+	process.env.FMUD_DATA_DIR = folder;
+	for (const [aside, expected] of [['11001', [42, 45]], ['11005', [40, 40]]]) {
+		await assert.rejects(runFmud(['12001', aside, '11002', '--auto', '--no-color'], Readable.from([]), new Writable({ write(_chunk, _enc, done) { done(); } })), error => error === stop);
+		assert.deepEqual(captured.units.map(unit => unit.attr.grade), expected);
+	}
+});
+
 // fmud加载character表，初始角色有专属出场，野狼受伤读自己的编号且保留实际伤害。
 test('fmud: character table supplies entry and wolf injury prose', async () => {
 	const input = new PassThrough();

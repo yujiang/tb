@@ -11,34 +11,21 @@
     "career": "战士",
     "weapon": 2,
     "physic": {
-      "base": {
-        "hit": 100,
-        "attack": 60,
-        "defend": 22
-      },
+      "base": {"hit": 100, "attack": 60, "defend": 22},
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
     "magic": {
-      "base": {
-        "hit": 100,
-        "attack": 25,
-        "defend": 15
-      },
+      "base": {"hit": 100, "attack": 25, "defend": 15},
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
-    "heal": {
-      "hit": 100,
-      "attack": 20
-    },
-    "poison": {
-      "hit": 100
-    },
+    "heal": {"hit": 100, "attack": 20},
+    "poison": {"hit": 100},
     "spMax": 100,
     "jpMax": 10
   },
@@ -53,34 +40,21 @@
     "diff": 2,
     "career": "法师",
     "physic": {
-      "base": {
-        "hit": 100,
-        "attack": 30,
-        "defend": 12
-      },
+      "base": {"hit": 100, "attack": 30, "defend": 12},
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
     "magic": {
-      "base": {
-        "hit": 100,
-        "attack": 75,
-        "defend": 25
-      },
+      "base": {"hit": 100, "attack": 75, "defend": 25},
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
-    "heal": {
-      "hit": 100,
-      "attack": 30
-    },
-    "poison": {
-      "hit": 100
-    },
+    "heal": {"hit": 100, "attack": 30},
+    "poison": {"hit": 100},
     "spMax": 100,
     "jpMax": 10
   },
@@ -96,34 +70,21 @@
     "career": "医生",
     "weapon": 4,
     "physic": {
-      "base": {
-        "hit": 100,
-        "attack": 35,
-        "defend": 18
-      },
+      "base": {"hit": 100, "attack": 35, "defend": 18},
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
     "magic": {
-      "base": {
-        "hit": 100,
-        "attack": 40,
-        "defend": 22
-      },
+      "base": {"hit": 100, "attack": 40, "defend": 22},
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
-    "heal": {
-      "hit": 100,
-      "attack": 60
-    },
-    "poison": {
-      "hit": 100
-    },
+    "heal": {"hit": 100, "attack": 60},
+    "poison": {"hit": 100},
     "spMax": 100,
     "jpMax": 10
   },
@@ -139,34 +100,21 @@
     "career": "战士",
     "weapon": 2,
     "physic": {
-      "base": {
-        "hit": 100,
-        "attack": 65,
-        "defend": 22
-      },
+      "base": {"hit": 100, "attack": 65, "defend": 22},
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
     "magic": {
-      "base": {
-        "hit": 100,
-        "attack": 25,
-        "defend": 15
-      },
+      "base": {"hit": 100, "attack": 25, "defend": 15},
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
-    "heal": {
-      "hit": 100,
-      "attack": 20
-    },
-    "poison": {
-      "hit": 100
-    },
+    "heal": {"hit": 100, "attack": 20},
+    "poison": {"hit": 100},
     "spMax": 100,
     "jpMax": 10
   },
@@ -181,34 +129,21 @@
     "diff": 2,
     "career": "法师",
     "physic": {
-      "base": {
-        "hit": 100,
-        "attack": 30,
-        "defend": 12
-      },
+      "base": {"hit": 100, "attack": 30, "defend": 12},
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
     "magic": {
-      "base": {
-        "hit": 100,
-        "attack": 75,
-        "defend": 25
-      },
+      "base": {"hit": 100, "attack": 75, "defend": 25},
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
-    "heal": {
-      "hit": 100,
-      "attack": 30
-    },
-    "poison": {
-      "hit": 100
-    },
+    "heal": {"hit": 100, "attack": 30},
+    "poison": {"hit": 100},
     "spMax": 100,
     "jpMax": 10
   },
@@ -224,34 +159,21 @@
     "career": "医生",
     "weapon": 4,
     "physic": {
-      "base": {
-        "hit": 100,
-        "attack": 35,
-        "defend": 18
-      },
+      "base": {"hit": 100, "attack": 35, "defend": 18},
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
     "magic": {
-      "base": {
-        "hit": 100,
-        "attack": 40,
-        "defend": 22
-      },
+      "base": {"hit": 100, "attack": 40, "defend": 22},
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
-    "heal": {
-      "hit": 100,
-      "attack": 60
-    },
-    "poison": {
-      "hit": 100
-    },
+    "heal": {"hit": 100, "attack": 60},
+    "poison": {"hit": 100},
     "spMax": 100,
     "jpMax": 10
   },
@@ -267,34 +189,21 @@
     "career": "战士",
     "weapon": 2,
     "physic": {
-      "base": {
-        "hit": 100,
-        "attack": 65,
-        "defend": 22
-      },
+      "base": {"hit": 100, "attack": 65, "defend": 22},
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
     "magic": {
-      "base": {
-        "hit": 100,
-        "attack": 25,
-        "defend": 15
-      },
+      "base": {"hit": 100, "attack": 25, "defend": 15},
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
-    "heal": {
-      "hit": 100,
-      "attack": 20
-    },
-    "poison": {
-      "hit": 100
-    },
+    "heal": {"hit": 100, "attack": 20},
+    "poison": {"hit": 100},
     "spMax": 100,
     "jpMax": 10
   },
@@ -309,34 +218,21 @@
     "diff": 2,
     "career": "法师",
     "physic": {
-      "base": {
-        "hit": 100,
-        "attack": 30,
-        "defend": 12
-      },
+      "base": {"hit": 100, "attack": 30, "defend": 12},
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
     "magic": {
-      "base": {
-        "hit": 100,
-        "attack": 75,
-        "defend": 25
-      },
+      "base": {"hit": 100, "attack": 75, "defend": 25},
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
-    "heal": {
-      "hit": 100,
-      "attack": 30
-    },
-    "poison": {
-      "hit": 100
-    },
+    "heal": {"hit": 100, "attack": 30},
+    "poison": {"hit": 100},
     "spMax": 100,
     "jpMax": 10
   },
@@ -352,34 +248,21 @@
     "career": "医生",
     "weapon": 4,
     "physic": {
-      "base": {
-        "hit": 100,
-        "attack": 35,
-        "defend": 18
-      },
+      "base": {"hit": 100, "attack": 35, "defend": 18},
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
     "magic": {
-      "base": {
-        "hit": 100,
-        "attack": 40,
-        "defend": 22
-      },
+      "base": {"hit": 100, "attack": 40, "defend": 22},
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
-    "heal": {
-      "hit": 100,
-      "attack": 60
-    },
-    "poison": {
-      "hit": 100
-    },
+    "heal": {"hit": 100, "attack": 60},
+    "poison": {"hit": 100},
     "spMax": 100,
     "jpMax": 10
   },
@@ -395,34 +278,21 @@
     "career": "战士",
     "weapon": 2,
     "physic": {
-      "base": {
-        "hit": 100,
-        "attack": 60,
-        "defend": 22
-      },
+      "base": {"hit": 100, "attack": 60, "defend": 22},
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
     "magic": {
-      "base": {
-        "hit": 100,
-        "attack": 25,
-        "defend": 15
-      },
+      "base": {"hit": 100, "attack": 25, "defend": 15},
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
-    "heal": {
-      "hit": 100,
-      "attack": 20
-    },
-    "poison": {
-      "hit": 100
-    },
+    "heal": {"hit": 100, "attack": 20},
+    "poison": {"hit": 100},
     "spMax": 100,
     "jpMax": 10
   },
@@ -437,34 +307,21 @@
     "diff": 2,
     "career": "法师",
     "physic": {
-      "base": {
-        "hit": 100,
-        "attack": 30,
-        "defend": 12
-      },
+      "base": {"hit": 100, "attack": 30, "defend": 12},
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
     "magic": {
-      "base": {
-        "hit": 100,
-        "attack": 75,
-        "defend": 25
-      },
+      "base": {"hit": 100, "attack": 75, "defend": 25},
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
-    "heal": {
-      "hit": 100,
-      "attack": 30
-    },
-    "poison": {
-      "hit": 100
-    },
+    "heal": {"hit": 100, "attack": 30},
+    "poison": {"hit": 100},
     "spMax": 100,
     "jpMax": 10
   },
@@ -480,34 +337,21 @@
     "career": "医生",
     "weapon": 4,
     "physic": {
-      "base": {
-        "hit": 100,
-        "attack": 35,
-        "defend": 18
-      },
+      "base": {"hit": 100, "attack": 35, "defend": 18},
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
     "magic": {
-      "base": {
-        "hit": 100,
-        "attack": 40,
-        "defend": 22
-      },
+      "base": {"hit": 100, "attack": 40, "defend": 22},
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
-    "heal": {
-      "hit": 100,
-      "attack": 60
-    },
-    "poison": {
-      "hit": 100
-    },
+    "heal": {"hit": 100, "attack": 60},
+    "poison": {"hit": 100},
     "spMax": 100,
     "jpMax": 10
   }

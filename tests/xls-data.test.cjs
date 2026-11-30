@@ -9,6 +9,19 @@ const root = path.resolve(__dirname, '..');
 const names = ['skill', 'buff', 'passive', 'ai', 'rule', 'attr', 'monster', 'user', 'summon', 'soldier', 'zhen', 'side', 'fight', 'fight_global', 'character'];
 const readTables = folder => Object.fromEntries(names.map(name => [name, JSON.parse(fs.readFileSync(path.join(folder, `${name}_xls.json`), 'utf8'))]));
 
+// 队伍工作簿、导出JSON统一使用unitAttrs，不能残留旧字段ids。
+test('xls data: side workbook and JSON use canonical unitAttrs', () => {
+	const sheet = require('node-xlsx').parse(path.join(root, 'resource/assets/xls/side.xlsx'))[0];
+	assert.ok(sheet.data[1].includes('unitAttrs'));
+	assert.ok(!sheet.data[1].includes('unitIds'));
+	assert.ok(!sheet.data[1].includes('ids'));
+	for (const row of Object.values(readTables(path.join(root, 'resource/assets/json')).side)) {
+		assert.ok(Array.isArray(row.unitAttrs));
+		assert.ok(!Object.hasOwn(row, 'unitIds'));
+		assert.ok(!Object.hasOwn(row, 'ids'));
+	}
+});
+
 function register(data) {
 	tb.setFightGlobalData({ defaultAttackSkill: data.fight_global[13001].defaultAttackSkill,
 		defaultProtectSkill: data.fight_global[13001].defaultProtectSkill,
@@ -115,11 +128,11 @@ test('xls data: all workbooks export coherent linked templates', async (t) => {
 	}
 	for (const side of Object.values(data.side)) {
 		ref('zhen', side.zhen);
-		assert.ok(side.ids.length <= data.zhen[side.zhen].pos.length);
+		assert.ok(side.unitAttrs.length <= data.zhen[side.zhen].pos.length);
 		assert.equal(new Set(data.zhen[side.zhen].pos).size, data.zhen[side.zhen].pos.length);
 		const [nx, ny] = data.zhen[side.zhen].mapsize;
 		assert.ok(data.zhen[side.zhen].pos.every(pos => Number.isSafeInteger(pos) && pos >= 0 && pos < nx * ny));
-		for (const id of side.ids) ref(side.type, id);
+		for (const id of side.unitAttrs) ref(side.type, id);
 	}
 	for (const row of Object.values(data.fight_global)) {
 		assert.equal(data.buff[row.protectBuff].class, 'protect');
@@ -286,9 +299,9 @@ test('xls data: template examples instantiate and execute real skills', () => {
 			const first = makeSide(data, row, allocateUid);
 			const second = makeSide(data, row, allocateUid);
 			assert.notStrictEqual(first.units[0].attr.point, second.units[0].attr.point);
-			const pets = row.type === 'user' ? row.ids.filter(id => data.user[id].fightSummon !== undefined).length : 0;
-			const soldiers = row.type === 'user' && row.ids.length === 1 ? (data.user[row.ids[0]].fightSoldiers ?? []).length : 0;
-			assert.equal(first.units.length, row.ids.length + pets + soldiers);
+			const pets = row.type === 'user' ? row.unitAttrs.filter(id => data.user[id].fightSummon !== undefined).length : 0;
+			const soldiers = row.type === 'user' && row.unitAttrs.length === 1 ? (data.user[row.unitAttrs[0]].fightSoldiers ?? []).length : 0;
+			assert.equal(first.units.length, row.unitAttrs.length + pets + soldiers);
 			assert.equal(first.units.filter(unit => unit.isSoldier()).length, soldiers);
 			assert.equal(new Set([...first.units, ...second.units].map(unit => unit.uid)).size, first.units.length * 2);
 		}

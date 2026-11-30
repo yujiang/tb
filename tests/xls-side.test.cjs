@@ -119,7 +119,7 @@ test('xls side: pets try front left right back without taking another owner slot
 	]) {
 		const data = tables();
 		delete data.user[8002].fightSummon;
-		data.side[11001].ids = positions.map((_, index) => index === 0 ? 8001 : 8002);
+		data.side[11001].unitAttrs = positions.map((_, index) => index === 0 ? 8001 : 8002);
 		data.zhen[10001].pos = positions;
 		const side = create(data, 11001, { nx, ny });
 		const pet = side.units.find(unit => unit.type === tb.UnitType.summon);
@@ -127,7 +127,7 @@ test('xls side: pets try front left right back without taking another owner slot
 		assert.equal(new Set(side.units.map(unit => unit.pos)).size, side.units.length);
 	}
 	const pair = tables();
-	pair.side[11001].ids = [8001, 8001];
+	pair.side[11001].unitAttrs = [8001, 8001];
 	pair.zhen[10001].pos = [4, 0];
 	assert.deepEqual(create(pair, 11001, { nx: 3, ny: 3 }).units.map(unit => unit.pos), [4, 1, 0, 3]);
 });
@@ -136,7 +136,7 @@ test('xls side: pets try front left right back without taking another owner slot
 test('xls side: surrounded pets choose a seeded random empty tile', () => {
 	const data = tables();
 	delete data.user[8002].fightSummon;
-	data.side[11001].ids = [8001, 8002, 8002, 8002, 8002];
+	data.side[11001].unitAttrs = [8001, 8002, 8002, 8002, 8002];
 	data.zhen[10001].pos = [4, 1, 3, 5, 7];
 	data.zhen[10001].mapsize = [3, 3];
 	const run = seed => {
@@ -157,7 +157,7 @@ test('xls side: surrounded pets choose a seeded random empty tile', () => {
 	assert.equal(run(0), run(0));
 	assert.ok(new Set(Array.from({ length: 12 }, (_, seed) => run(seed))).size > 1);
 	data.zhen[10001].pos = [4, 0, 1, 2, 3, 5, 6, 7, 8];
-	data.side[11001].ids = data.zhen[10001].pos.map((_, index) => index ? 8002 : 8001);
+	data.side[11001].unitAttrs = data.zhen[10001].pos.map((_, index) => index ? 8002 : 8001);
 	assert.throws(() => create(data), /No free position/);
 });
 
@@ -200,7 +200,7 @@ test('xls side: active pets spawn ahead of owners and reserves stay out', () => 
 		const pet = pets.find(unit => unit.user === user.uid);
 		assert.equal(pet.pos, user.pos - side.mapsize[0]);
 		assert.equal(pet.pos % side.mapsize[0], user.pos % side.mapsize[0]);
-		assert.equal(pet.getName(), data.summon[data.user[data.side[11001].ids[index]].fightSummon].name);
+		assert.equal(pet.getName(), data.summon[data.user[data.side[11001].unitAttrs[index]].fightSummon].name);
 	}
 	assert.equal(pets[0].user, 0);
 	const again = create(data);
@@ -208,7 +208,7 @@ test('xls side: active pets spawn ahead of owners and reserves stay out', () => 
 	assert.notStrictEqual(pets[0].findBuff(2002), again.units.find(unit => unit.type === tb.UnitType.summon).findBuff(2002));
 	assert.equal(JSON.stringify(data), before);
 	const solo = tables();
-	solo.side[11001].ids = [8001];
+	solo.side[11001].unitAttrs = [8001];
 	assert.equal(create(solo).units.length, 2);
 	delete solo.user[8001].fightSummon;
 	assert.equal(create(solo).units.length, 1);
@@ -217,17 +217,17 @@ test('xls side: active pets spawn ahead of owners and reserves stay out', () => 
 // 非正方形地图前位计算正确，首排和已占前位按邻格回退；非法归属和重复UID仍报错。
 test('xls side: pet positions respect map width and reject invalid formations', () => {
 	const data = tables();
-	data.side[11001].ids = [8001];
+	data.side[11001].unitAttrs = [8001];
 	data.zhen[10001].pos = [6];
 	const side = create(data, 11001, { nx: 2, ny: 4 });
 	assert.deepEqual(side.units.map(unit => unit.pos), [6, 4]);
 	data.zhen[10001].mapsize = [3, 3];
 	data.zhen[10001].pos = [0];
 	assert.deepEqual(create(data).units.map(unit => unit.pos), [0, 1]);
-	data.side[11001].ids = [8001, 8002];
+	data.side[11001].unitAttrs = [8001, 8002];
 	data.zhen[10001].pos = [3, 0];
 	assert.deepEqual(create(data).units.map(unit => unit.pos), [3, 4, 0, 1]);
-	data.side[11001].ids = [8001];
+	data.side[11001].unitAttrs = [8001];
 	data.zhen[10001].pos = [3];
 	data.user[8001].fightSummon = 9003;
 	assert.ok(create(data).units.some(unit => unit instanceof tb.FightUnitSummon && unit.getName() === data.summon[9003].name));
@@ -239,7 +239,7 @@ test('xls side: pet positions respect map width and reject invalid formations', 
 // monster队只查询怪物表，重复模板也创建独立AI与规则；创建的双方可以直接绑定战斗。
 test('xls side: homogeneous monster sides instantiate independent behavior', () => {
 	const data = tables();
-	data.side[11002].ids = [7001, 7001];
+	data.side[11002].unitAttrs = [7001, 7001];
 	let uid = 0;
 	const fight = new tb.Fight(1, { runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 });
 	tb.initFightXls(data, () => uid++, () => fight.random());
@@ -250,7 +250,7 @@ test('xls side: homogeneous monster sides instantiate independent behavior', () 
 	assert.notStrictEqual(monsters.units[0].rules[0], monsters.units[1].rules[0]);
 	fight.createSide(players, monsters);
 	assert.equal(new Set(fight.getAllUnits().map(unit => unit.uid)).size, 8);
-	data.side[11002].ids = [8001];
+	data.side[11002].unitAttrs = [8001];
 	assert.throws(() => create(data, 11002), /Unknown monster/);
 });
 

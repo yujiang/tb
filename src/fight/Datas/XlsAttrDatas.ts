@@ -27,9 +27,13 @@ export interface XlsAttrData {
 	id: number;
 	/** 编辑用名称，不参与战斗。 */
 	name?: string;
+	/** side传入string是调用。 */
+	sideName?: string; 
 	/** 适用单位类型，必填user/summon/monster/soldier；组合键第一项，soldier用于soldier表中的战士。 */
 	type: XlsUnitType;
-	/** 单位等级，非负整数，如60或70；组合键的第二项。 */
+	/** 每级成长的attr表ID，0有效，省略时仅匹配本档精确等级；目标等级高于本档时=基准+等级差×引用行数值，类型须一致，不递归成长；只增长资源、速度、限伤和嵌套攻击数值，不叠加ID、grade/diff、职业或枚举。显式unit.attr不展开成长。 */
+	levelXls?: number;
+	/** 基准等级，非负整数，如50或60；组合键第二项，按同type/diff下不超过目标等级的最高档查找。 */
 	grade: number;
 	/** 难度档位，整数1～5；组合键第三项，同type/grade/diff禁止重复。 */
 	diff: number;
@@ -64,5 +68,3 @@ export interface XlsAttrData {
 	/** 单次输出限伤点数，0表示不限，省略为0。 */
 	damageLimit?: number;
 }
-
-

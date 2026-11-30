@@ -6,23 +6,10 @@
     "attr": 6001,
     "grade": 60,
     "diff": 1,
-    "skills": [
-      [
-        1001,
-        1
-      ]
-    ],
-    "passiveSkills": [
-      [
-        3001,
-        1
-      ]
-    ],
+    "skills": [[1001, 1]],
+    "passiveSkills": [[3001, 1]],
     "fightSummon": 9001,
-    "summons": [
-      9001,
-      9002
-    ],
+    "summons": [9001, 9002],
     "weaponName": "雁翎刀",
     "wugong": 3004,
     "neigong": 3005,
@@ -34,27 +21,10 @@
     "character": 8002,
     "grade": 70,
     "diff": 2,
-    "skills": [
-      [
-        1003,
-        1
-      ],
-      [
-        1001,
-        1
-      ]
-    ],
-    "passiveSkills": [
-      [
-        3003,
-        1
-      ]
-    ],
+    "skills": [[1003, 1], [1001, 1]],
+    "passiveSkills": [[3003, 1]],
     "fightSummon": 9002,
-    "summons": [
-      9002,
-      9003
-    ],
+    "summons": [9002, 9003],
     "weaponName": "桃木符",
     "wugong": 3004,
     "neigong": 3005,
@@ -66,26 +36,10 @@
     "character": 8003,
     "grade": 60,
     "diff": 3,
-    "skills": [
-      [
-        1002,
-        1
-      ],
-      [
-        1001,
-        1
-      ]
-    ],
-    "passiveSkills": [
-      [
-        3002,
-        1
-      ]
-    ],
+    "skills": [[1002, 1], [1001, 1]],
+    "passiveSkills": [[3002, 1]],
     "fightSummon": 9003,
-    "summons": [
-      9003
-    ],
+    "summons": [9003],
     "weaponName": "药杖",
     "wugong": 3004,
     "neigong": 3005,
@@ -98,31 +52,15 @@
     "attr": 6001,
     "grade": 60,
     "diff": 1,
-    "skills": [
-      [
-        1001,
-        1
-      ]
-    ],
-    "passiveSkills": [
-      [
-        3001,
-        1
-      ]
-    ],
+    "skills": [[1001, 1]],
+    "passiveSkills": [[3001, 1]],
     "fightSummon": 9001,
-    "summons": [
-      9001,
-      9002
-    ],
+    "summons": [9001, 9002],
     "weaponName": "雁翎刀",
     "wugong": 3004,
     "neigong": 3005,
     "qinggong": 3006,
-    "fightSoldiers": [
-      9101,
-      9102
-    ],
+    "fightSoldiers": [9101, 9102],
     "zhen": 10001
   },
   "8005": {
@@ -132,36 +70,16 @@
     "attr": 6001,
     "grade": 60,
     "diff": 1,
-    "skills": [
-      [
-        1001,
-        1
-      ]
-    ],
-    "passiveSkills": [
-      [
-        3001,
-        1
-      ]
-    ],
+    "skills": [[1001, 1]],
+    "passiveSkills": [[3001, 1]],
     "fightSummon": 9001,
-    "summons": [
-      9001,
-      9002
-    ],
+    "summons": [9001, 9002],
     "weaponName": "雁翎刀",
     "wugong": 3004,
     "neigong": 3005,
     "qinggong": 3006,
-    "fightSoldiers": [
-      9101,
-      9102
-    ],
+    "fightSoldiers": [9101, 9102],
     "zhen": 10004,
-    "zhenPos": [
-      2,
-      0,
-      1
-    ]
+    "zhenPos": [2, 0, 1]
   }
 }

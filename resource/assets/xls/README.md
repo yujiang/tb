@@ -26,7 +26,7 @@
 | [soldier](soldier.xlsx) | 9101佣兵刀客、9102佣兵术士、9103佣兵医者 | XlsSoldierData；AI、属性、学习与装配，运行属性type=soldier |
 | summon | 灵狼、灵狐、药灵 | 召唤物初始模板，主人由组队时绑定 |
 | zhen | 前锋阵、纵列阵、三角阵 | ZhenData，mapsize=[5,5]，站位按5×5展开 |
-| side | 三人冒险队、山贼巡逻队、携宠小队、单人冒险队 | 11004为单人刀客；11005为佣兵队长，按user.zhen带两名战士及灵狼；ids整组同类型 |
+| side | 三人冒险队、山贼巡逻队、携宠小队、单人冒险队 | 11004为单人刀客；11005为佣兵队长，按user.zhen带两名战士及灵狼；unitAttrs整组同类型 |
 | fight | 切磋、山道遭遇、决战 | 单场FightData，只含逃跑和奖惩配置 |
 | fight_global | PC、西游、烟雨测试 | 进程共享规则预设，启动时选一套 |
 | fight_const | 默认常量、怒气测试、快速集气 | FightConstData，启动时选一套 |
@@ -79,6 +79,8 @@ user表不提供attackSkill、fbackSkill、supportSkill、ultimateSkill四个装
 
 ## 引用与装载边界
 
+side成员字段统一为`unitAttrs`，仍填写同类型模板ID数组。monster表新增`gradeType`：`avg`取A方玩家平均等级（向下取整），`max`取最高玩家等级，均不含战士和宠物；空白沿用grade。fmud先创建A方，再通过`createMonsterByGrade(BSide,{avg,max})`创建B方怪物；显式attr仍最高优先级。动态等级继续匹配同类型、同diff的基准属性行，并按levelXls成长；若目标等级不在精确档位，须先配置对应成长引用。
+
 导表工具只转换单元格。宿主先调用 `initFightXls(tables, allocateUid, random)` 绑定组队表、全局UID分配器与随机源，之后只调用 `createSideByXls(sideId)`。技能/Buff/被动须预先注册，可使用initAllDatas；创建时展开属性、AI、规则及出战宠物。不读取文件、不设置全局规则，也不自动开始战斗。
 
 单位和队伍的以下字段属于宿主表格结构，不能直接当作战斗类已经支持的字段：
@@ -86,9 +88,9 @@ user表不提供attackSkill、fbackSkill、supportSkill、ultimateSkill四个装
 - `attr`：显式属性表ID，0有效；省略时用单位所在表的类型与 `grade/diff` 查找唯一属性。显式ID错误或类型不匹配会报错，不回退；单位的 `grade/diff` 此时不参与查找，战斗等级取所选属性行。
 - `aiId`：查询 `ai`，展开为 `MonsterData.ai`；留空无AI。
 - `ruleIds`：按顺序查询 `rule`，展开为 `MonsterData.rules`；空数组为无规则。
-- `side.type/ids`：user队的全部ID查user表，monster队的全部ID查monster表，不混填，不单列宠物。宿主的UID分配器须保证全场唯一；重复模板ID仍创建独立实例。
+- `side.type/unitAttrs`：user队的全部ID查user表，monster队的全部ID查monster表，不混填，不单列宠物。宿主的UID分配器须保证全场唯一；重复模板ID仍创建独立实例。
 - `user.fightSummon/summons`：分别是出战宠物ID和可替换宠物ID数组，前者可同时包含在后者中；省略fightSummon不出战，0是合法ID。初始只生成出战宠物，其余注册到玩家的备用宠物工厂。`summon 宠物配置ID`占主人一次行动，替换当前宠物，新宠下回合行动；每只宠物本场只能出战一次，换下不能再上。`summons`查看尚可出战的备用宠物。
-- `side.zhen`：阵法必须配置 `mapsize:[宽,高]` 正整数，例如 `[5,5]`；按ids顺序分配主人或怪物的pos，并先预留全部阵位。宠物依次尝试前 `(x,y-1)`、左 `(x-1,y)`、右 `(x+1,y)`、后 `(x,y+1)`，跳过越界和已占位置；四邻都不可用时用初始化注册的随机源从全图空格选择，无空格报错。宠物 `user` 绑定主人运行UID。返回单位顺序为主人、其宠物、下一主人；显示站位以pos为准。
+- `side.zhen`：阵法必须配置 `mapsize:[宽,高]` 正整数，例如 `[5,5]`；按unitAttrs顺序分配主人或怪物的pos，并先预留全部阵位。宠物依次尝试前 `(x,y-1)`、左 `(x-1,y)`、右 `(x+1,y)`、后 `(x,y+1)`，跳过越界和已占位置；四邻都不可用时用初始化注册的随机源从全图空格选择，无空格报错。宠物 `user` 绑定主人运行UID。返回单位顺序为主人、其宠物、下一主人；显示站位以pos为准。
 
 生成的FightSide带独立的mapsize副本；`fight.createSide(attack, defend)` 自动建立对应尺寸地图。双方尺寸不一致，或宿主已有地图的尺寸不同，都会报错。旧代码手动构造的FightSide不带mapsize时仍沿用宿主地图。
 

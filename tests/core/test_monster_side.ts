@@ -162,7 +162,7 @@ test('monster side: lookup template IDs and formation IDs to create distinct uni
 	const side = CreateMonsterSide([monsterId, monsterId], zhenId, allocateUid);
 	assert.ok(side instanceof MonsterSide);
 	assert.equal(side.zhen, zhenId);
-	assert.deepEqual(side.ids, [monsterId, monsterId]);
+	assert.deepEqual(side.unitAttrs, [monsterId, monsterId]);
 	assert.deepEqual(
 		side.units.map((unit) => [unit.uid, unit.monsterId, unit.pos]),
 		[

@@ -11,16 +11,16 @@ export type AllocateMonsterUid = () => number;
 
 export class MonsterSide extends FightSide {
 	override units: FightUnitMonster[] = [];
-	readonly ids: readonly number[];
+	readonly unitAttrs: readonly number[];
 
 	constructor(
-		ids: readonly number[],
+		unitAttrs: readonly number[],
 		readonly zhen: number,
 		allocateUid: AllocateMonsterUid,
 	) {
 		super();
-		const positions = getZhenPos(zhen).slice(0, ids.length);
-		assert.ok(positions.length === ids.length, `Formation ${zhen} has too few positions`);
+		const positions = getZhenPos(zhen).slice(0, unitAttrs.length);
+		assert.ok(positions.length === unitAttrs.length, `Formation ${zhen} has too few positions`);
 		assert.ok(
 			positions.every((pos) => Number.isSafeInteger(pos) && pos >= 0),
 			'Formation positions must be nonnegative safe integers',
@@ -29,7 +29,7 @@ export class MonsterSide extends FightSide {
 			new Set(positions).size === positions.length,
 			'Formation positions must not repeat',
 		);
-		const datas = ids.map((id) => {
+		const datas = unitAttrs.map((id) => {
 			const data = getMonsterData(id);
 			assert.ok(data, `Unknown monster: ${id}`);
 			return data;
@@ -38,7 +38,7 @@ export class MonsterSide extends FightSide {
 		const uids = datas.map(() => allocateUid());
 		assert.ok(uids.every(Number.isSafeInteger), 'Monster UIDs must be safe integers');
 		assert.ok(new Set(uids).size === uids.length, 'Monster UIDs must not repeat');
-		this.ids = [...ids];
+		this.unitAttrs = [...unitAttrs];
 		this.units = datas.map((data, index) =>
 			this.createUnit(data, uids[index], positions[index]),
 		);
@@ -61,9 +61,9 @@ export class MonsterSide extends FightSide {
 }
 
 export function CreateMonsterSide(
-	ids: readonly number[],
+	unitAttrs: readonly number[],
 	zhen: number,
 	allocateUid: AllocateMonsterUid,
 ): MonsterSide {
-	return new MonsterSide(ids, zhen, allocateUid);
+	return new MonsterSide(unitAttrs, zhen, allocateUid);
 }

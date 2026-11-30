@@ -161,7 +161,7 @@ test('monster data: dieStay is exported and reaches instantiated monsters', () =
 	const row = tables.side[11002];
 	const first = tb.createSideByXls(row.id);
 	assert.ok(first.units.every((unit) => unit.dieStay === false));
-	tables.monster[row.ids[0]].dieStay = true;
+	tables.monster[row.unitAttrs[0]].dieStay = true;
 	const second = tb.createSideByXls(row.id);
 	assert.equal(second.units[0].dieStay, true);
 	assert.equal(first.units[0].dieStay, false);

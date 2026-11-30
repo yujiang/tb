@@ -459,7 +459,7 @@ monster.addRule(new FightRuleHurt({ type: "hurt", everyHurt: 3 }));
 
 `AIData` 使用平铺字段 `type/skill/self/contributions/friend/career/pos/cond/condData`，工厂内置 `target`（FightAITarget）与 `ownerAttack`（FightAIOwnerAttack，跟随宠物主人的当前/上次攻击目标）。旧cond类型合并为target配置：`self: true, cond: "hpLow", condData: 0.5, skill: healId`。条件先判断；不配置cond时直接选人，self优先于贡献和职业/站位筛选；技能省略使用普攻。条件可以和任意选人策略组合，参数通过condData提供，不再使用custom/getCustom。完整字段见[怪物与行为字典](document/wiki/怪物与行为.md)。`RuleData` 使用一个平铺结构：`type: string` 加可选的 `prior/lines/everyTurn/everyHurt/skill/pos/nextTurn/speedRate/shieldAdd`，便于XLS固定列，各规则按类型校验和读取适用字段。支持 `{ type: "hp", lines, prior? }`、`{ type: "turn", everyTurn, skill, pos?, nextTurn?, speedRate?, prior? }`、`{ type: "hurt", everyHurt, skill?, prior? }`，由 `createRule` 创建多条规则。每只怪物的 AI、Rule 均为独立实例。具体类创建集中在 `AI/AIFactory.ts` 和 `Rules/RuleFactory.ts`，与 Buff 工厂一致；可从 `FightAI`/`FightRule` 模块导入 `createAI`/`createRule`，原 `AIDatas`/`RuleDatas` 导入路径及包入口继续可用，数据类型使用 `import type`。技能用 `[id, level]` 明确学习，AI、Rule 或装配不会自动学习技能。生成顺序为属性/显示、学习技能、初始化被动、显式装配、绑定规则与 AI；显式装配包括 0 会覆盖被动，省略则保留被动装配。初始生命为 0 时生成死亡单位并执行普通死亡清理。
 
-阵型独立使用 `ZhenData { id, pos: number[] }`，通过 `initZhens()` 注册。生成时传阵型 ID `zhen`，由 `getZhenPos(zhen)` 查位置，`ids[i]` 对应位置数组第 i 项；函数返回副本。模板不承载阵型，玩家的阵型加成可由宿主基于同一个阵型 ID 扩展，怪物生成当前只消费站位。
+阵型独立使用 `ZhenData { id, pos: number[] }`，通过 `initZhens()` 注册。生成时传阵型 ID `zhen`，由 `getZhenPos(zhen)` 查位置，`unitAttrs[i]` 对应位置数组第 i 项；函数返回副本。模板不承载阵型，玩家的阵型加成可由宿主基于同一个阵型 ID 扩展，怪物生成当前只消费站位。
 
 ```ts
 // 先加载所引用的技能、被动和 Buff 表，monsterAttr 为完整 FightAttr 结构。
@@ -482,7 +482,7 @@ fight.createSide(playerSide, monsters);
 // 两只同模板怪物 uid 为 100、101，站位为 4、2，各自拥有独立 AI、属性与 Buff。
 ```
 
-`MonsterSide` 继承 FightSide，可以直接交给 `Fight.createSide()`。`CreateMonsterSide(ids, zhen, allocateUid)` 也可写成 `new MonsterSide(...)`；UID 分配由宿主负责，两方共享分配器可避免冲突，0 是有效模板 ID、UID、阵型 ID 和位置。阵型可多留位置，取前 N 个；位置不足、已用位置重复或为负数、未知模板/阵型、重复或非安全整数 UID 均报错。位置的地图上界由宿主按地图配置保证，生成过程不消耗战斗随机数。属性、显示、被动 Buff、技能及 AI 运行实例互相独立，不改动模板。测试见 `tests/core/test_monster_side.ts`。
+`MonsterSide` 继承 FightSide，可以直接交给 `Fight.createSide()`。`CreateMonsterSide(unitAttrs, zhen, allocateUid)` 也可写成 `new MonsterSide(...)`；UID 分配由宿主负责，两方共享分配器可避免冲突，0 是有效模板 ID、UID、阵型 ID 和位置。阵型可多留位置，取前 N 个；位置不足、已用位置重复或为负数、未知模板/阵型、重复或非安全整数 UID 均报错。位置的地图上界由宿主按地图配置保证，生成过程不消耗战斗随机数。属性、显示、被动 Buff、技能及 AI 运行实例互相独立，不改动模板。测试见 `tests/core/test_monster_side.ts`。
 
 ## 全体破盾大招
 
@@ -759,11 +759,15 @@ MUD出招文案支持多句轮换，按明确的兵器资料区分刀剑拳掌�
 
 用 `watch_xls.bat --once` 可单次导出后退出；支持来源、JSON及函数输出目录参数。函数单元格的TS产物默认写入 `resource/assets/xls-functions`，不编入战斗库。详见 [导表工具说明](src/tools/xls/README.md)。
 
-`resource/assets/xls` 另有整套配置示例：skill、buff、passive、ai、rule、attr、monster、user、summon、zhen、side、fight、fight_global、fight_const。技能56条、Buff 27条、属性9条、队伍4条，其余每表3条。第3行Desc说明字段和默认值。单位优先使用显式attr ID，否则按type+grade+diff查属性；玩家带fightSummon与summons，side用type+ids区分玩家队和怪物队。
+`resource/assets/xls` 另有整套配置示例：skill、buff、passive、ai、rule、attr、monster、user、summon、zhen、side、fight、fight_global、fight_const。技能56条、Buff 27条、属性9条、队伍4条，其余每表3条。第3行Desc说明字段和默认值。单位优先使用显式attr ID，否则按type+grade+diff查属性；玩家带fightSummon与summons，side用type+unitAttrs区分玩家队和怪物队。
 
 先用 `initFightXls(tables, allocateUid, random)` 绑定组队表、全局UID分配器和随机源（技能、Buff、被动需先注册，可通过initAllDatas完成），例如传 `() => fight.random()`；随后只需 `createSideByXls(sideId)`。阵法表的mapsize=[宽,高]决定地图大小，当前示例均为[5,5]。`fight.createSide`自动建图并校验双方尺寸；已有地图须一致。旧的手动FightSide未配置mapsize时仍沿用宿主地图。出战宠物优先前、左、右、后，再从全图空格随机；预留主人阵位，替补不入场。此入口不改全局规则；全局规则与单场FightData仍分开。完整接入示例见 [示例表说明](resource/assets/xls/README.md) 和 [XLS组队字典](document/wiki/XLS组队.md)。
 
 被动表`action`用于武学表现：`display.qinggong`选择闪避轻功，`wugong`选择招架武功，`neigong`选择所有减伤/免伤内功，均为passive表ID；构造输入可省略，运行时补0。对应事件按character专属文本 → 被动action → 通用表达回退。配置仅选择文案，不自动学习被动或附加属性。实际减伤用`mitigate`消息同步并调用`unit.mitigate(amount, ctx)`；防御、格挡、弱点盾等均触发，残血截断不触发。详见[武学被动与减伤表现](document/wiki/客户端与表现.md#武学被动与减伤表现)。
+
+XLS队伍成员字段统一为`unitAttrs`（含side工作簿及JSON），`MonsterSide.unitAttrs`保留来源模板列表。单位未填attr时，grade/diff支持整数或整数闭区间，如`grade=[50,54]`、`diff=[1,3]`；按顺序通过战斗随机源抽等级和难度，再取同类型、同难度下不高于目标等级的最高基准档，按`基准属性+(目标等级-基准等级)×attr[levelXls]`展开。直接调用`resolveXlsAttr(tables,type,unit,random?)`时，非等端区间需提供第四项随机源；显式attr继续忽略grade/diff且不抽样、不成长。完整范围、成长字段与错误规则见[XLS组队字典](document/wiki/XLS组队.md)。
+
+fmud先创建A方，仅用玩家等级统计向下取整的平均值和最高值。B方为monster且A方有玩家时，调用`createMonsterByGrade(sideId,{avg,max})`；monster模板的`gradeType='avg'/'max'`替代grade，显式attr仍优先；未配置gradeType沿用原等级。A方没有玩家时维持普通建队。
 
 `fmud fightId [aside] [dside] [seed]` 中，省略的阵营使用 fight 表的 `aSide`、`dSide`；命令行传入的阵营优先。未提供且表中未配置时会报错。种子默认为 0。宿主可用 `initAllDatas(JSON目录)` 读取并注册表数据，返回表集合；全局规则仍由宿主选取并设置，组队前须调用 `initFightXls` 提供 UID 分配器和随机源。
 
