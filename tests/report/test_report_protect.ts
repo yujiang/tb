@@ -13,7 +13,7 @@ function initial(): fightMsg[] {
 		buffs: [] as number[][],
 	});
 	return [
-		['start', 99600],
+		['start', 400],
 		['side', 0, [unit(0, '剑客')]],
 		['side', 1, [unit(1, '铁卫'), unit(2, '少侠')]],
 	];

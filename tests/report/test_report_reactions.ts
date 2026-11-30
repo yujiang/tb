@@ -12,8 +12,8 @@ test('report: deterministic combo, pursuit, counterattack, lifesteal and reflect
 	assert.equal(client.checkSame(fight), true);
 	assert.ok(checkedBatches > 5);
 	assert.ok(messages.every((msg) => msg[0] !== 'sync'));
-	assert.ok(messages.some((msg) => msg[1] === 97202));
-	assert.ok(messages.some((msg) => msg[1] === 97203));
+	assert.ok(messages.some((msg) => msg[1] === 822));
+	assert.ok(messages.some((msg) => msg[1] === 823));
 	assert.equal(messages.filter((msg) => msg[4] === 'next').length, 1);
 	assert.equal(messages.filter((msg) => msg[4] === 'kill').length, 1);
 	assert.equal(messages.filter((msg) => msg[4] === 'fback').length, 2);
@@ -28,7 +28,7 @@ test('report: deterministic combo, pursuit, counterattack, lifesteal and reflect
 	assert.match(text, /【连击】.*使用\[连斩\]/);
 	assert.match(text, /【追击】.*使用\[收割\]/);
 	assert.match(text, /【反击】.*使用\[测试反击\]/);
-	assert.doesNotMatch(text, /技能 #9720[123]/);
+	assert.doesNotMatch(text, /技能 #82[123]/);
 	for (const label of ['连击', '追击', '反击', '吸血', '反伤'])
 		assert.ok(text.includes(label), `缺少${label}说明`);
 	assert.match(text, /攻击方获胜/);

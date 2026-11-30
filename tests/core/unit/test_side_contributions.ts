@@ -63,7 +63,7 @@ test('side contributions: resetting or binding a new battle clears prior records
 		waitInputSec: 1,
 		duiwei: false,
 	});
-	const next = new Fight(10011800, {
+	const next = new Fight(400, {
 		id: 1, runaway: false,
 		runawayGrade: 0,
 		deathPenalty: 0,

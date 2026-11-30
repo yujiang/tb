@@ -20,9 +20,9 @@ import {
 } from '../../../src';
 import { setupChain, chainIds } from '../../fixtures/skill_chain';
 
-const entrust = 10015101,
-	poison = 10015102,
-	tick = 10015103;
+const entrust = 400,
+	poison = 401,
+	tick = 402;
 function setup() {
 	const s = setupChain({ rootSelfBuff: false, finalReactions: false });
 	s.loop.end();
@@ -240,7 +240,7 @@ test('entrust: rejects self enemy dead and nonexistent targets without closing i
 	const s = setup();
 	s.loop.on('input', (unit) => {
 		if (unit === s.actor) {
-			for (const target of [s.actor.uid, s.target.uid, 999999]) {
+			for (const target of [s.actor.uid, s.target.uid, 999]) {
 				assert.equal(
 					s.loop.onInput(unit.uid, { cmd: FightCmdEnum.skill, skill: entrust, target }),
 					false,

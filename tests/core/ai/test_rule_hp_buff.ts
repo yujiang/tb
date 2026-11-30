@@ -12,9 +12,9 @@ import {
 } from '../../../src';
 import { setupChain } from '../../fixtures/skill_chain';
 
-const firstBuff = 10018001,
-	secondBuff = 10018002,
-	thirdBuff = 10018003;
+const firstBuff = 401,
+	secondBuff = 402,
+	thirdBuff = 403;
 function setup() {
 	const s = setupChain({ rootSelfBuff: false, finalReactions: false });
 	initBuffs([

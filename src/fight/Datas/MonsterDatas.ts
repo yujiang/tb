@@ -19,7 +19,7 @@ export interface MonsterData extends FightDisplayInput {
 	fbackSkill?: number;
 	/** 初始协战技能ID；缺省保留被动装配，0卸下；须已注册且func为normal（省略同normal），否则断言失败；只装配不学习，未学时不参与协战。 */
 	supportSkill?: number;
-	/** 招架技能。 */
+	/** 初始装配的已学招架技能ID，省略不变，0卸下；其attack.parry叠加单位招架率，fbackSkill在招架成功后临时装配反击，整action结束恢复。只装配不学习。 */
 	parrySkill?: number;
 	/** 初始破盾大招 ID；缺省保留被动装配，0 卸下，仍需全体破盾机会及独立输入。 */
 	ultimateSkill?: number;

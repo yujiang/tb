@@ -49,7 +49,7 @@ test('simple monsters: default critical chances are fractional and do not force 
 		duiwei: false,
 	});
 	const fight = new Fight(
-		97401,
+		400,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
@@ -81,7 +81,7 @@ test('simple monsters: explicit zero critical chances stay zero', () => {
 		duiwei: false,
 	});
 	const fight = new Fight(
-		97402,
+		401,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);

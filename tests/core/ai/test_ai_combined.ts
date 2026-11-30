@@ -40,7 +40,7 @@ test('combined AI: conditions gate contribution selection using condData', () =>
 // self优先于贡献和职业/站位，仍先经过条件判断，技能结算继续走公共指令预检。
 test('combined AI: self targeting takes precedence after condition evaluation', () => {
 	const s = setupChain({ rootSelfBuff: false, finalReactions: false, targetHp: 400 }),
-		skill = 10015010;
+		skill = 401;
 	initSkills([
 		{
 			id: skill,

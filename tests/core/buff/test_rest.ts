@@ -13,9 +13,9 @@ import { setupChain, chainIds as ids } from '../../fixtures/skill_chain';
 // 测试：普通Buff的休息状态即可跳过攻击、技能和防御，仍允许West提交输入且不依赖rest专用类。
 test('rest status: ordinary status buffs skip actions while online input remains accepted', () => {
 	const s = setupChain({ rootSelfBuff: false });
-	initBuffs([{ ...getBuffData(ids.rest), id: 10011601, class: undefined, status: ['休息'] }]);
+	initBuffs([{ ...getBuffData(ids.rest), id: 400, class: undefined, status: ['休息'] }]);
 	const initial = initFightContex(s.fight);
-	s.actor.addBuff(s.actor, 'test', 10011601, 1, initial);
+	s.actor.addBuff(s.actor, 'test', 400, 1, initial);
 	s.flush(initial);
 	const hp = s.target.getHp(),
 		mp = s.actor.attr.point.mp;
@@ -32,7 +32,7 @@ test('rest status: ordinary status buffs skip actions while online input remains
 		assert.equal(s.fight.checkOnline(s.actor, input), true);
 		assert.equal(s.fight.checkPC(s.actor, input), false);
 		const ctx = s.fight.processUnit(s.actor, input);
-		assert.deepEqual(ctx?.msgs, [['skipAction', s.actor.uid, 10011601]]);
+		assert.deepEqual(ctx?.msgs, [['skipAction', s.actor.uid, 400]]);
 		s.flush(ctx);
 	}
 	assert.equal(s.actor.isDefend(), false);
@@ -44,7 +44,7 @@ test('rest status: ordinary status buffs skip actions while online input remains
 // 测试：被动携带休息状态也能阻止主动行动，缺少Buff来源时简报使用状态名说明跳过原因。
 test('rest status: passive status blocks actions without requiring a Buff instance', () => {
 	const s = setupChain({ rootSelfBuff: false });
-	const data = { ...getBuffData(ids.rest), id: 10011602, name: '休眠被动', status: ['休息'] };
+	const data = { ...getBuffData(ids.rest), id: 401, name: '休眠被动', status: ['休息'] };
 	s.actor.passiveSkills.push(new PassiveSkill(data, 1));
 	assert.equal(s.actor.getActionBlockBuff(), undefined);
 	assert.equal(s.fight.checkPC(s.actor, { cmd: FightCmdEnum.defend }), false);

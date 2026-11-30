@@ -16,8 +16,8 @@ import {
 import { setupChain, chainIds } from '../../fixtures/skill_chain';
 import { EmptyAI } from '../../fixtures/empty_ai';
 
-const slow = 10015001,
-	fast = 10015002;
+const slow = 400,
+	fast = 401;
 function setup() {
 	const s = setupChain({ rootSelfBuff: false, finalReactions: false });
 	initBuffs(

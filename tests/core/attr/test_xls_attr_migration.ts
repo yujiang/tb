@@ -29,7 +29,7 @@ test('default counter: global presets reference a registered 10% skill', () => {
 	}
 });
 
-for (const id of [1097, 1098]) {
+for (const id of [197, 198]) {
 	// 默认普攻显式配置10%连击和追击，连击跟随原技能是否对位，子技能不继续递归。
 	test(`default attack ${id}: next follows root targeting and both reactions have a 10% chance`, () => {
 		const tables: XlsTestTables = tb.initAllDatas(
@@ -63,16 +63,16 @@ function defaultAttackBattle(
 		path.resolve(__dirname, '../../../../resource/assets/json'),
 	) as XlsTestTables;
 	tb.setFightGlobalData({
-		...tables.fight_global[13001],
+		...tables.fight_global[371],
 		defaultAttackSkill: id,
 		allShieldBreak: false,
 	});
-	const fight = new tb.Fight(991820, tables.fight[12001], 0);
+	const fight = new tb.Fight(419, tables.fight[361], 0);
 	const sides: [tb.FightSide, tb.FightSide] = [new tb.FightSide(), new tb.FightSide()];
 	const create = (uid: number, side: any, pos: number, hp: number) => {
 		const attr = tb.resolveXlsAttr(tables, 'user', {
 			id: uid,
-			attr: 6001,
+			attr: 251,
 		} as import('../../../src/fight/Datas/XlsUnitDatas').XlsUnitData);
 		attr.point = { hp, hpMax: 1000, mp: 100, mpMax: 100 };
 		for (const group of [attr.physic, attr.magic]) {
@@ -91,18 +91,18 @@ function defaultAttackBattle(
 		return unit;
 	};
 	const actor = create(0, 0, 0, 1000);
-	const other = create(1, 1, 3, lethal && id === 1098 ? 10 : 1000);
-	const opposite = create(2, 1, 4, lethal && id === 1097 ? 10 : 1000);
+	const other = create(1, 1, 3, lethal && id === 198 ? 10 : 1000);
+	const opposite = create(2, 1, 4, lethal && id === 197 ? 10 : 1000);
 	fight.createMap(5, 1);
 	fight.createSide(...sides);
 	fight.random = () => sample;
-	const target = id === 1097 ? opposite : other;
+	const target = id === 197 ? opposite : other;
 	const ctx = fight.processUnit(actor, { cmd: tb.FightCmdEnum.attack, target: target.uid });
 	assert.ok(ctx);
 	return { tables, actor, other, opposite, target, ctx };
 }
 
-for (const id of [1097, 1098]) {
+for (const id of [197, 198]) {
 	for (const sample of [0.05, 0.5]) {
 		for (const lethal of [false, true]) {
 			// 用确定随机数实际执行默认普攻，验证10%连击/击杀追击的发动、未发动及目标规则。
@@ -112,7 +112,7 @@ for (const id of [1097, 1098]) {
 				const hits = s.ctx.msgs.filter((msg) => msg[0] === 'skill' && msg[4] === reaction);
 				assert.equal(hits.length, sample < 0.1 ? 1 : 0);
 				if (sample < 0.1) {
-					const expected = lethal ? (id === 1097 ? s.other : s.opposite) : s.target;
+					const expected = lethal ? (id === 197 ? s.other : s.opposite) : s.target;
 					assert.equal(hits[0][1], s.tables.skill[id][reaction]);
 					assert.equal(hits[0][3], expected.uid);
 					assert.equal(expected.getHp(), lethal ? 900 : 800);
@@ -144,9 +144,9 @@ test('attr migration: default damage rate is zero additive bonus with a minimum 
 test('attr migration: example tables use deltas and registered defaults', () => {
 	const dir = path.resolve(__dirname, '../../../../resource/assets/json');
 	const raw = JSON.parse(fs.readFileSync(path.join(dir, 'attr_xls.json'), 'utf8'));
-	assert.deepEqual(raw[6001].physic.next, {});
+	assert.deepEqual(raw[251].physic.next, {});
 	const tables: XlsTestTables = tb.initAllDatas(dir) as XlsTestTables;
-	assert.equal(tables.attr[6001].physic.next.attack, 60);
+	assert.equal(tables.attr[251].physic.next.attack, 60);
 	for (const global of Object.values(tables.fight_global)) {
 		assert.ok(tables.skill[global.defaultAttackSkill]);
 		assert.ok(tables.skill[global.defaultProtectSkill]);
@@ -181,7 +181,7 @@ test('attr migration: import supports partial groups and additive stage deltas',
 test('attr migration: skill merges complete attack objects', () => {
 	const skill = new tb.FightSkill(
 		{
-			id: 991801,
+			id: 400,
 			name: '属性合并',
 			magic: false,
 			rand: 1,
@@ -208,7 +208,7 @@ test('attr migration: skill merges complete attack objects', () => {
 test('attr migration: default skills follow current global config and registry', (t) => {
 	const original = { ...tb.getFightGlobalData() };
 	t.after(() => tb.setFightGlobalData(original));
-	const rows = [991802, 991803].map((id) => ({
+	const rows = [401, 402].map((id) => ({
 		id,
 		name: `默认${id}`,
 		magic: false,

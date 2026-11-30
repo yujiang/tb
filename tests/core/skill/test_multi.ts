@@ -351,7 +351,7 @@ for (const func of ['normal', 'poison']) {
 					skills[0].func = func;
 					skills[0].noprotect = prohibited;
 				});
-				const protectId = 1001090;
+				const protectId = 401;
 				initBuffs([
 					{
 						...getBuffData(ids.rest),
@@ -404,7 +404,7 @@ for (const func of ['normal', 'poison']) {
 				skills[1].noprotect = prohibited;
 				skills[1].attack = { ...skills[1].attack, hurtP: -0.3 };
 			});
-			const protectId = 1001091;
+			const protectId = 402;
 			initBuffs([
 				{
 					...getBuffData(ids.rest),

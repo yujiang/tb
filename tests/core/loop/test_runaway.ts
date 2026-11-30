@@ -138,7 +138,7 @@ for (const status of ['缠绕', '眩晕', '休息']) {
 	// 测试：提交后被缠绕、眩晕或休息限制时不能逃跑，动作禁止与move/escapse状态在执行时复验。
 	test(`runaway: ${status} prevents retreat at execution`, () => {
 		const s = setup(),
-			buff = 10013401;
+			buff = 400;
 		assert.equal(s.fight.checkPC(s.actor, { cmd: FightCmdEnum.runaway }), true);
 		initBuffs([
 			{ ...getBuffData(ids.rest), id: buff, class: undefined, status: [status], lastTurn: 0 },

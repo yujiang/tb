@@ -91,10 +91,10 @@ function setup(passives: IdLevelArray) {
 
 // 测试：类型1被动直接提供封印状态，无需添加 Buff 就能阻止普通攻击和技能。
 test('passive type 1: status forbids ordinary attacks and skills without a buff', () => {
-	initPassives([passive(9601, { status: ['封印'] })]);
+	initPassives([passive(400, { status: ['封印'] })]);
 	initSkills([
 		{
-			id: 9602,
+			id: 401,
 			name: '普通技能',
 			magic: true,
 			rand: 1,
@@ -103,8 +103,8 @@ test('passive type 1: status forbids ordinary attacks and skills without a buff'
 			final: {},
 		},
 	]);
-	const { fight, attacker, defender } = setup([[9601, 1]]);
-	attacker.addSkill(9602, 1);
+	const { fight, attacker, defender } = setup([[400, 1]]);
+	attacker.addSkill(401, 1);
 
 	assert.equal(attacker.buffs.size, 0);
 	assert.equal(attacker.inStatus('封印'), true);
@@ -115,7 +115,7 @@ test('passive type 1: status forbids ordinary attacks and skills without a buff'
 		undefined,
 	);
 	assert.equal(
-		fight.processUnit(attacker, { cmd: FightCmdEnum.skill, skill: 9602, target: defender.uid }),
+		fight.processUnit(attacker, { cmd: FightCmdEnum.skill, skill: 401, target: defender.uid }),
 		undefined,
 	);
 	assert.equal(defender.getHp(), 100);
@@ -124,14 +124,14 @@ test('passive type 1: status forbids ordinary attacks and skills without a buff'
 // 测试：类型2被动按等级增加攻击和减伤，实际结算生效且不修改原始属性。
 test('passive type 2: leveled attribute bonuses affect outgoing and incoming damage', () => {
 	initPassives([
-		passive(9610, {
+		passive(409, {
 			attack: { attack: 5 },
 			attackLevel: { attack: 2 },
 			finalLevel: { immunityP: 0.1 },
 		}),
 	]);
 	for (const level of [1, 3]) {
-		const { fight, attacker, defender } = setup([[9610, level]]);
+		const { fight, attacker, defender } = setup([[409, level]]);
 		const damage = 20 + 5 + level * 2;
 		assert.equal(attacker.attr.physic.base.attack, damage);
 		assert.equal(attacker.attrOri.physic.base.attack, 20);
@@ -169,17 +169,17 @@ test('passive type 3: initialization grants configured buffs with their own leve
 	initBuffs([
 		{
 			...common,
-			id: 9620,
+			id: 419,
 			notRemove: true,
 			dieNotRemove: true,
 			attack: { attack: 5 },
 			attackLevel: { attack: 2 },
 		},
-		{ ...common, id: 9621, func: 'heal', skill: 9622, lastTurn: 1 },
+		{ ...common, id: 420, func: 'heal', skill: 421, lastTurn: 1 },
 	]);
 	initSkills([
 		{
-			id: 9622,
+			id: 421,
 			name: '周期治疗',
 			magic: true,
 			rand: 1,
@@ -190,27 +190,27 @@ test('passive type 3: initialization grants configured buffs with their own leve
 		},
 	]);
 	initPassives([
-		passive(9623, {
+		passive(422, {
 			addbuff: [
-				[9620, 2],
-				[9621, 1],
+				[419, 2],
+				[420, 1],
 			],
 		}),
 	]);
-	const { attacker, ctx } = setup([[9623, 4]]);
+	const { attacker, ctx } = setup([[422, 4]]);
 
 	assert.equal(attacker.buffs.size, 2);
-	assert.equal(attacker.findBuff(9620)?.getLevel(), 2);
-	assert.equal(attacker.findBuff(9620)?.attacker, attacker);
+	assert.equal(attacker.findBuff(419)?.getLevel(), 2);
+	assert.equal(attacker.findBuff(419)?.attacker, attacker);
 	assert.equal(attacker.attr.physic.base.attack, 29);
-	assert.equal(attacker.removeBuff(attacker, '驱散', 9620, 99, ctx), undefined);
+	assert.equal(attacker.removeBuff(attacker, '驱散', 419, 99, ctx), undefined);
 
 	attacker.attr.point.hp = 50;
 	attacker.processBeforeTurn(1, ctx);
 	assert.equal(attacker.getHp(), 60);
-	assert.equal(attacker.findBuff(9621), undefined);
+	assert.equal(attacker.findBuff(420), undefined);
 	attacker.die();
-	assert.deepEqual([...attacker.buffs.keys()], [9620]);
+	assert.deepEqual([...attacker.buffs.keys()], [419]);
 	assert.equal(attacker.attr.physic.base.attack, 29);
 	attacker.relife();
 	assert.equal(attacker.attr.physic.base.attack, 29);

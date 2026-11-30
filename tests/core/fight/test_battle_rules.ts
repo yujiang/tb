@@ -40,7 +40,7 @@ function setup(
 	t.after(() => tb.setFightGlobalData(original));
 	tb.initSkills([
 		{
-			id: 992000,
+			id: 400,
 			name: '规则测试默认技能',
 			magic: false,
 			rand: 1,
@@ -53,12 +53,12 @@ function setup(
 	tb.setFightGlobalData({
 		allShieldBreak: false,
 		jiqi: false,
-		defaultAttackSkill: 992000,
-		defaultProtectSkill: 992000,
-		defaultFBackSkill: 992000,
+		defaultAttackSkill: 400,
+		defaultProtectSkill: 400,
+		defaultFBackSkill: 400,
 	});
 	const fight = new tb.Fight(
-		992001,
+		401,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
@@ -131,7 +131,7 @@ test('monster death: dismissal preserves reactions, action target and mutual-dea
 	s.actor.attr.point.hp = 50;
 	s.monster.attr.point.hp = 100;
 	s.monster.attr.magic.final.dbackP = 1;
-	const id = 992020;
+	const id = 420;
 	tb.initSkills([
 		{
 			id,
@@ -163,13 +163,13 @@ test('monster data: dieStay is exported and reaches instantiated monsters', () =
 		path.resolve(__dirname, '../../../../resource/assets/json'),
 	) as XlsTestTables;
 	for (const row of Object.values(tables.monster)) assert.equal(typeof row.dieStay, 'boolean');
-	let uid = 993000;
+	let uid = 471;
 	tb.initFightXls(
 		tables,
 		() => uid++,
 		() => 0.5,
 	);
-	const row = tables.side[11002];
+	const row = tables.side[352];
 	const first = tb.createSideByXls(row.id);
 	assert.ok(first.units.every((unit) => unit.dieStay === false));
 	tables.monster[row.unitAttrs[0]].dieStay = true;
@@ -186,9 +186,9 @@ for (const state of ['rest', 'shield']) {
 		s.loop.nextTurn();
 		const ctx = tb.initFightContex(s.fight);
 		if (state === 'rest') {
-			tb.initBuffs([buff(992010, { status: ['休息'], notRemove: true, lastTurn: 2 })]);
-			s.monster.addBuff(s.actor, 'test', 992010, 1, ctx);
-			s.actor.addBuff(s.actor, 'test', 992010, 1, ctx);
+			tb.initBuffs([buff(410, { status: ['休息'], notRemove: true, lastTurn: 2 })]);
+			s.monster.addBuff(s.actor, 'test', 410, 1, ctx);
+			s.actor.addBuff(s.actor, 'test', 410, 1, ctx);
 		} else {
 			s.fight.resolveAction(() =>
 				s.monster.onHurt(s.actor, 'test', 1, ctx, { weakPoint: true }),
@@ -208,12 +208,12 @@ for (const state of ['rest', 'shield']) {
 test('action bar: initial rest is excluded but ordinary stun remains', (t) => {
 	const s = setup(t, true);
 	tb.initBuffs([
-		buff(992011, { status: ['休息'], notRemove: true }),
-		buff(992012, { status: ['眩晕'] }),
+		buff(411, { status: ['休息'], notRemove: true }),
+		buff(412, { status: ['眩晕'] }),
 	]);
 	const ctx = tb.initFightContex(s.fight);
-	s.monster.addBuff(s.actor, 'test', 992011, 1, ctx);
-	s.ally.addBuff(s.actor, 'test', 992012, 1, ctx);
+	s.monster.addBuff(s.actor, 'test', 411, 1, ctx);
+	s.ally.addBuff(s.actor, 'test', 412, 1, ctx);
 	s.loop.bcMsg(ctx.msgs);
 	s.loop.nextTurn();
 	s.loop.processBeforeTurn(s.fight.turn, tb.initFightContex(s.fight));
@@ -231,9 +231,9 @@ for (const Loop of [tb.FightLoopPC, tb.FightLoopWest, tb.FightLoopYanYu]) {
 		if (Loop === tb.FightLoopYanYu)
 			await s.loop.waitInput(s.fight.turn, tb.initFightContex(s.fight));
 		s.loop.processUnits = [s.monster];
-		tb.initBuffs([buff(992017, { status: ['休息'], notRemove: true })]);
+		tb.initBuffs([buff(417, { status: ['休息'], notRemove: true })]);
 		const ctx = tb.initFightContex(s.fight);
-		s.monster.addBuff(s.actor, 'test', 992017, 1, ctx);
+		s.monster.addBuff(s.actor, 'test', 417, 1, ctx);
 		s.loop.bcMsg(ctx.msgs);
 		await s.loop.processOneTurn(s.fight.turn);
 		assert.deepEqual(errors, []);
@@ -250,7 +250,7 @@ test('shield stun: physical attacks hit and cannot be parried', (t) => {
 	s.monster.attr.physic.base.parry = 1;
 	const skill = new tb.FightSkill(
 		{
-			id: 992013,
+			id: 413,
 			name: '破盾命中',
 			magic: false,
 			rand: 1,
@@ -286,7 +286,7 @@ test('unit used: binding a new battle resets history but rebinding the current b
 	s.monster.addUsed('buqu');
 	s.monster.setFight(s.fight, 1);
 	assert.equal(s.monster.getUsed('buqu'), 1);
-	const next = new tb.Fight(992002, s.fight.xls, 0);
+	const next = new tb.Fight(402, s.fight.xls, 0);
 	s.monster.setFight(next, 1);
 	assert.equal(s.monster.getUsed('buqu'), 0);
 });
@@ -294,26 +294,26 @@ test('unit used: binding a new battle resets history but rebinding the current b
 // 越战越勇仍保留省略配置的协战默认增伤，不能因字段合并直接读取undefined。
 test('damage by use: omitted growth configuration keeps documented defaults', (t) => {
 	const s = setup(t, true);
-	tb.initBuffs([buff(992014, { class: 'damageByUse' })]);
+	tb.initBuffs([buff(414, { class: 'damageByUse' })]);
 	const ctx = tb.initFightContex(s.fight);
-	assert.ok(s.actor.addBuff(s.actor, 'test', 992014, 1, ctx));
+	assert.ok(s.actor.addBuff(s.actor, 'test', 414, 1, ctx));
 });
 
 // 次数增伤Buff最后一次仍提供加成，随后消耗并解绑，单位历史计数继续保留。
 test('damage by use: the final use expires after contributing its bonus', (t) => {
 	const s = setup(t, true);
 	tb.initBuffs([
-		buff(992015, {
+		buff(415, {
 			class: 'damageByUse',
 			times: 1,
 			damageUse: { type: 'support', rate: 0.05, max: 0.5 },
 		}),
 	]);
 	const ctx = tb.initFightContex(s.fight);
-	s.actor.addBuff(s.actor, 'test', 992015, 1, ctx);
+	s.actor.addBuff(s.actor, 'test', 415, 1, ctx);
 	const skill = new tb.FightSkill(
 		{
-			id: 992016,
+			id: 416,
 			name: '协战计数',
 			magic: false,
 			rand: 1,
@@ -323,7 +323,7 @@ test('damage by use: the final use expires after contributing its bonus', (t) =>
 		0,
 	);
 	assert.equal(s.actor.recordSkillUse(skill, ctx, 'support'), 0.05);
-	assert.equal(s.actor.findBuff(992015), undefined);
+	assert.equal(s.actor.findBuff(415), undefined);
 	assert.equal(s.actor.getSkillTypeUseCount('support'), 1);
 	assert.equal(s.actor.contextEmitter.listenerCount('useSkill'), 0);
 });
@@ -402,8 +402,8 @@ test('action bars: west resets prior-turn protect priority when promoting', (t) 
 // 模板额外行动每回合生成，本回合临时插队不带入下回合，复制后的指令也不共享对象。
 test('action bars: template extras repeat but inserted actions stay in their round', (t) => {
 	const s = setup(t, true);
-	s.monster.addSkill(992000, 0);
-	s.monster.setExtraActions([[0.5, 992000]]);
+	s.monster.addSkill(400, 0);
+	s.monster.setExtraActions([[0.5, 400]]);
 	s.loop.nextTurn();
 	assert.equal(s.loop.nextActions.filter((a) => a.unit === s.monster).length, 2);
 	const next = s.loop.nextActions.map((a) => a.id);
@@ -492,12 +492,12 @@ for (const pos of [
 // 回合轴配置nextTurn时安排下一轮额外技能；同一边界不重复，默认仍插入本轮。
 test('turn rule: nextTurn schedules one extra skill in the selected round', (t) => {
 	const s = setup(t, true);
-	s.monster.addSkill(992000, 0);
+	s.monster.addSkill(400, 0);
 	s.loop.nextTurn();
 	const rule = new tb.FightRuleTurn({
 		type: 'turn',
 		everyTurn: 1,
-		skill: 992000,
+		skill: 400,
 		pos: tb.InsertActionPos.first,
 		nextTurn: true,
 	});
@@ -507,7 +507,7 @@ test('turn rule: nextTurn schedules one extra skill in the selected round', (t) 
 	rule.beforeTurn(s.monster, s.fight.turn, ctx);
 	assert.equal(s.loop.actions.filter((a) => a.inserted).length, 0);
 	assert.equal(s.loop.nextActions.filter((a) => a.inserted).length, 1);
-	assert.equal(s.loop.nextActions[0].input.skill, 992000);
+	assert.equal(s.loop.nextActions[0].input.skill, 400);
 });
 
 // 下回合倍率插队随变速排序；可按独立ID取消，不能改变本轮或把预算还给目标回合。
@@ -569,7 +569,7 @@ test('insert action: next round keeps validation and stopped-loop rejection', (t
 	assert.equal(
 		s.fight.insertAction(
 			s.actor,
-			{ cmd: tb.FightCmdEnum.skill, skill: 999999 },
+			{ cmd: tb.FightCmdEnum.skill, skill: 999 },
 			undefined,
 			1,
 			undefined,

@@ -33,7 +33,7 @@ xls文本库 {
 
 同时还存在一个 xlsSkillDesc
 xlsSkillDesc表{
-    1001:{
+    101:{
         出手文本: 
         受伤文本:
         死亡文本: ...

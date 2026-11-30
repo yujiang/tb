@@ -5,7 +5,7 @@ import { setupChain } from '../fixtures/skill_chain';
 
 // 实际施放一次68点攻击，受伤前内功减去46点；彩色打印内功文案和最终22点扣血。
 test('report neigong: prints mitigation and actual damage together', () => {
-	const neigong = 10019811;
+	const neigong = 400;
 	initPassives([
 		{
 			id: neigong,

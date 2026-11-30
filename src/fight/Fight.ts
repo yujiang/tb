@@ -223,6 +223,7 @@ export class Fight {
 
 	private actionDepth = 0;
 	private afterActionTasks: (() => void)[] = [];
+	private readonly actionEndUnits = new Set<FightUnit>();
 	private firstUltimateSide?: FightSideEnum;
 
 	/** 是否仍在动作或嵌套反应链中；大招等子模块据此延迟发布或拒绝重入。 */
@@ -264,6 +265,12 @@ export class Fight {
 		else this.afterActionTasks.push(run);
 	}
 
+	// 保留本动作需要收尾的单位引用，离场后也不能遗漏；单位自行保存并恢复临时状态。
+	registerActionEnd(unit: FightUnit) {
+		this.actionEndUnits.add(unit);
+	}
+
+
 	// 接管run的开始和退出
 	resolveAction<T>(run: () => T): T {
 		if (this.actionDepth >= 64)
@@ -286,6 +293,13 @@ export class Fight {
 		} finally {
 			this.actionDepth--;
 			if (this.actionDepth === 0) {
+				// 装配属于单位持久状态；连同异常动作的实际收尾一起恢复，异常仍交给循环结束战斗。
+				// 现在的做法是所有人都调用，包括attacker,defender，可能会有冗余； 但是一个战场最多10个单位，冗余无所谓。
+				const units = new Set([...this.getAllUnits(), ...this.actionEndUnits]);
+				this.actionEndUnits.clear();
+				for (const unit of units) {
+					unit.onActionEnd();
+				}
 				// 异常动作不能把待处理效果带进下一次行动。
 				this.afterActionTasks.length = 0;
 				if (completed) this.checkOutcome();

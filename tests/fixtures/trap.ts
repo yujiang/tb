@@ -2,7 +2,7 @@ import './default_skills';
 import { BuffData, FightUnit, initBuffs, initFightContex, initSkills, OverlapEnum, SkillData, TargetSelectEnum } from '../../src';
 import { setupChain } from './skill_chain';
 
-export const trapId = 10018101, hitId = 10018102, rootId = 10018103, placeId = 10018104;
+export const trapId = 920, hitId = 921, rootId = 922, placeId = 923;
 
 export function setupTrap(
 	root = false,

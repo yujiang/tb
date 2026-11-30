@@ -20,7 +20,7 @@ test('attr migration: normal skill records one use per cast', () => {
 // 普攻与普通技能复用结算后，单体攻击仍在完整链结束后消耗一次嘲讽。
 test('attr migration: normal skills consume the selected taunt once', () => {
 	const s = setupChain({ rootSelfBuff: false, finalReactions: false });
-	const id = 991811;
+	const id = 401;
 	initBuffs([
 		{ ...getBuffData(chainIds.rest), id, class: 'taunt', times: 1, lastTurn: 0, status: [] },
 	]);
@@ -32,7 +32,7 @@ test('attr migration: normal skills consume the selected taunt once', () => {
 // 周期技能可只读取表格固定数值和成长，不把受益者自身治疗属性叠加进去。
 test('attr migration: periodic skills keep raw table attributes', () => {
 	const s = setupChain();
-	const data = { ...s.skills[0], id: 991810, attack: { attack: 10 }, attackLevel: { attack: 5 } };
+	const data = { ...s.skills[0], id: 400, attack: { attack: 10 }, attackLevel: { attack: 5 } };
 	initSkills([data]);
 	const skill = new AttrSkill(data, 2, undefined, 'heal');
 	assert.equal(skill.calcHeal(s.fight, s.target, initFightContex(s.fight), s.actor), 20);

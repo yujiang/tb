@@ -82,7 +82,7 @@ test('client: initial messages reconstruct units and checkSame detects independe
 test('client: healing, Buff changes, death and revival stay synchronized without local configs', () => {
 	const { fight, loop, client, unit, enemy } = setup();
 	const data: BuffData = {
-		id: 97001,
+		id: 400,
 		name: 'visible',
 		desc: '',
 		status: [],
@@ -99,7 +99,7 @@ test('client: healing, Buff changes, death and revival stay synchronized without
 		skill: 0,
 		skillLevel: 1,
 	};
-	initBuffs([data, { ...data, id: 97002, notDisplay: true }]);
+	initBuffs([data, { ...data, id: 401, notDisplay: true }]);
 	loop.start();
 	const flush = (run: (ctx: ReturnType<typeof initFightContex>) => void) => {
 		const ctx = initFightContex(fight);
@@ -110,10 +110,10 @@ test('client: healing, Buff changes, death and revival stay synchronized without
 	flush((ctx) => unit.onHurt(enemy, 'test', 60, ctx));
 	flush((ctx) => unit.onHeal(unit, 'test', 200, ctx));
 	flush((ctx) => {
-		unit.addBuff(unit, 'test', 97001, 2, ctx);
-		unit.addBuff(unit, 'test', 97002, 1, ctx);
+		unit.addBuff(unit, 'test', 400, 2, ctx);
+		unit.addBuff(unit, 'test', 401, 1, ctx);
 	});
-	flush((ctx) => unit.addBuff(unit, 'replace', 97001, 3, ctx));
+	flush((ctx) => unit.addBuff(unit, 'replace', 400, 3, ctx));
 	flush((ctx) => unit.onHurt(enemy, 'test', 10000, ctx));
 	flush((ctx) => {
 		unit.onRelife(unit, 'test', ctx);
@@ -138,10 +138,10 @@ test('client: bound loop checks round boundaries and final state', async () => {
 
 // 被动附加两个可见 Buff，死亡只清除普通 Buff；复活不恢复已清除的 Buff。
 test('client: passive-granted dieNotRemove buff stays synchronized through death and revival', () => {
-	const buffId = 97003,
-		passiveId = 97004,
-		reviveId = 97005,
-		clearedBuffId = 97006;
+	const buffId = 402,
+		passiveId = 403,
+		reviveId = 404,
+		clearedBuffId = 405;
 	const retainedData: BuffData = {
 		id: buffId,
 		name: '死亡保留',

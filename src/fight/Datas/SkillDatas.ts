@@ -57,7 +57,7 @@ export interface SkillData {
 	/** 复活恢复目标最大生命的比例，默认0.2；通常0～1，显式0不复活；floor(hpMax×relifeP)，不受单位属性、attackP/hurtP或等级成长影响。 */
 	relifeP?: number;
 
-	/** 溅射子技能 ID，缺省无配置溅射；副目标由该子技能的 sel.num/shape 和 canTarget 选择，使用溅射阶段属性。 */
+	/** 溅射子技能ID，省略无溅射；排除主目标后按子技能sel.num/shape、排序和canTarget选择同阵营副目标。攻击使用spread阶段属性；heal/poison使用对应属性组和子技能自身数值，继承主技能等级，不重复收费用或启动子技能CD。 */
 	spread?: number;
 	/** 连击子技能 ID，按子技能 sel 重新选目标，使用 next 阶段属性；缺省无配置连击。 */
 	next?: number;
@@ -82,7 +82,7 @@ export interface SkillData {
 
 	/** 效果处理时给施放者装配替代普攻技能；只装配不学习，缺省不变，0 卸下。 */
 	attackSkill?: number;
-	/** 效果处理时给施放者装配已学反击技能；缺省不变，当前此入口忽略 0。 */
+	/** 已学反击技能ID，省略或0不变：主动效果入口给施放者常驻装配；本技能被装配为parrySkill时，招架成功临时替换受击者fbackSkill，整个action及反应/延迟收尾结束后恢复，多段招架只保存一次原值。只装配不学习；招架必反击需引用rand=1、nofback=true的技能，仍受原反击入口限制。 */
 	fbackSkill?: number;
 	/** 效果处理时装配协战技能；须已注册且func为normal（省略同normal），否则断言失败；只装配不学习，未学时不参与协战；缺省不变，当前此入口忽略0。 */
 	supportSkill?: number;

@@ -21,7 +21,7 @@ import {
 	TargetSelectEnum,
 } from '../../src';
 
-export const chainIds = { first: 98001, second: 98002, third: 98003, rest: 98004, kill: 98005 };
+export const chainIds = { first: 910, second: 911, third: 912, rest: 913, kill: 914 };
 
 export type ChainSkill = SkillData;
 
@@ -147,7 +147,7 @@ export function setupChain(
 		attackDie: true,
 	});
 	const fight = new Fight(
-		98000,
+		909,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);

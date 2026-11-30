@@ -24,12 +24,12 @@ import {
 	FightResultEnum,
 } from '../../../src';
 
-const reflectId = 97901,
-	passiveId = 97902;
-const magicId = 97910,
-	physicalId = 97911,
-	healId = 97912,
-	poisonId = 97913;
+const reflectId = 401,
+	passiveId = 402;
+const magicId = 410,
+	physicalId = 411,
+	healId = 412,
+	poisonId = 413;
 
 function attr(hp: number): FightAttr {
 	const base = (attack = 30, rand = 0): BaseAttack => ({
@@ -145,7 +145,7 @@ function setup(
 		duiwei: false,
 	});
 	const fight = new Fight(
-		97900,
+		400,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
@@ -383,7 +383,7 @@ test('reflect: holder unyielding is not consumed and attacker unyielding can pre
 	initBuffs([
 		{
 			...data,
-			id: 97903,
+			id: 403,
 			name: '不屈',
 			class: 'buqu',
 			event: 'beforeHurt',
@@ -392,14 +392,14 @@ test('reflect: holder unyielding is not consumed and attacker unyielding can pre
 		},
 	]);
 	const ctx = initFightContex(fight);
-	holder.addBuff(holder, 'test', 97903, 1, ctx);
-	caster.addBuff(caster, 'test', 97903, 1, ctx);
+	holder.addBuff(holder, 'test', 403, 1, ctx);
+	caster.addBuff(caster, 'test', 403, 1, ctx);
 	flush(ctx);
 	cast();
 	assert.equal(holder.getHp(), 5);
-	assert.equal(holder.findBuff(97903)?.times, 1);
+	assert.equal(holder.findBuff(403)?.times, 1);
 	assert.equal(caster.getHp(), 1);
-	assert.equal(caster.findBuff(97903), undefined);
+	assert.equal(caster.findBuff(403), undefined);
 });
 
 // 测试：死亡保留的反射 Buff 不转移自动复活时恢复的生命。
@@ -411,7 +411,7 @@ test("reflect: retained reflection does not transfer automatic revival's HP rest
 	initBuffs([
 		{
 			...data,
-			id: 97904,
+			id: 404,
 			name: '自动复活',
 			class: 'relife',
 			relifeRatio: 0.5,
@@ -422,7 +422,7 @@ test("reflect: retained reflection does not transfer automatic revival's HP rest
 		},
 	]);
 	const ctx = initFightContex(fight);
-	holder.addBuff(holder, 'test', 97904, 1, ctx);
+	holder.addBuff(holder, 'test', 404, 1, ctx);
 	flush(ctx);
 	const result = cast(physicalId);
 	assert.equal(holder.getHp(), 100);
@@ -438,9 +438,9 @@ test("reflect: retained reflection does not transfer automatic revival's HP rest
 // 测试：转移后的治疗仍受接收者禁止治疗状态限制。
 test("reflect: transferred healing respects the recipient's healing prohibition", () => {
 	const { fight, holder, enemy, data, flush, heal } = setup();
-	initBuffs([{ ...data, id: 97906, name: '禁疗', class: undefined, status: ['禁疗'] }]);
+	initBuffs([{ ...data, id: 406, name: '禁疗', class: undefined, status: ['禁疗'] }]);
 	const ctx = initFightContex(fight);
-	enemy.addBuff(enemy, 'test', 97906, 1, ctx);
+	enemy.addBuff(enemy, 'test', 406, 1, ctx);
 	flush(ctx);
 	fight.random = () => 0.99;
 	const result = heal();
@@ -496,7 +496,7 @@ test('reflect: periodic magic poison passes damage type through the shared hurt 
 	initBuffs([
 		{
 			...data,
-			id: 97907,
+			id: 407,
 			name: '魔法毒',
 			class: undefined,
 			func: 'poison',
@@ -506,7 +506,7 @@ test('reflect: periodic magic poison passes damage type through the shared hurt 
 		},
 	]);
 	const ctx = initFightContex(fight);
-	holder.addBuff(caster, 'test', 97907, 1, ctx);
+	holder.addBuff(caster, 'test', 407, 1, ctx);
 	fight.resolveAction(() => holder.processBeforeTurn(1, ctx));
 	flush(ctx);
 	assert.equal(holder.getHp(), 150);

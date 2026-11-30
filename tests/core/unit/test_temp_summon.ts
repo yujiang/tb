@@ -3,8 +3,8 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import * as path from 'node:path';
 import * as tb from '../../../src';
-const summonSkill = 993001;
-const otherSkill = 993002;
+const summonSkill = 452;
+const otherSkill = 453;
 function setup(
 	t: import('node:test').TestContext,
 	Loop:
@@ -26,7 +26,7 @@ function setup(
 			nomove: 1,
 			rand: 1,
 			func: 'tempSummon',
-			tempSummon: 9002,
+			tempSummon: 322,
 			sel: { target: tb.TargetSelectEnum.self },
 			attack: {},
 			final: {},
@@ -48,13 +48,13 @@ function setup(
 	tb.setFightGlobalData({
 		allShieldBreak: false,
 		jiqi: false,
-		defaultAttackSkill: 1098,
-		defaultProtectSkill: 1099,
-		defaultFBackSkill: 1093,
+		defaultAttackSkill: 198,
+		defaultProtectSkill: 199,
+		defaultFBackSkill: 193,
 	});
 	let uid = 0;
 	const fight = new tb.Fight(
-		993000,
+		451,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
@@ -65,18 +65,18 @@ function setup(
 	);
 	let users, enemies;
 	if (reverse) {
-		enemies = tb.createSideByXls(11002);
-		users = tb.createSideByXls(11004);
+		enemies = tb.createSideByXls(352);
+		users = tb.createSideByXls(354);
 	} else {
-		users = tb.createSideByXls(11004);
-		enemies = tb.createSideByXls(11002);
+		users = tb.createSideByXls(354);
+		enemies = tb.createSideByXls(352);
 	}
 	fight.createSide(users, enemies);
 	const owner = users.units[0],
 		old = users.units[1];
 	owner.addSkill(summonSkill, 0);
 	owner.addSkill(otherSkill, 0);
-	(owner as tb.FightUnitUser).summons.delete(9002);
+	(owner as tb.FightUnitUser).summons.delete(322);
 	const loop = new Loop(fight),
 		client = new tb.FightClient();
 	loop.onMsg((msgs) => client.onMsg(structuredClone(msgs)));
@@ -114,7 +114,7 @@ test('temp summon: table skill creates and replaces only its own temporary pet',
 	assert.equal(second.pet.pos, first.pet.pos);
 	assert.ok(!s.fight.hasUnit(first.pet.uid));
 	assert.ok(s.fight.hasUnit(s.old.uid));
-	assert.ok(!(s.owner as tb.FightUnitUser).summons.has(9002));
+	assert.ok(!(s.owner as tb.FightUnitUser).summons.has(322));
 	assert.ok(second.ctx.msgs.some((m) => m[0] === 'dismiss' && m[2] === first.pet.uid));
 	assert.ok(!s.client.nextSort.includes(first.pet.uid));
 	assert.ok(s.client.checkSame(s.fight));
@@ -131,7 +131,7 @@ test('temp summon: remembers owner attacks across turns and non-attack actions',
 	s.loop.nextTurn();
 	s.fight.processUnit(s.owner, { cmd: tb.FightCmdEnum.skill, skill: otherSkill });
 	assert.equal(pet.getActionInput(s.fight.turn, tb.initFightContex(s.fight)).target, a.uid);
-	s.fight.processUnit(s.owner, { cmd: tb.FightCmdEnum.skill, skill: 1001, target: b.uid });
+	s.fight.processUnit(s.owner, { cmd: tb.FightCmdEnum.skill, skill: 101, target: b.uid });
 	assert.equal(pet.getActionInput(s.fight.turn, tb.initFightContex(s.fight)).target, b.uid);
 });
 
@@ -176,7 +176,7 @@ for (const Loop of [tb.FightLoopPC, tb.FightLoopWest, tb.FightLoopYanYu]) {
 test('temp summon: normal pet replacement leaves the temporary slot intact', (t) => {
 	const s = setup(t);
 	const { pet } = s.summon();
-	(s.owner as tb.FightUnitUser).summons.set(9002, () => {
+	(s.owner as tb.FightUnitUser).summons.set(322, () => {
 		const normal = new tb.FightUnitSummon(
 			90000,
 			Object.assign(new tb.FightAttr(), structuredClone(s.old.attrOri)),
@@ -184,7 +184,7 @@ test('temp summon: normal pet replacement leaves the temporary slot intact', (t)
 		);
 		return normal;
 	});
-	const ctx = s.fight.processUnit(s.owner, { cmd: tb.FightCmdEnum.summon, summon: 9002 });
+	const ctx = s.fight.processUnit(s.owner, { cmd: tb.FightCmdEnum.summon, summon: 322 });
 	s.loop.bcMsg(ctx.msgs);
 	assert.ok(s.fight.hasUnit(pet.uid));
 	assert.equal(s.fight.getTempSummon(s.owner), pet);
@@ -219,13 +219,13 @@ test('temp summon: crowded adjacent cells fall back to a random free position', 
 test('temp summon: invalid templates and full battlefield reject before costs', (t) => {
 	const s = setup(t);
 	const invalid = {
-		id: 993003,
+		id: 454,
 		name: '无效召唤',
 		magic: true,
 		nomove: 1,
 		rand: 1,
 		func: 'tempSummon',
-		tempSummon: 999999,
+		tempSummon: 999,
 		sel: { target: tb.TargetSelectEnum.self },
 		attack: {},
 		final: {},
@@ -274,7 +274,7 @@ test('temp summon: random fallback is seeded and attack memory resets for a new 
 	});
 	assert.equal(draws, 0);
 	s.owner.lastAttackTarget = s.enemies[0].uid;
-	const other = new tb.Fight(993010, s.fight.xls, 0);
+	const other = new tb.Fight(461, s.fight.xls, 0);
 	s.owner.setFight(other, 0);
 	assert.equal(s.owner.lastAttackTarget, undefined);
 });
@@ -282,19 +282,19 @@ test('temp summon: random fallback is seeded and attack memory resets for a new 
 // 导出的示例技能可直接学习施放，费用与冷却走技能流程，未配置发动或不发动时不创建实例。
 test('temp summon: exported sample skill works and failed activation does not create a pet', (t) => {
 	const s = setup(t);
-	const sample = s.tables.skill[1057];
+	const sample = s.tables.skill[157];
 	assert.equal(sample.func, 'tempSummon');
-	assert.equal(sample.tempSummon, 9002);
+	assert.equal(sample.tempSummon, 322);
 	s.owner.addSkill(sample.id, 0);
 	const mp = s.owner.attr.point.mp;
 	const ctx = s.fight.processUnit(s.owner, { cmd: tb.FightCmdEnum.skill, skill: sample.id });
 	assert.ok(s.fight.getTempSummon(s.owner));
 	assert.equal(s.owner.attr.point.mp, mp - 5);
 	s.loop.bcMsg(ctx.msgs);
-	tb.initSkills([{ ...sample, id: 993004, rand: 0 }]);
-	s.owner.addSkill(993004, 0);
+	tb.initSkills([{ ...sample, id: 455, rand: 0 }]);
+	s.owner.addSkill(455, 0);
 	const pet = s.fight.getTempSummon(s.owner);
-	const failed = s.fight.processUnit(s.owner, { cmd: tb.FightCmdEnum.skill, skill: 993004 });
+	const failed = s.fight.processUnit(s.owner, { cmd: tb.FightCmdEnum.skill, skill: 455 });
 	assert.equal(s.fight.getTempSummon(s.owner), pet);
 	assert.ok(failed.msgs.some((m) => m[0] === 'skillFailed'));
 });
@@ -329,19 +329,19 @@ test('temp summon: owners have separate slots and independent template instances
 test('temp summon: shared placement preserves normal reserve consumption before dismissal callbacks', (t) => {
 	const s = setup(t);
 	(s.owner as tb.FightUnitUser).summons.set(
-		9002,
+		322,
 		() =>
 			new tb.FightUnitSummon(
-				90001,
+				400,
 				Object.assign(new tb.FightAttr(), structuredClone(s.old.attrOri)),
 				{ name: '普通替补' },
 			),
 	);
 	let accepted;
 	s.old.onContex('dismiss', () => {
-		accepted = s.fight.checkPC(s.owner, { cmd: tb.FightCmdEnum.summon, summon: 9002 });
+		accepted = s.fight.checkPC(s.owner, { cmd: tb.FightCmdEnum.summon, summon: 322 });
 	});
-	s.fight.processUnit(s.owner, { cmd: tb.FightCmdEnum.summon, summon: 9002 });
+	s.fight.processUnit(s.owner, { cmd: tb.FightCmdEnum.summon, summon: 322 });
 	assert.equal(accepted, false);
 });
 
@@ -353,7 +353,7 @@ for (const cmd of [tb.FightCmdEnum.attack, tb.FightCmdEnum.skill]) {
 		s.owner.lastAttackTarget = s.enemies[0].uid;
 		s.owner.input = {
 			cmd,
-			skill: cmd === tb.FightCmdEnum.skill ? 1001 : undefined,
+			skill: cmd === tb.FightCmdEnum.skill ? 101 : undefined,
 			target: s.enemies[1].uid,
 			turn: s.fight.turn,
 		};
@@ -370,13 +370,13 @@ test('temp summon: only current valid attacking inputs override memory, includin
 	const s = setup(t, tb.FightLoopWest, true);
 	const { pet } = s.summon();
 	s.owner.lastAttackTarget = s.enemies[1].uid;
-	s.owner.input = { cmd: tb.FightCmdEnum.skill, skill: 1001, target: 0, turn: s.fight.turn };
+	s.owner.input = { cmd: tb.FightCmdEnum.skill, skill: 101, target: 0, turn: s.fight.turn };
 	assert.equal(pet.getActionInput(s.fight.turn, tb.initFightContex(s.fight)).target, 0);
 	for (const input of [
 		{ cmd: tb.FightCmdEnum.skill, skill: otherSkill, target: 0 },
 		{ cmd: tb.FightCmdEnum.defend, target: 0 },
 		{ cmd: tb.FightCmdEnum.attack, target: 0, turn: s.fight.turn - 1 },
-		{ cmd: tb.FightCmdEnum.attack, target: 999999 },
+		{ cmd: tb.FightCmdEnum.attack, target: 999 },
 	]) {
 		s.owner.input = input;
 		assert.equal(
@@ -409,7 +409,7 @@ for (const temp of [false, true]) {
 		const retained = temp
 			? s.summon().pet
 			: new tb.FightUnitSummon(
-					999000,
+					513,
 					Object.assign(new tb.FightAttr(), structuredClone(s.old.attrOri)),
 					{ name: '留尸宠物', dieStay: true },
 				);
@@ -440,7 +440,7 @@ test('temp summon: faster pet follows the owner submitted attack before the owne
 	const waiting = s.loop.waitInput(s.fight.turn, tb.initFightContex(s.fight));
 	s.loop.onInput(s.owner.uid, {
 		cmd: tb.FightCmdEnum.skill,
-		skill: 1001,
+		skill: 101,
 		target: s.enemies[1].uid,
 		turn: s.fight.turn,
 	});
@@ -459,12 +459,12 @@ test('temp summon: faster pet follows the owner submitted attack before the owne
 // summon表的dieStay进入普通及临时宠物实例，默认false不影响玩家保留尸体。
 test('summon death: table dieStay reaches both pet kinds and players still stay', (t) => {
 	const s = setup(t);
-	assert.equal(s.tables.summon[9001].dieStay, false);
+	assert.equal(s.tables.summon[321].dieStay, false);
 	assert.equal(s.old.dieStay, false);
-	s.tables.summon[9002].dieStay = true;
+	s.tables.summon[322].dieStay = true;
 	assert.equal(s.summon().pet.dieStay, true);
-	s.tables.summon[9001].dieStay = true;
-	const side = tb.createSideByXls(11004);
+	s.tables.summon[321].dieStay = true;
+	const side = tb.createSideByXls(354);
 	assert.equal(side.units[1].dieStay, true);
 	s.owner.dieStay = false;
 	const ctx = tb.initFightContex(s.fight);
@@ -478,7 +478,7 @@ test('summon death: table dieStay reaches both pet kinds and players still stay'
 test('temp summon: prior local input without a turn does not override newer attack memory', (t) => {
 	const s = setup(t);
 	const { pet } = s.summon();
-	s.owner.input = { cmd: tb.FightCmdEnum.skill, skill: 1001, target: s.enemies[0].uid };
+	s.owner.input = { cmd: tb.FightCmdEnum.skill, skill: 101, target: s.enemies[0].uid };
 	s.loop.nextTurn();
 	s.owner.lastAttackTarget = s.enemies[1].uid;
 	assert.equal(
@@ -536,7 +536,7 @@ test('temp summon AI: replacement and dismissal unbind AI listeners', (t) => {
 	assert.equal(calls, 1);
 	next.setAI(ai);
 	const spare = new tb.FightUnitTempSummon(
-		999990,
+		564,
 		Object.assign(new tb.FightAttr(), structuredClone(next.attrOri)),
 		{ name: '另一临时宠物' },
 	);
@@ -546,7 +546,7 @@ test('temp summon AI: replacement and dismissal unbind AI listeners', (t) => {
 // 攻击记忆现在由所有FightUnit共用，同场重绑保留，换新战斗必须清空，UID为0也有效。
 test('unit attack memory: shared field resets only when binding another fight', (t) => {
 	const s = setup(t);
-	const other = new tb.Fight(993011, s.fight.xls, 0);
+	const other = new tb.Fight(462, s.fight.xls, 0);
 	for (const unit of [s.owner, s.old, s.enemies[0]]) {
 		unit.lastAttackTarget = 0;
 		unit.setFight(s.fight, unit.side);

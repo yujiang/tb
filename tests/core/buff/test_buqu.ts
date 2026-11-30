@@ -22,8 +22,8 @@ import {
 } from '../../../src';
 import { BuffBuqu } from '../../../src/fight/Buffs/Class/BuffBuqu';
 
-const buffId = 97601,
-	passiveId = 97602;
+const buffId = 401,
+	passiveId = 402;
 
 function attributes(hp: number): FightAttr {
 	const base = (attack: number, rand = 0): BaseAttack => ({
@@ -107,7 +107,7 @@ function setup(extra: Partial<BuffData> = {}) {
 		duiwei: false,
 	});
 	const fight = new Fight(
-		97600,
+		400,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
@@ -266,7 +266,7 @@ test('buqu: reusing a unit in a new battle grants a new opportunity', () => {
 		duiwei: false,
 	});
 	const nextFight = new Fight(
-		97603,
+		403,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);

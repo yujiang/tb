@@ -26,6 +26,7 @@ XlsUserData移除attackSkill、fbackSkill、supportSkill、ultimateSkill四个�
 | dieStay | monster、soldier及summon（含临时宠物）：布尔值，默认false；真实死亡后dismiss离场，true保留尸体用于复活和守尸；玩家忽略 |
 | aiId? | 怪物或战士的AI表ID，省略无AI并回退普通攻击；查找失败报错，每单位新建AI实例 |
 | ruleIds? | 怪物rule表ID数组，省略空；按顺序创建独立实例，不共享监听和计数 |
+| parrySkill? | 玩家、战士、宠物和怪物的初始已学招架技能ID，省略不变，0卸下；招架技能中的fbackSkill指定临时反击，须同时学习；整action结束恢复原反击装配 |
 | fightSummon? | 仅user：出战宠物summon表ID，省略不出战，0有效，可同时出现在summons中 |
 | fightSoldiers? | 仅user：soldier表ID数组，省略空，0有效，可重复并生成独立UID；只在该方为单人user时按序上场，多人忽略 |
 | zhen? | 仅user：单人共享阵法ID，0有效；首位给玩家，后续给fightSoldiers；省略沿用side.zhen，多人忽略，地图尺寸也取实际阵法 |
@@ -110,7 +111,7 @@ fmud先按原流程创建A方，只统计其中玩家（不含战士与普通/�
 fight、fight_global、fight_const由宿主单独用于Fight构造及全局初始化，不属于组队函数的必需字段。
 
 
-技能func=tempSummon按tempSummon列指定summon表ID，不要求列在玩家的summons中。initFightXls组队会绑定全表临时工厂；每次施法创建独立临时宠物，只替换同主临时槽，和普通fightSummon分开。示例技能1057引用9002；将技能1057加入玩家skills即可在fmud施放。详见[技能配置](技能配置.md#临时召唤技能)。
+技能func=tempSummon按tempSummon列指定summon表ID，不要求列在玩家的summons中。initFightXls组队会绑定全表临时工厂；每次施法创建独立临时宠物，只替换同主临时槽，和普通fightSummon分开。示例技能157引用322；将技能157加入玩家skills即可在fmud施放。详见[技能配置](技能配置.md#临时召唤技能)。
 
 
 ## 单人玩家与战士
@@ -121,6 +122,6 @@ fight、fight_global、fight_const由宿主单独用于Fight构造及全局初�
 
 战士的user绑定主人UID；owner.soldiers为已选模板登记新实例工厂，同模板重复出战仍只登记一个工厂键。Fight.getFightSummon只查普通宠物，不把战士当作宠物替换槽。FightUnitSoldier.needInput按共享FightGlobalData.loopType决定：pc/yanyu=true；pc逐单位等待指令，yanyu可提交即时技能且不占普通行动位；west=false，由AI自动行动，aiId省略或AI无候选时退回普通攻击流程。技能费用与冷却沿用普通单位流程。
 
-示例：玩家8004配置fightSoldiers=[9101,9102]、zhen=10001；队伍11005仅引用8004。上场为佣兵队长、佣兵刀客、佣兵术士和灵狼；队伍自身zhen=10002，用于演示单人时被玩家阵法覆盖。`npm run fmud -- 12001 11005 11002 --no-color`可试玩，loopType取选用的全局配置。源码还保留从FightUnitUser模块导入FightUnitSummon的兼容入口。
+示例：玩家314配置fightSoldiers=[331,332]、zhen=341；队伍355仅引用314。上场为佣兵队长、佣兵刀客、佣兵术士和灵狼；队伍自身zhen=342，用于演示单人时被玩家阵法覆盖。`npm run fmud -- 361 355 352 --no-color`可试玩，loopType取选用的全局配置。源码还保留从FightUnitUser模块导入FightUnitSummon的兼容入口。
 
 组队代码按职责拆分：createSideByXls只查队伍并分流，内部createSolo处理单人玩家与战士，createParty处理多人玩家及怪物队；createSideContext集中验证地图和预留阵位，createUnit/addUnit分开实例创建与站位入队，addUserSummons统一注册临时/备用工厂并安排出战宠物。辅助函数不新增公共调用入口，延迟工厂继续捕获所属队伍创建时的表格依赖及UID分配器。

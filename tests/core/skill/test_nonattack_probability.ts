@@ -14,7 +14,7 @@ for (const func of ['heal', 'poison', 'relife', 'nohurt']) {
 			// 测试：单体和群体非攻击技能每次施放只判一次概率，失败仍扣费和启动冷却，但不执行效果或自身Buff。
 			test(`nonattack probability: ${func}, num=${num}, rand=${rand}, success=${success}`, (t) => {
 				t.mock.method(console, 'warn', () => {});
-				const buffId = 10013410;
+				const buffId = 400;
 				const s = setupChain({
 					rootSelfBuff: false,
 					targetHp: func === 'relife' ? 0 : 500,
@@ -94,7 +94,7 @@ test('nonattack probability: failed single casts still consume the selected taun
 			Object.assign(skills[0], { func: 'poison', rand: 0, combo: undefined });
 		},
 	});
-	const tauntId = 10013411;
+	const tauntId = 401;
 	initBuffs([
 		{
 			...getBuffData(chainIds.rest),

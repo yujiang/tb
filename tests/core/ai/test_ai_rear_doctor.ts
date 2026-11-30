@@ -62,7 +62,7 @@ function setup(nx = 3, ny = 3) {
 		duiwei: true,
 	});
 	const fight = new Fight(
-		1001500,
+		400,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
@@ -181,7 +181,7 @@ test('rear doctor AI: invalid positions are excluded', () => {
 // AI 只决定原始意图，有效嘲讽仍在执行时将攻击重定向到嘲讽者。
 test('rear doctor AI: existing taunt execution overrides the preferred doctor', () => {
 	const s = setup(),
-		buffId = 1001501;
+		buffId = 401;
 	initBuffs([
 		{
 			id: buffId,

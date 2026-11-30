@@ -3,7 +3,7 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { FightMud, FightMudTables, fightMsg, initPassives } from '../../src';
 
-const ids = { wugong: 10019801, neigong: 10019802, qinggong: 10019803 };
+const ids = { wugong: 400, neigong: 401, qinggong: 402 };
 function setup() {
 	initPassives(
 		Object.entries(ids).map(([kind, id]) => ({
@@ -65,7 +65,7 @@ test('passive render: character overrides passive and missing actions use generi
 	assert.match(mud.toString(), /专属格挡/);
 	assert.doesNotMatch(mud.toString(), /掠水步|回风剑意/);
 	assert.deepEqual(messages, before);
-	messages[2][2][0].display.qinggong = 999999;
+	messages[2][2][0].display.qinggong = 999;
 	const fallback = new FightMud(() => {}, false);
 	fallback.onMsg([...messages, ['miss', 0, 0, 1]]);
 	assert.match(fallback.toString(), /未命中/);

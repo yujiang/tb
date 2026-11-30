@@ -16,7 +16,7 @@ for (const sample of [0.05, 0.5]) {
 		const s = setupChain({ rootSelfBuff: false, finalReactions: false });
 		const original = { ...getFightGlobalData() };
 		t.after(() => setFightGlobalData(original));
-		const id = 991850;
+		const id = 400;
 		initSkills([
 			{
 				...s.skills[3],
@@ -51,7 +51,7 @@ for (const sample of [0.05, 0.5]) {
 // 反击按自身概率执行，不受blocked影响，执行后保留配置与反击属性，且不能互相反击。
 test('default counter: equipped counter preserves config and prevents recursion', () => {
 	const s = setupChain({ rootSelfBuff: false, finalReactions: false });
-	const id = 991851;
+	const id = 401;
 	const data = {
 		...s.skills[3],
 		id,
@@ -83,7 +83,7 @@ test('default counter: equipped counter preserves config and prevents recursion'
 // 当前被禁止攻击的单位直接跳过反击，不执行技能配置断言，也不抽样或记次。
 test('default counter: an unavailable unit skips counter validation and randomness', () => {
 	const s = setupChain({ rootSelfBuff: false, finalReactions: false });
-	const data = { ...s.skills[3], id: 991852, nofback: false };
+	const data = { ...s.skills[3], id: 402, nofback: false };
 	initSkills([data]);
 	s.target.addSkill(data.id, 1);
 	s.target.isForbid = (action) => action === 'attack';

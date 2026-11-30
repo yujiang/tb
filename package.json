@@ -17,7 +17,7 @@
 		"format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\" \"*.json\" \".vscode/*.json\"",
 		"build": "tsc -p tsconfig.json",
 		"fmud": "npm run build && node bin-debug/tools/fmud.js",
-		"test": "npm run build && npm run test:build && node --test .test-build/tests/core/*/*.js .test-build/tests/report/*.js",
+		"test": "npm run build && npm run test:build && node --require ./.test-build/tests/fixtures/test_id_guard.js --test .test-build/tests/core/*/*.js .test-build/tests/report/*.js",
 		"test:build": "node -e \"require('node:fs').rmSync('.test-build', { recursive: true, force: true })\" && tsc -p tsconfig.test.json",
 		"example": "npm run test:build && node .test-build/tests/simple/test_loop.js"
 	},

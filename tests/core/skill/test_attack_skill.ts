@@ -15,10 +15,10 @@ import {
 import { setupChain } from '../../fixtures/skill_chain';
 import { equipSkill } from '../../../src/fight/Skills/Funcs/NoHurt';
 
-const attackId = 99940,
-	nextId = 99941,
-	passiveId = 99942,
-	equipId = 99943;
+const attackId = 400,
+	nextId = 401,
+	passiveId = 402,
+	equipId = 403;
 function setup(change?: (data: SkillData) => void) {
 	const state = setupChain({ rootSelfBuff: false, finalReactions: false });
 	setCounterChance(state.target, 0, false);
@@ -68,7 +68,7 @@ test('attack skill: missing or unavailable equipment falls back to the ordinary 
 		if (id !== undefined) s.actor.setAttackSkill(id);
 		const ctx = s.attack();
 		assert.ok(ctx);
-		assert.equal(ctx.msgs.find((msg) => msg[0] === 'skill')[1], 990001);
+		assert.equal(ctx.msgs.find((msg) => msg[0] === 'skill')[1], 900);
 		assert.equal(s.target.getHp(), 900);
 		assert.equal(s.actor.findSkill(99999), undefined);
 	}
@@ -148,9 +148,9 @@ test('attack skill: passive initialization equips existing skills without changi
 test('attack skill: taunt redirects the equipped normal attack at execution', () => {
 	const s = setup();
 	s.actor.setAttackSkill(attackId);
-	initBuffs([{ ...getBuffData(98004), id: 99944, name: '嘲讽', class: 'taunt', lastTurn: 0 }]);
+	initBuffs([{ ...getBuffData(913), id: 404, name: '嘲讽', class: 'taunt', lastTurn: 0 }]);
 	const initial = initFightContex(s.fight);
-	s.actor.addBuff(s.other, 'test', 99944, 1, initial);
+	s.actor.addBuff(s.other, 'test', 404, 1, initial);
 	s.flush(initial);
 	const ctx = s.attack();
 	assert.ok(ctx);
@@ -207,5 +207,5 @@ test('attack skill: equipment helper and unit API support installation and remov
 	equipSkill(s.actor, s.actor.addSkill(equipId, 1), initFightContex(s.fight));
 	assert.equal(s.actor.attackSkill, 0);
 	assert.equal(s.actor.getAttackSkill(), undefined);
-	assert.equal(s.attack().msgs.find((msg) => msg[0] === 'skill')[1], 990001);
+	assert.equal(s.attack().msgs.find((msg) => msg[0] === 'skill')[1], 900);
 });

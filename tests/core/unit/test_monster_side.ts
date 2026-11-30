@@ -33,13 +33,13 @@ import {
 	WeaponEnum,
 } from '../../../src';
 
-const monsterId = 1001200,
-	skillId = 1001201,
-	cycleId = 1001202,
-	ultimateId = 1001203,
-	passiveId = 1001204,
-	buffId = 1001205,
-	zhenId = 1001206;
+const monsterId = 401,
+	skillId = 402,
+	cycleId = 403,
+	ultimateId = 404,
+	passiveId = 405,
+	buffId = 406,
+	zhenId = 407;
 function attributes(): FightAttr {
 	const base = (attack = 0, rand = 0): BaseAttack => ({
 		attack,
@@ -201,7 +201,7 @@ test('monster side: template extraAction creates a separate scheduled action', (
 		waitInputSec: 1,
 		duiwei: false,
 	});
-	const fight = new Fight(1001230, {
+	const fight = new Fight(431, {
 		id: 1, runaway: false,
 		runawayGrade: 0,
 		deathPenalty: 0,
@@ -295,7 +295,7 @@ test('monster side: a template-equipped AI attacks the generated rear doctor', (
 		duiwei: true,
 	});
 	const fight = new Fight(
-		1001502,
+		482,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
@@ -338,7 +338,7 @@ test('monster side: attributes, passive buffs and rule state are independent for
 		duiwei: false,
 	});
 	const fight = new Fight(
-		1001200,
+		401,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
@@ -411,7 +411,7 @@ test('monster side: invalid references, formations and UIDs fail explicitly', ()
 	let calls = 0;
 	assert.throws(
 		() =>
-			CreateMonsterSide([123456789], zhenId, () => {
+			CreateMonsterSide([998], zhenId, () => {
 				calls++;
 				return 0;
 			}),
@@ -419,7 +419,7 @@ test('monster side: invalid references, formations and UIDs fail explicitly', ()
 	);
 	assert.equal(calls, 0);
 	assert.throws(
-		() => CreateMonsterSide([monsterId], 123456789, allocateUid),
+		() => CreateMonsterSide([monsterId], 998, allocateUid),
 		/Unknown formation/,
 	);
 	assert.throws(
@@ -449,8 +449,8 @@ test('monster side: invalid references, formations and UIDs fail explicitly', ()
 test('monster side: missing learned skills and passives are configuration errors', () => {
 	const { data, allocateUid } = setup();
 	initMonsters([
-		{ ...data, id: monsterId + 21, skills: [[123456789, 1]] },
-		{ ...data, id: monsterId + 22, passiveSkills: [[123456789, 1]] },
+		{ ...data, id: monsterId + 21, skills: [[998, 1]] },
+		{ ...data, id: monsterId + 22, passiveSkills: [[998, 1]] },
 	]);
 	assert.throws(() => CreateMonsterSide([monsterId + 21], zhenId, allocateUid), /unknown skill/);
 	assert.throws(
@@ -473,7 +473,7 @@ test('monster side: generated units run together with all three rule axes', asyn
 		duiwei: false,
 	});
 	const fight = new Fight(
-		1001200,
+		401,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);

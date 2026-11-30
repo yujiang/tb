@@ -15,7 +15,7 @@ import { tryDBack } from '../../../src/fight/Skills/FightBack';
 import { setupChain, chainIds as ids } from '../../fixtures/skill_chain';
 
 const protectCmd = FightCmdEnum.protect;
-const buffId = 98710;
+const buffId = 400;
 
 function setup() {
 	const state = setupChain({
@@ -128,7 +128,7 @@ test('protect: shared damage cannot reflect or trigger ordinary hurt reactions',
 	initBuffs([
 		{
 			...getBuffData(buffId),
-			id: 98730,
+			id: 420,
 			name: '反射',
 			class: 'reflect',
 			reflectMagicOnly: true,
@@ -137,7 +137,7 @@ test('protect: shared damage cannot reflect or trigger ordinary hurt reactions',
 		},
 	]);
 	const init = initFightContex(fight);
-	protector.addBuff(protector, 'test', 98730, 1, init);
+	protector.addBuff(protector, 'test', 420, 1, init);
 	flush(init);
 	let hurtCalls = 0;
 	protector.onContex('hurt', () => {
@@ -206,7 +206,7 @@ for (const survival of ['buqu', 'relife'] as const) {
 		initBuffs([
 			{
 				...getBuffData(buffId),
-				id: 98731,
+				id: 421,
 				name: '保命',
 				class: survival,
 				relifeRatio: 0.3,
@@ -215,7 +215,7 @@ for (const survival of ['buqu', 'relife'] as const) {
 				dieNotRemove: true,
 			},
 		]);
-		protector.addBuff(protector, 'test', 98731, 1, initial);
+		protector.addBuff(protector, 'test', 421, 1, initial);
 		flush(initial);
 		let hurtCalls = 0;
 		protector.onContex('hurt', () => {
@@ -431,21 +431,21 @@ test('protect: actual periodic Buff damage and reflected damage are marked at th
 	const { fight, protector, victim, enemy, protect, flush, skills } = setup();
 	protect();
 	initSkills([
-		{ ...skills[3], id: 98712, name: '保护测试毒伤', attack: { attack: 40 }, final: {} },
+		{ ...skills[3], id: 402, name: '保护测试毒伤', attack: { attack: 40 }, final: {} },
 	]);
 	initBuffs([
 		{
 			...getBuffData(buffId),
-			id: 98713,
+			id: 403,
 			name: '保护测试毒',
 			class: undefined,
 			func: 'poison',
-			skill: 98712,
+			skill: 402,
 			skillLevel: 1,
 		},
 	]);
 	const ctx = initFightContex(fight);
-	const poison = victim.addBuff(enemy, 'test', 98713, 1, ctx);
+	const poison = victim.addBuff(enemy, 'test', 403, 1, ctx);
 	buffFunc(victim, poison, ctx);
 	enemy.attrOri.magic.final.dbackP = 0.2;
 	enemy.calcAttr();

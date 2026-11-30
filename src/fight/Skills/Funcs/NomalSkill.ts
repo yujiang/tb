@@ -149,7 +149,10 @@ export function skillAttack(
 	const ismagic = skill.isMagic();
 	const blocked = skill.physicParryTest(f, attacker, defender);
 	ctx.blocked = blocked;
-	if (blocked) ctx.msgs.push(['block', defender.uid, attacker.uid]);
+	if (blocked) {
+		ctx.msgs.push(['block', defender.uid, attacker.uid]);
+		defender.onParry(defender.getParrySkill());
+	}
 
 	let damage = skill.calcHurt(f, defender, ctx, attacker, damageRate, !blocked);
 	if (blocked) damage *= 0.5;

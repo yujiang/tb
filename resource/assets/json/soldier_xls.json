@@ -1,13 +1,13 @@
 {
-  "9101": {
-    "id": 9101,
+  "331": {
+    "id": 331,
     "name": "佣兵刀客",
-    "character": 8001,
-    "attr": 6031,
+    "character": 311,
+    "attr": 281,
     "grade": 60,
     "diff": 1,
-    "skills": [[1001, 1]],
-    "passiveSkills": [[3001, 1]],
+    "skills": [[101, 1]],
+    "passiveSkills": [[231, 1]],
     "attackSkill": 0,
     "fbackSkill": 0,
     "supportSkill": 0,
@@ -17,17 +17,17 @@
     "neigong": 0,
     "qinggong": 0,
     "dieStay": true,
-    "aiId": 4001
+    "aiId": 241
   },
-  "9102": {
-    "id": 9102,
+  "332": {
+    "id": 332,
     "name": "佣兵术士",
-    "character": 8002,
-    "attr": 6032,
+    "character": 312,
+    "attr": 282,
     "grade": 70,
     "diff": 2,
-    "skills": [[1003, 1], [1001, 1]],
-    "passiveSkills": [[3003, 1]],
+    "skills": [[103, 1], [101, 1]],
+    "passiveSkills": [[233, 1]],
     "attackSkill": 0,
     "fbackSkill": 0,
     "supportSkill": 0,
@@ -37,16 +37,16 @@
     "neigong": 0,
     "qinggong": 0,
     "dieStay": true,
-    "aiId": 4003
+    "aiId": 243
   },
-  "9103": {
-    "id": 9103,
+  "333": {
+    "id": 333,
     "name": "佣兵医者",
-    "character": 8003,
-    "attr": 6033,
+    "character": 313,
+    "attr": 283,
     "grade": 60,
     "diff": 3,
-    "skills": [[1002, 1], [1001, 1]],
+    "skills": [[102, 1], [101, 1]],
     "passiveSkills": [],
     "attackSkill": 0,
     "fbackSkill": 0,
@@ -57,6 +57,6 @@
     "neigong": 0,
     "qinggong": 0,
     "dieStay": true,
-    "aiId": 4002
+    "aiId": 242
   }
 }

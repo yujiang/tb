@@ -214,7 +214,7 @@ test('buff overlap compares power first and level only when powers match', () =>
 	];
 	for (const [i, sample] of cases.entries()) {
 		const { attacker, defender, ctx } = createFightPair();
-		const data = buffData(98600 + i, OverlapEnum.RELPACE_BYPOWER);
+		const data = buffData(478 + i, OverlapEnum.RELPACE_BYPOWER);
 		initBuffs([{ ...data, power: sample.power }]);
 		const original = defender.addBuff(attacker, 'test', data.id, sample.level, ctx);
 		initBuffs([{ ...data, power: sample.nextPower }]);
@@ -238,39 +238,39 @@ test('buff overlap compares power first and level only when powers match', () =>
 test('buff removal requires sufficient power by id, list, and tag', () => {
 	const { attacker, defender, ctx } = createFightPair();
 	initBuffs([
-		{ ...buffData(9221, OverlapEnum.NOT, [], ['power-test']), power: 5 },
-		{ ...buffData(9222, OverlapEnum.NOT, [], ['power-test']), power: 5 },
-		{ ...buffData(9223, OverlapEnum.NOT, [], ['power-test']), power: 2 },
-		{ ...buffData(9224, OverlapEnum.NOT, [], ['power-test']), power: 5 },
-		{ ...buffData(9226, OverlapEnum.NOT, [], ['skill-power']), power: 5 },
+		{ ...buffData(420, OverlapEnum.NOT, [], ['power-test']), power: 5 },
+		{ ...buffData(421, OverlapEnum.NOT, [], ['power-test']), power: 5 },
+		{ ...buffData(422, OverlapEnum.NOT, [], ['power-test']), power: 2 },
+		{ ...buffData(423, OverlapEnum.NOT, [], ['power-test']), power: 5 },
+		{ ...buffData(425, OverlapEnum.NOT, [], ['skill-power']), power: 5 },
 	]);
 
-	const byId = defender.addBuff(attacker, 'test', 9221, 99, ctx);
-	assert.equal(defender.removeBuff(attacker, 'test', 9221, 4, ctx), undefined);
-	assert.equal(defender.findBuff(9221), byId);
-	assert.equal(defender.removeBuff(attacker, 'test', 9221, 5, ctx), byId);
+	const byId = defender.addBuff(attacker, 'test', 420, 99, ctx);
+	assert.equal(defender.removeBuff(attacker, 'test', 420, 4, ctx), undefined);
+	assert.equal(defender.findBuff(420), byId);
+	assert.equal(defender.removeBuff(attacker, 'test', 420, 5, ctx), byId);
 
-	const byList = defender.addBuff(attacker, 'test', 9222, 1, ctx);
-	assert.deepEqual(defender.removeBuffs(attacker, 'test', [[9222, 1]], 4, ctx), []);
-	assert.equal(defender.findBuff(9222), byList);
-	assert.deepEqual(defender.removeBuffs(attacker, 'test', [[9222, 1]], 5, ctx), [byList]);
+	const byList = defender.addBuff(attacker, 'test', 421, 1, ctx);
+	assert.deepEqual(defender.removeBuffs(attacker, 'test', [[421, 1]], 4, ctx), []);
+	assert.equal(defender.findBuff(421), byList);
+	assert.deepEqual(defender.removeBuffs(attacker, 'test', [[421, 1]], 5, ctx), [byList]);
 
-	const weak = defender.addBuff(attacker, 'test', 9223, 99, ctx);
-	const strong = defender.addBuff(attacker, 'test', 9224, 1, ctx);
+	const weak = defender.addBuff(attacker, 'test', 422, 99, ctx);
+	const strong = defender.addBuff(attacker, 'test', 423, 1, ctx);
 	assert.deepEqual(defender.removeBuffByTag(attacker, 'test', 'power-test', 0, 4, ctx), [weak]);
-	assert.equal(defender.findBuff(9224), strong);
+	assert.equal(defender.findBuff(423), strong);
 	assert.deepEqual(defender.removeBuffByTag(attacker, 'test', 'power-test', 0, 5, ctx), [strong]);
 
-	const addSkill = skillData(9225, 'nohurt', {
+	const addSkill = skillData(424, 'nohurt', {
 		power: 5,
-		addBuff: [[9226, 1, 1]],
+		addBuff: [[425, 1, 1]],
 	});
-	const weakRemoveSkill = skillData(9227, 'nohurt', {
+	const weakRemoveSkill = skillData(426, 'nohurt', {
 		power: 4,
 		removeBuffTag: 'skill-power',
 		removeBuffNum: 0,
 	});
-	const equalRemoveSkill = skillData(9228, 'nohurt', {
+	const equalRemoveSkill = skillData(427, 'nohurt', {
 		power: 5,
 		removeBuffTag: 'skill-power',
 		removeBuffNum: 0,
@@ -281,11 +281,11 @@ test('buff removal requires sufficient power by id, list, and tag', () => {
 	attacker.addSkill(equalRemoveSkill.id, 1);
 
 	assert.equal(skillFunc(attacker, defender, addSkill.id, ctx), true);
-	assert.equal(defender.findBuff(9226)?.getPower(), 5);
+	assert.equal(defender.findBuff(425)?.getPower(), 5);
 	assert.equal(skillFunc(attacker, defender, weakRemoveSkill.id, ctx), true);
-	assert.ok(defender.findBuff(9226));
+	assert.ok(defender.findBuff(425));
 	assert.equal(skillFunc(attacker, defender, equalRemoveSkill.id, ctx), true);
-	assert.equal(defender.findBuff(9226), undefined);
+	assert.equal(defender.findBuff(425), undefined);
 });
 
 // 测试：Buff 技能按概率添加效果，并按编号或标签移除效果。
@@ -361,11 +361,11 @@ test('buff statuses block healing and poison effects', () => {
 test('periodic healing lasts three turns and ticks once per boundary', () => {
 	const { fight, attacker, defender, ctx } = createFightPair(() => 0.99);
 	defender.attr.point.hp = 30;
-	const data = skillData(9201, 'heal');
+	const data = skillData(400, 'heal');
 	data.attack.attack = 10;
 	initSkills([data]);
-	initBuffs([{ ...buffData(9202), func: 'heal', skill: 9201, lastTurn: 3 }]);
-	defender.addBuff(attacker, 'test', 9202, 1, ctx);
+	initBuffs([{ ...buffData(401), func: 'heal', skill: 400, lastTurn: 3 }]);
+	defender.addBuff(attacker, 'test', 401, 1, ctx);
 	defender.processBeforeTurn(0, ctx);
 	assert.equal(defender.getHp(), 30);
 	for (let turn = 1; turn <= 3; turn++) {
@@ -373,7 +373,7 @@ test('periodic healing lasts three turns and ticks once per boundary', () => {
 		defender.processBeforeTurn(turn, ctx);
 		defender.processBeforeTurn(turn, ctx);
 		assert.equal(defender.getHp(), 30 + turn * 10);
-		assert.equal(!!defender.findBuff(9202), turn < 3);
+		assert.equal(!!defender.findBuff(401), turn < 3);
 	}
 	defender.processBeforeTurn(4, ctx);
 	assert.equal(defender.getHp(), 60);
@@ -383,26 +383,26 @@ test('periodic healing lasts three turns and ticks once per boundary', () => {
 // 测试：单位自身计时的周期扣血不受全局回合推进影响。
 test('input-clock poison ticks on each input boundary only', () => {
 	const { attacker, defender, ctx } = createFightPair(() => 0.99);
-	const data = skillData(9203, 'poison');
+	const data = skillData(402, 'poison');
 	data.attack.attack = 10;
 	initSkills([data]);
 	initBuffs([
 		{
-			...buffData(9204),
+			...buffData(403),
 			func: 'poison',
-			skill: 9203,
+			skill: 402,
 			lastTurn: 2,
 			turnType: BuffTurnEnum.inputTurn,
 		},
 	]);
-	defender.addBuff(attacker, 'test', 9204, 1, ctx);
+	defender.addBuff(attacker, 'test', 403, 1, ctx);
 	defender.processBeforeTurn(100, ctx);
 	assert.equal(defender.getHp(), 100);
 	defender.inputStart(100, ctx);
 	assert.equal(defender.getHp(), 90);
 	defender.inputStart(100, ctx);
 	assert.equal(defender.getHp(), 80);
-	assert.equal(defender.findBuff(9204), undefined);
+	assert.equal(defender.findBuff(403), undefined);
 });
 
 // 测试：减伤 Buff 在前三次命中生效，第三次后移除并恢复属性及监听数量。
@@ -411,12 +411,12 @@ test('three-hit damage reduction expires after the third protected hit', () => {
 	attacker.attr.physic.base = { ...attacker.attr.physic.base, attack: 20, hit: 100, critP: 0 };
 	defender.attrOri.physic.base.defend = 0;
 	defender.attrOri.physic.base.dodge = 0;
-	initBuffs([{ ...buffData(9205), times: 3, final: { immunityP: 0.5 } }]);
-	defender.addBuff(attacker, 'test', 9205, 1, ctx);
+	initBuffs([{ ...buffData(404), times: 3, final: { immunityP: 0.5 } }]);
+	defender.addBuff(attacker, 'test', 404, 1, ctx);
 	for (let hit = 1; hit <= 4; hit++) {
 		attackFunc(attacker, defender, { ...ctx, msgs: [], effects: [] });
 		assert.equal(defender.getHp(), hit <= 3 ? 100 - hit * 10 : 50);
-		assert.equal(!!defender.findBuff(9205), hit < 3);
+		assert.equal(!!defender.findBuff(404), hit < 3);
 	}
 	assert.equal(defender.contextEmitter.listenerCount('hurt'), 0);
 });
@@ -424,10 +424,10 @@ test('three-hit damage reduction expires after the third protected hit', () => {
 // 测试：按回合过期的次数 Buff 同时移除属性加成和事件监听。
 test('turn expiration unregisters counted buff listeners', () => {
 	const { attacker, defender, ctx } = createFightPair();
-	initBuffs([{ ...buffData(9206), times: 3, lastTurn: 1, final: { immunityP: 0.5 } }]);
-	defender.addBuff(attacker, 'test', 9206, 1, ctx);
+	initBuffs([{ ...buffData(405), times: 3, lastTurn: 1, final: { immunityP: 0.5 } }]);
+	defender.addBuff(attacker, 'test', 405, 1, ctx);
 	defender.processBeforeTurn(1, ctx);
-	assert.equal(defender.findBuff(9206), undefined);
+	assert.equal(defender.findBuff(405), undefined);
 	assert.equal(defender.contextEmitter.listenerCount('hurt'), 0);
 	assert.equal(defender.attr.physic.final.immunityP, 0);
 });
@@ -435,10 +435,10 @@ test('turn expiration unregisters counted buff listeners', () => {
 // 测试：替换次数 Buff 后旧实例不再接收事件，新实例从完整次数开始。
 test('replacement resets counts and death unregisters listeners', () => {
 	const { attacker, defender, ctx } = createFightPair();
-	initBuffs([{ ...buffData(9207, OverlapEnum.REPLACE), times: 3 }]);
-	const old = defender.addBuff(attacker, 'test', 9207, 1, ctx);
+	initBuffs([{ ...buffData(406, OverlapEnum.REPLACE), times: 3 }]);
+	const old = defender.addBuff(attacker, 'test', 406, 1, ctx);
 	defender.onHurt(attacker, 'test', 1, ctx);
-	const current = defender.addBuff(attacker, 'test', 9207, 1, ctx);
+	const current = defender.addBuff(attacker, 'test', 406, 1, ctx);
 	defender.onHurt(attacker, 'test', 1, ctx);
 	assert.equal(old.times, 2);
 	assert.equal(current.times, 2);
@@ -450,15 +450,15 @@ test('replacement resets counts and death unregisters listeners', () => {
 // 测试：前一个周期效果移除后续 Buff 后，后续 Buff 不再继续触发。
 test('removed periodic buffs are skipped within the same boundary', () => {
 	const { fight, attacker, defender, ctx } = createFightPair(() => 0.99);
-	const data = skillData(9208, 'heal');
+	const data = skillData(407, 'heal');
 	data.attack.attack = 10;
 	initSkills([data]);
 	initBuffs(
-		[9209, 9210].map((id) => ({ ...buffData(id), func: 'heal', skill: 9208, lastTurn: 3 })),
+		[408, 409].map((id) => ({ ...buffData(id), func: 'heal', skill: 407, lastTurn: 3 })),
 	);
 	defender.attr.point.hp = 30;
-	for (const id of [9209, 9210]) defender.addBuff(attacker, 'test', id, 1, ctx);
-	fight.onUnitEvent('heal', () => defender.removeBuff(attacker, 'test', 9210, MAX_POWER, ctx));
+	for (const id of [408, 409]) defender.addBuff(attacker, 'test', id, 1, ctx);
+	fight.onUnitEvent('heal', () => defender.removeBuff(attacker, 'test', 409, MAX_POWER, ctx));
 	defender.processBeforeTurn(1, ctx);
 	assert.equal(defender.getHp(), 40);
 });
@@ -466,15 +466,15 @@ test('removed periodic buffs are skipped within the same boundary', () => {
 // 测试：周期效果回调中新加的 Buff 从下一个边界起生效。
 test('periodic buffs added during a tick wait until the next boundary', () => {
 	const { fight, attacker, defender, ctx } = createFightPair(() => 0.99);
-	const data = skillData(9211, 'heal');
+	const data = skillData(410, 'heal');
 	data.attack.attack = 10;
 	initSkills([data]);
 	initBuffs(
-		[9212, 9213].map((id) => ({ ...buffData(id), func: 'heal', skill: 9211, lastTurn: 3 })),
+		[411, 412].map((id) => ({ ...buffData(id), func: 'heal', skill: 410, lastTurn: 3 })),
 	);
 	defender.attr.point.hp = 30;
-	defender.addBuff(attacker, 'test', 9212, 1, ctx);
-	fight.onUnitEvent('heal', () => defender.addBuff(attacker, 'test', 9213, 1, ctx));
+	defender.addBuff(attacker, 'test', 411, 1, ctx);
+	fight.onUnitEvent('heal', () => defender.addBuff(attacker, 'test', 412, 1, ctx));
 	fight.turn = 1;
 	defender.processBeforeTurn(1, ctx);
 	assert.equal(defender.getHp(), 40);
@@ -486,19 +486,19 @@ test('periodic buffs added during a tick wait until the next boundary', () => {
 // 测试：输入边界中毒致战斗结束后，不再执行原有行动队列。
 test('lethal input-clock poison stops the fight before normal actions', async () => {
 	const { fight, attacker, defender, ctx } = createFightPair(() => 0.99);
-	const data = skillData(9214, 'poison');
+	const data = skillData(413, 'poison');
 	data.attack.attack = 200;
 	initSkills([data]);
 	initBuffs([
 		{
-			...buffData(9215),
+			...buffData(414),
 			func: 'poison',
-			skill: 9214,
+			skill: 413,
 			turnType: BuffTurnEnum.inputTurn,
 			lastTurn: 1,
 		},
 	]);
-	defender.addBuff(attacker, 'test', 9215, 1, ctx);
+	defender.addBuff(attacker, 'test', 414, 1, ctx);
 	const loop = new FightLoopWest(fight);
 	loop.bcMsg = () => {};
 	let acted = false;

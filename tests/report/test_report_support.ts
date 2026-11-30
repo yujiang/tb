@@ -3,9 +3,9 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { FightReport, FightMud, fightMsg, initSkills, TargetSelectEnum } from '../../src';
 
-const root = 99550,
-	aid = 99551,
-	next = 99552;
+const root = 400,
+	aid = 401,
+	next = 402;
 function initial(): fightMsg[] {
 	const common = {
 		magic: true,
@@ -28,7 +28,7 @@ function initial(): fightMsg[] {
 		buffs: [] as number[][],
 	});
 	return [
-		['start', 99550],
+		['start', 400],
 		['side', 0, [unit(0, '主攻者'), unit(1, '协战者')]],
 		['side', 1, [unit(2, '敌人'), unit(3, '另一敌人')]],
 	];

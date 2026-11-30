@@ -13,7 +13,7 @@ function initial(): fightMsg[] {
 		buffs: [] as number[][],
 	});
 	return [
-		['start', 10019990],
+		['start', 400],
 		['side', 0, [unit(0, 0, '剑客', '青钢剑')]],
 		['side', 1, [unit(1, 9, '野狼', '利爪')]],
 	];
@@ -77,12 +77,12 @@ test('character: miss block and buff messages use the defender character and fal
 		...initial(),
 		['miss', 0, 0, 1],
 		['block', 1, 0],
-		['addBuff', 'skill', 1, 0, 10019991, 1, [0, 1]],
+		['addBuff', 'skill', 1, 0, 401, 1, [0, 1]],
 		['die', 1],
 	]);
 	assert.match(mud.toString(), /野狼（#1）腰身一缩，避开剑客（#0）/);
 	assert.match(mud.toString(), /野狼（#1）架住了剑客（#0）的攻势/);
-	assert.match(mud.toString(), /野狼（#1）被施加Buff #10019991/);
+	assert.match(mud.toString(), /野狼（#1）被施加Buff #401/);
 	assert.match(mud.toString(), /野狼（#1）.*倒地不起/);
 });
 

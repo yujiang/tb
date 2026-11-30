@@ -17,7 +17,7 @@ import { TargetSelectEnum } from '../../src/fight/struct';
 test('report: Buff removal resolves its name from local configuration without a transmitted name', () => {
 	initBuffs([
 		{
-			id: 98200,
+			id: 507,
 			name: '本地护盾',
 			desc: '',
 			magic: false,
@@ -37,12 +37,12 @@ test('report: Buff removal resolves its name from local configuration without a 
 	]);
 	const report = new FightReport(() => {});
 	report.onMsg([
-		['start', 98200],
-		['removeBuff', 'turn', 1, 1, 98200],
-		['removeBuff', 'times', 1, 1, 98201],
+		['start', 507],
+		['removeBuff', 'turn', 1, 1, 507],
+		['removeBuff', 'times', 1, 1, 508],
 	]);
 	assert.match(report.toString(), /移除 \[本地护盾\]（持续时间结束）/);
-	assert.match(report.toString(), /移除 Buff #98201（次数耗尽）/);
+	assert.match(report.toString(), /移除 Buff #508（次数耗尽）/);
 });
 
 function initial(): fightMsg[] {
@@ -53,8 +53,8 @@ function initial(): fightMsg[] {
 		display: { name },
 		point: { hp: 100, hpMax: 100, mp: 100, mpMax: 100 },
 		buffs: [
-			[97101, 3, 0, 0],
-			[97102, 2, 0, 0],
+			[400, 3, 0, 0],
+			[401, 2, 0, 0],
 		],
 	});
 	return [
@@ -105,7 +105,7 @@ test('report: only the leading unit name gets a side color', () => {
 test('report: reaction labels keep only the first name colored in joint support', () => {
 	initSkills([
 		{
-			id: 99570,
+			id: 672,
 			name: '主攻',
 			magic: true,
 			rand: 1,
@@ -121,9 +121,9 @@ test('report: reaction labels keep only the first name colored in joint support'
 	const report = new FightReport((line) => output.push(line));
 	report.onMsg([
 		...init,
-		['skill', 99570, 0, 1, 'next'],
+		['skill', 672, 0, 1, 'next'],
 		['hurt', 'skill', 1, 0, 20, 80, []],
-		['skill', 99570, 2, 1, 'support'],
+		['skill', 672, 2, 1, 'support'],
 		['hurt', 'skill', 1, 2, 10, 70, []],
 	]);
 	const header = output.find((line) => line.includes('同时攻击'));
@@ -140,9 +140,9 @@ test('report: local configuration names use brackets and healing, damage and cri
 	initBuffs(
 		(
 			[
-				[98301, '护体'],
-				[98302, '坚守'],
-				[97302, '回春'],
+				[559, '护体'],
+				[560, '坚守'],
+				[456, '回春'],
 			] as const
 		).map<BuffData>(([id, name]) => ({
 			id,
@@ -165,7 +165,7 @@ test('report: local configuration names use brackets and healing, damage and cri
 	);
 	initSkills([
 		{
-			id: 97301,
+			id: 455,
 			name: '黑虎掏心',
 			magic: true,
 			rand: 1,
@@ -175,21 +175,21 @@ test('report: local configuration names use brackets and healing, damage and cri
 		},
 	]);
 	init[1][2][0].buffs = [
-		[98301, 3, 0, 0],
-		[98302, 2, 0, 0],
+		[559, 3, 0, 0],
+		[560, 2, 0, 0],
 	];
 	const messages: fightMsg[] = [
 		...init,
-		['skill', 97301, 0, 1],
+		['skill', 455, 0, 1],
 		['hurt', '甲', 1, 0, 20, 80, []],
 		['hurt', '甲', 1, 0, 30, 50, ['crit']],
 		['heal', 'heal', 1, 1, 10, 50, []],
-		['addBuff', 'test', 1, 0, 97302, 2, [0, 3]],
-		['removeBuff', 'turn', 1, 1, 97302],
-		['removeBuff', 'die', 0, 0, 98302],
+		['addBuff', 'test', 1, 0, 456, 2, [0, 3]],
+		['removeBuff', 'turn', 1, 1, 456],
+		['removeBuff', 'die', 0, 0, 560],
 		['die', 1],
 		['relife', 1],
-		['miss', 97301, 0, 1],
+		['miss', 455, 0, 1],
 	];
 	report.onMsg(JSON.parse(JSON.stringify(messages)));
 	const text = report.toString();
@@ -245,7 +245,7 @@ test('report: action order stays uncolored and actor headings color their leadin
 test('report: skill and Buff colors stay distinct for identical names and can be disabled', () => {
 	initSkills([
 		{
-			id: 98910,
+			id: 620,
 			name: '同名效果',
 			magic: true,
 			rand: 1,
@@ -256,7 +256,7 @@ test('report: skill and Buff colors stay distinct for identical names and can be
 	]);
 	initBuffs([
 		{
-			id: 98911,
+			id: 621,
 			name: '同名效果',
 			desc: '',
 			magic: false,
@@ -275,12 +275,12 @@ test('report: skill and Buff colors stay distinct for identical names and can be
 	const report = new FightReport((line) => output.push(line));
 	const messages: fightMsg[] = [
 		...initial(),
-		['skill', 98910, 0, 1],
-		['addBuff', 'test', 0, 0, 98911, 1, [0, 1]],
-		['removeBuff', 'turn', 0, 0, 98911],
-		['buffTrigger', 0, 98911, 'buqu'],
-		['skipAction', 0, 98911],
-		['skillFailed', 0, 1, 98910],
+		['skill', 620, 0, 1],
+		['addBuff', 'test', 0, 0, 621, 1, [0, 1]],
+		['removeBuff', 'turn', 0, 0, 621],
+		['buffTrigger', 0, 621, 'buqu'],
+		['skipAction', 0, 621],
+		['skillFailed', 0, 1, 620],
 	];
 	report.onMsg(messages);
 	const skill = output.find((line) => line.includes(' 使用'));
@@ -303,7 +303,7 @@ test('report: skill and Buff colors stay distinct for identical names and can be
 test('report: combo and next use distinct labels for both hits and misses', () => {
 	initSkills([
 		{
-			id: 98901,
+			id: 611,
 			name: '连招末式',
 			magic: true,
 			rand: 1,
@@ -312,7 +312,7 @@ test('report: combo and next use distinct labels for both hits and misses', () =
 			sel: { target: TargetSelectEnum.enemy },
 		},
 		{
-			id: 98902,
+			id: 612,
 			name: '追加一击',
 			magic: true,
 			rand: 1,
@@ -324,10 +324,10 @@ test('report: combo and next use distinct labels for both hits and misses', () =
 	const report = new FightReport(() => {});
 	report.onMsg([
 		...initial(),
-		['skill', 98901, 0, 1, 'combo'],
-		['miss', 98901, 0, 1, 'combo'],
-		['skill', 98902, 0, 1, 'next'],
-		['miss', 98902, 0, 1, 'next'],
+		['skill', 611, 0, 1, 'combo'],
+		['miss', 611, 0, 1, 'combo'],
+		['skill', 612, 0, 1, 'next'],
+		['miss', 612, 0, 1, 'next'],
 	]);
 	const text = report.toString();
 	assert.match(text, /【连招】甲（#0） 对 乙（#1） 使用\[连招末式\]/);
@@ -384,7 +384,7 @@ test('report: Chinese text follows incremental death, Buff removal and revival m
 		['乙', 0, 1, 0],
 		['hurt', '乙', 0, 1, 100, 0, ['crit']],
 		['die', 0],
-		['removeBuff', 'die', 0, 0, 97102],
+		['removeBuff', 'die', 0, 0, 401],
 		['relife', 0],
 		['heal', 'relife', 0, 0, 200, 0, []],
 		['end', 2],
@@ -397,10 +397,10 @@ test('report: Chinese text follows incremental death, Buff removal and revival m
 	assert.match(text, /乙.*甲.*普通攻击/);
 	assert.match(text, /甲.*100.*暴击/);
 	const death = text.indexOf('甲（#0）死亡');
-	const removal = text.indexOf('移除 Buff #97102');
+	const removal = text.indexOf('移除 Buff #401');
 	const revival = text.indexOf('甲（#0）复活');
 	assert.ok(death >= 0 && removal > death && revival > removal);
-	assert.doesNotMatch(text, /移除 Buff #97101/);
+	assert.doesNotMatch(text, /移除 Buff #400/);
 	assert.match(text, /恢复 100 点生命.*100\/100/);
 	assert.match(text, /平局/);
 });
@@ -432,7 +432,7 @@ test('report: binding coexists with FightClient and reports a full battle', asyn
 		duiwei: false,
 	});
 	const fight = new Fight(
-		97103,
+		402,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
@@ -448,7 +448,7 @@ test('report: binding coexists with FightClient and reports a full battle', asyn
 	report.bindFightLoop(loop);
 	await loop.run();
 	assert.equal(client.checkSame(fight), true);
-	assert.match(report.toString(), /战斗 #97103 开始/);
+	assert.match(report.toString(), /战斗 #402 开始/);
 	assert.match(report.toString(), /第 1 回合/);
 	assert.match(report.toString(), /战斗结束/);
 });
@@ -461,12 +461,12 @@ test('report: batches preserve input and output while explaining costs and react
 		...initial(),
 		['costHp', 0, 10, 90],
 		['costMp', 0, 20, 80],
-		['甲', 97104, 0, 1],
+		['甲', 403, 0, 1],
 		['甲', 'miss', 0, 1],
 		['hurt', 'dback', 0, 1, 5, 85, []],
 		['heal', 'blood', 0, 0, 5, 85, []],
-		['addBuff', 'test', 0, 1, 97105, 2, [1, 3]],
-		['removeBuff', 'times', 0, 0, 97105],
+		['addBuff', 'test', 0, 1, 404, 2, [1, 3]],
+		['removeBuff', 'times', 0, 0, 404],
 		['新扩展事件', { value: 1 }],
 		['end', 0],
 	];
@@ -479,12 +479,12 @@ test('report: batches preserve input and output while explaining costs and react
 	assert.equal(report.toString(), singles.toString());
 	assert.match(report.toString(), /消耗 10 点生命/);
 	assert.match(report.toString(), /消耗 20 点法力/);
-	assert.match(report.toString(), /技能 #97104/);
+	assert.match(report.toString(), /技能 #403/);
 	assert.match(report.toString(), /未命中/);
 	assert.match(report.toString(), /5 点反伤/);
 	assert.match(report.toString(), /恢复 5 点生命（吸血）/);
-	assert.match(report.toString(), /添加 Buff #97105（等级 2）/);
-	assert.match(report.toString(), /移除 Buff #97105（次数耗尽）/);
+	assert.match(report.toString(), /添加 Buff #404（等级 2）/);
+	assert.match(report.toString(), /移除 Buff #404（次数耗尽）/);
 	assert.match(report.toString(), /未识别消息.*新扩展事件/);
 	assert.match(report.toString(), /攻击方获胜/);
 });

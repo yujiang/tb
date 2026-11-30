@@ -131,8 +131,8 @@ test('xls growth: grade and difficulty ranges are inclusive and deterministic', 
 // 建队与延迟宠物工厂都使用创建时绑定的战斗随机源，重复模板每次生成分别抽样。
 test('xls growth: side creation and deferred factories share the captured random source', () => {
 	const tables = data();
-	tables.monster[7001] = { id: 7001, grade: [50, 54], diff: [1, 3] };
-	tables.side[11002].unitAttrs = [7001, 7001];
+	tables.monster[301] = { id: 301, grade: [50, 54], diff: [1, 3] };
+	tables.side[352].unitAttrs = [301, 301];
 	const draws = [0, 0, 0.999999, 0.999999];
 	let uid = 0;
 	tb.initFightXls(
@@ -140,7 +140,7 @@ test('xls growth: side creation and deferred factories share the captured random
 		() => uid++,
 		() => draws.shift(),
 	);
-	const side = tb.createSideByXls(11002);
+	const side = tb.createSideByXls(352);
 	assert.deepEqual(
 		side.units.map((unit) => [unit.attr.grade, unit.attr.point.hp]),
 		[
@@ -156,16 +156,16 @@ test('xls growth: side creation and deferred factories share the captured random
 		Object.entries(tables.attr).map(([id, row]) => [id, { ...row, type: 'summon' }]),
 	);
 	// 主人保留显式属性，备用宠物独立抽样。
-	pets.attr[6001] = { ...tables.attr[50], id: 6001, type: 'user', levelXls: undefined };
-	delete pets.user[8001].fightSummon;
-	pets.side[11004].unitAttrs = [8001];
-	pets.summon[9002] = { id: 9002, grade: [50, 54], diff: 1 };
+	pets.attr[251] = { ...tables.attr[50], id: 251, type: 'user', levelXls: undefined };
+	delete pets.user[311].fightSummon;
+	pets.side[354].unitAttrs = [311];
+	pets.summon[322] = { id: 322, grade: [50, 54], diff: 1 };
 	tb.initFightXls(
 		pets,
 		() => uid++,
 		() => 0.5,
 	);
-	const owner = tb.createSideByXls(11004).units[0];
+	const owner = tb.createSideByXls(354).units[0];
 	tb.initFightXls(
 		pets,
 		() => uid++,
@@ -173,8 +173,8 @@ test('xls growth: side creation and deferred factories share the captured random
 			throw new Error('wrong context');
 		},
 	);
-	assert.equal((owner as tb.FightUnitUser).summons.get(9002)().attr.grade, 52);
-	assert.equal((owner as tb.FightUnitUser).tempSummons.get(9002)().attr.point.hp, 120);
+	assert.equal((owner as tb.FightUnitUser).summons.get(322)().attr.grade, 52);
+	assert.equal((owner as tb.FightUnitUser).tempSummons.get(322)().attr.point.hp, 120);
 });
 
 // 非法区间和缺失成长引用直接报错；显式attr仍优先且不抽取grade/diff。

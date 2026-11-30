@@ -26,7 +26,7 @@ for (const kind of ['ordinary', 'physic', 'magic']) {
 		};
 		let petrify = true;
 		s.target.onContex('hurt', (_unit, ctx) => {
-			if (petrify) s.actor.addBuff(s.target, 'test', 98500, 1, ctx);
+			if (petrify) s.actor.addBuff(s.target, 'test', 400, 1, ctx);
 		});
 		const blocked = s.cast();
 		assert.equal(s.actor.inStatus('石化'), true);
@@ -46,7 +46,7 @@ for (const kind of ['ordinary', 'physic', 'magic']) {
 		}
 		petrify = false;
 		const restored = initFightContex(s.fight);
-		s.actor.expireBuff(s.actor.findBuff(98500), 'test', restored);
+		s.actor.expireBuff(s.actor.findBuff(400), 'test', restored);
 		s.flush(restored);
 		s.cast();
 		assert.equal(s.actor.getHp(), 990);
@@ -63,7 +63,7 @@ function setup(status: string, skillCounter: boolean) {
 			skills[0].nofback = false;
 		},
 	});
-	const buffId = 98500;
+	const buffId = 400;
 	initBuffs([
 		{
 			...getBuffData(ids.rest),
@@ -76,9 +76,9 @@ function setup(status: string, skillCounter: boolean) {
 		},
 	]);
 	if (skillCounter) {
-		initSkills([{ ...pair.skills[3], id: 98501, name: '封印测试反击', attack: {}, final: {} }]);
-		pair.target.addSkill(98501, 1);
-		pair.target.fbackSkill = 98501;
+		initSkills([{ ...pair.skills[3], id: 401, name: '封印测试反击', attack: {}, final: {} }]);
+		pair.target.addSkill(401, 1);
+		pair.target.fbackSkill = 401;
 	}
 	const ctx = initFightContex(pair.fight);
 	const buff = pair.target.addBuff(pair.actor, 'test', buffId, 1, ctx);
@@ -150,7 +150,7 @@ test('counterattack: attack prohibition is rechecked after taking the triggering
 	const remove = initFightContex(fight);
 	target.expireBuff(buff, 'test', remove);
 	flush(remove);
-	target.onContex('hurt', (_unit, ctx) => target.addBuff(actor, 'hit', 98500, 1, ctx));
+	target.onContex('hurt', (_unit, ctx) => target.addBuff(actor, 'hit', 400, 1, ctx));
 	// 被禁止的反击没有发动，原有 next 应继续执行。
 	skills[0].next = ids.second;
 	skills[1].sel = { ...skills[1].sel, sortAttr: 'hp' };

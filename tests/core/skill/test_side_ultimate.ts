@@ -13,7 +13,7 @@ import {
 import { FightUltimate } from '../../../src/fight/FightUltimate';
 import { setupChain } from '../../fixtures/skill_chain';
 
-const ultimate = 10015601;
+const ultimate = 401;
 function setup() {
 	const base = setupChain({ rootSelfBuff: false, finalReactions: false });
 	base.loop.end();
@@ -51,7 +51,7 @@ function setup() {
 		side.units.push(unit);
 		return unit;
 	});
-	const fight = new Fight(10015600, base.fight.xls, 0);
+	const fight = new Fight(400, base.fight.xls, 0);
 	fight.createSide(sides[0], sides[1]);
 	fight.turn = 1;
 	const breakBoth = (f = fight, first = 0) => {
@@ -94,7 +94,7 @@ for (const first of [0, 1]) {
 test('ultimate side: rebinding sides resets their per-battle state', () => {
 	const s = setup();
 	s.breakBoth();
-	const next = new Fight(10015602, s.fight.xls, 0);
+	const next = new Fight(402, s.fight.xls, 0);
 	next.createSide(s.sides[0], s.sides[1]);
 	next.turn = 1;
 	const ctx = s.breakBoth(next);

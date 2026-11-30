@@ -47,9 +47,9 @@ test('xls data: side workbook and JSON use canonical unitAttrs', () => {
 
 function register(data: XlsTestTables) {
 	tb.setFightGlobalData({
-		defaultAttackSkill: data.fight_global[13001].defaultAttackSkill,
-		defaultProtectSkill: data.fight_global[13001].defaultProtectSkill,
-		defaultFBackSkill: data.fight_global[13001].defaultFBackSkill,
+		defaultAttackSkill: data.fight_global[371].defaultAttackSkill,
+		defaultProtectSkill: data.fight_global[371].defaultProtectSkill,
+		defaultFBackSkill: data.fight_global[371].defaultFBackSkill,
 	});
 	tb.initSkills(Object.values<any>(data.skill));
 	tb.initBuffs(Object.values(data.buff));
@@ -67,7 +67,7 @@ function register(data: XlsTestTables) {
 
 function makeSide(data: XlsTestTables, row: any, allocateUid: () => number) {
 	register(data);
-	const fight = new tb.Fight(1, data.fight[12001], 0);
+	const fight = new tb.Fight(1, data.fight[361], 0);
 	tb.initFightXls(data, allocateUid, () => fight.random());
 	return tb.createSideByXls(row.id);
 }
@@ -128,6 +128,10 @@ test('xls data: all workbooks export coherent linked templates', async (t) => {
 	for (const type of ['user', 'monster', 'summon', 'soldier'] as const) {
 		for (const unit of Object.values(data[type])) {
 			if (unit.character !== undefined) ref('character', unit.character);
+			if (unit.zhen !== undefined) ref('zhen', unit.zhen);
+			if (unit.fightSummon !== undefined) ref('summon', unit.fightSummon);
+			for (const id of unit.summons ?? []) ref('summon', id);
+			for (const id of unit.fightSoldiers ?? []) ref('soldier', id);
 			for (const field of ['wugong', 'neigong', 'qinggong']) {
 				if (unit[field]) ref('passive', unit[field]);
 			}
@@ -140,6 +144,7 @@ test('xls data: all workbooks export coherent linked templates', async (t) => {
 			for (const id of [
 				unit.attackSkill,
 				unit.fbackSkill,
+				unit.parrySkill,
 				unit.supportSkill,
 				unit.ultimateSkill,
 				unit.inputSkill,
@@ -159,6 +164,7 @@ test('xls data: all workbooks export coherent linked templates', async (t) => {
 		}
 	}
 	for (const skill of Object.values(data.skill)) {
+		if (skill.tempSummon !== undefined) ref('summon', skill.tempSummon);
 		for (const key of [
 			'next',
 			'combo',
@@ -207,8 +213,24 @@ test('xls data: all workbooks export coherent linked templates', async (t) => {
 		for (const id of side.unitAttrs) ref(side.type, id);
 	}
 	for (const row of Object.values(data.fight_global)) {
+		for (const key of ['defaultAttackSkill', 'defaultProtectSkill', 'defaultFBackSkill']) {
+			ref('skill', row[key]);
+		}
 		assert.equal(data.buff[row.protectBuff].class, 'protect');
 		assert.equal(typeof row.duiwei, 'boolean');
+	}
+	for (const row of Object.values(data.attr)) {
+		if (row.levelXls !== undefined) ref('attr', row.levelXls);
+	}
+	for (const row of Object.values(data.zhen)) {
+		if (row.zhenSkill) ref('passive', row.zhenSkill);
+		for (const id of row.posSkills ?? []) {
+			if (id) ref('passive', id);
+		}
+	}
+	for (const row of Object.values(data.fight)) {
+		if (row.aSide !== undefined) ref('side', row.aSide);
+		if (row.dSide !== undefined) ref('side', row.dSide);
 	}
 });
 
@@ -216,9 +238,9 @@ test('xls data: all workbooks export coherent linked templates', async (t) => {
 test('xls data: character rows directly describe entry injury and death', () => {
 	const data = readTables(path.join(root, 'resource/assets/json'));
 	assert.equal(Object.keys(data.character).length, 11);
-	assert.match(data.character[15001].出场文本, /\$N.*\$w.*来吧/);
-	assert.match(data.character[9001].受伤文本, /呜呜.*\{伤害\}/);
-	assert.match(data.character[15002].死亡文本, /环顾四周.*斜阳/);
+	assert.match(data.character[391].出场文本, /\$N.*\$w.*来吧/);
+	assert.match(data.character[321].受伤文本, /呜呜.*\{伤害\}/);
+	assert.match(data.character[392].死亡文本, /环顾四周.*斜阳/);
 	for (const row of Object.values(data.character)) {
 		assert.equal(row.年纪, undefined);
 		assert.equal(row.门派, undefined);
@@ -227,14 +249,14 @@ test('xls data: character rows directly describe entry injury and death', () => 
 });
 
 function exampleBattle(data: XlsTestTables) {
-	const fight = new tb.Fight(12001, data.fight[12001], 0);
+	const fight = new tb.Fight(361, data.fight[361], 0);
 	const sides: [tb.FightSide, tb.FightSide] = [new tb.FightSide(), new tb.FightSide()];
 	let uid = 0;
 	for (const side of sides) {
 		for (let pos = 0; pos < 3; pos++) {
 			const attr = tb.resolveXlsAttr(data, 'user', {
-				id: 8001,
-				attr: 6001,
+				id: 311,
+				attr: 251,
 			} as import('../../../src/fight/Datas/XlsUnitDatas').XlsUnitData);
 			attr.point.sp = 30;
 			attr.point.jp = 5;
@@ -335,7 +357,7 @@ test('xls data: examples cover implemented functions, buff classes and timing mo
 test('xls data: every configured skill executes with its prerequisites', async (t) => {
 	const data = readTables(path.join(root, 'resource/assets/json'));
 	const previousGlobal = { ...tb.getFightGlobalData() };
-	tb.setFightGlobalData({ ...data.fight_global[13001], jiqi: true });
+	tb.setFightGlobalData({ ...data.fight_global[371], jiqi: true });
 	t.after(() => tb.setFightGlobalData(previousGlobal));
 	register(data);
 	for (const row of Object.values(data.skill)) {
@@ -383,7 +405,7 @@ test('xls data: every configured skill executes with its prerequisites', async (
 					() => uid++,
 					() => fight.random(),
 				);
-				const owner = tb.createSideByXls(11004).units[0];
+				const owner = tb.createSideByXls(354).units[0];
 				for (const [id, factory] of (owner as tb.FightUnitUser).tempSummons)
 					(actor as tb.FightUnitUser).tempSummons.set(id, factory);
 			}
@@ -398,7 +420,7 @@ test('xls data: every configured skill executes with its prerequisites', async (
 				const source = row.sel.target === tb.TargetSelectEnum.any ? enemies[1] : allies[1];
 				fight.executeUnit(source, {
 					cmd: tb.FightCmdEnum.skill,
-					skill: 1003,
+					skill: 103,
 					target: source.side === 0 ? enemies[0].uid : allies[2].uid,
 				});
 				target = row.sel.target === tb.TargetSelectEnum.any ? source : actor;
@@ -412,7 +434,7 @@ test('xls data: every configured skill executes with its prerequisites', async (
 					target.onHurt(enemies[0], 'test', 80, ctx, { source: 'buff' }),
 				);
 			if (row.removeBuffTag)
-				target.addBuff(actor, 'test', row.removeBuffTag === '增益' ? 2001 : 2027, 1, ctx);
+				target.addBuff(actor, 'test', row.removeBuffTag === '增益' ? 201 : 227, 1, ctx);
 			for (const [id] of row.rmeoveBuff ?? []) target.addBuff(actor, 'test', id, 1, ctx);
 			const previousHp = target.getHp();
 			const result = fight.executeUnit(actor, {
@@ -433,7 +455,7 @@ test('xls data: every configured skill executes with its prerequisites', async (
 			for (const [id] of row.rmeoveBuff ?? []) assert.equal(target.findBuff(id), undefined);
 			if (row.removeBuffTag)
 				assert.equal(
-					target.findBuff(row.removeBuffTag === '增益' ? 2001 : 2027),
+					target.findBuff(row.removeBuffTag === '增益' ? 201 : 227),
 					undefined,
 				);
 		});
@@ -445,18 +467,18 @@ test('xls data: trap example interrupts movement after announcing the incoming a
 	const data = readTables(path.join(root, 'resource/assets/json'));
 	register(data);
 	const { fight, actor, enemies } = exampleBattle(data);
-	fight.executeUnit(actor, { cmd: tb.FightCmdEnum.skill, skill: 1028, target: actor.uid });
+	fight.executeUnit(actor, { cmd: tb.FightCmdEnum.skill, skill: 128, target: actor.uid });
 	const hp = actor.getHp();
 	const result = fight.executeUnit(enemies[0], {
 		cmd: tb.FightCmdEnum.skill,
-		skill: 1001,
+		skill: 101,
 		target: actor.uid,
 	});
 	assert.equal(actor.getHp(), hp);
-	assert.ok(enemies[0].findBuff(2006));
-	assert.equal(actor.findBuff(2005), undefined);
-	const incoming = result.msgs.findIndex((msg) => msg[0] === 'skill' && msg[1] === 1001);
-	const trap = result.msgs.findIndex((msg) => msg[0] === 'buffTrigger' && msg[2] === 2005);
+	assert.ok(enemies[0].findBuff(206));
+	assert.equal(actor.findBuff(205), undefined);
+	const incoming = result.msgs.findIndex((msg) => msg[0] === 'skill' && msg[1] === 101);
+	const trap = result.msgs.findIndex((msg) => msg[0] === 'buffTrigger' && msg[2] === 205);
 	assert.ok(incoming >= 0 && trap > incoming);
 });
 
@@ -465,7 +487,7 @@ test('xls data: template examples instantiate and execute real skills', () => {
 	const data = readTables(path.join(root, 'resource/assets/json'));
 	const previousGlobal = { ...tb.getFightGlobalData() };
 	try {
-		tb.setFightGlobalData(data.fight_global[13001]);
+		tb.setFightGlobalData(data.fight_global[371]);
 		register(data);
 		let uid = 0;
 		const allocateUid = () => uid++;
@@ -489,16 +511,16 @@ test('xls data: template examples instantiate and execute real skills', () => {
 				first.units.length * 2,
 			);
 		}
-		const fight = new tb.Fight(12001, data.fight[12001], 0);
-		const allies = makeSide(data, data.side[11001], allocateUid);
-		const enemies = makeSide(data, data.side[11002], allocateUid);
+		const fight = new tb.Fight(361, data.fight[361], 0);
+		const allies = makeSide(data, data.side[351], allocateUid);
+		const enemies = makeSide(data, data.side[352], allocateUid);
 		fight.createSide(allies, enemies);
 		fight.nextTurn();
 		const target = enemies.units[0];
 		const hp = target.getHp();
 		const attack = fight.executeUnit(allies.units[0], {
 			cmd: tb.FightCmdEnum.skill,
-			skill: 1001,
+			skill: 101,
 			target: target.uid,
 		});
 		assert.ok(target.getHp() < hp);
@@ -511,13 +533,13 @@ test('xls data: template examples instantiate and execute real skills', () => {
 		const beforeBlood = mage.getHp();
 		const blood = fight.executeUnit(mage, {
 			cmd: tb.FightCmdEnum.skill,
-			skill: 1003,
+			skill: 103,
 			target: target.uid,
 		});
 		assert.ok(mage.getHp() > beforeBlood);
 		assert.ok(blood.msgs.length > 0);
 		const beforeHeal = mage.getHp();
-		fight.executeUnit(users[2], { cmd: tb.FightCmdEnum.skill, skill: 1002, target: mage.uid });
+		fight.executeUnit(users[2], { cmd: tb.FightCmdEnum.skill, skill: 102, target: mage.uid });
 		assert.ok(mage.getHp() > beforeHeal);
 	} finally {
 		tb.setFightGlobalData(previousGlobal);

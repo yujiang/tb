@@ -120,7 +120,7 @@ for (const stop of ['probability', 'miss', 'death'] as const) {
 test('combo: nested actions against the same target do not contaminate accumulated damage', () => {
 	const { actor, target, cast, skills } = setupChain({ change: useCombo });
 	let nested = false;
-	const extra = new FightSkill({ ...skills[3], id: 98421, attack: { attack: 7 }, final: {} }, 1);
+	const extra = new FightSkill({ ...skills[3], id: 401, attack: { attack: 7 }, final: {} }, 1);
 	target.onContex('hurt', (_unit, ctx) => {
 		if (nested) return;
 		nested = true;
@@ -151,7 +151,7 @@ test('combo: death interrupts the chain even if the target immediately revives',
 		initBuffs([
 			{
 				...getBuffData(ids.rest),
-				id: 98422,
+				id: 402,
 				name: '连招死亡复活',
 				class: 'relife',
 				relifeRatio: 0.5,
@@ -160,7 +160,7 @@ test('combo: death interrupts the chain even if the target immediately revives',
 			},
 		]);
 		const add = initFightContex(fight);
-		target.addBuff(target, 'test', 98422, 1, add);
+		target.addBuff(target, 'test', 402, 1, add);
 		flush(add);
 		const actorListeners = actor.contextEmitter.listenerCount('die');
 		const targetListeners = target.contextEmitter.listenerCount('die');
@@ -207,13 +207,13 @@ test("combo: splash damage is not added to the main target's reflection total", 
 	const { actor, other, skills, cast } = setupChain({
 		change: (data) => {
 			useCombo(data);
-			data[0].spread = 98423;
+			data[0].spread = 403;
 		},
 	});
 	initSkills([
 		{
 			...skills[3],
-			id: 98423,
+			id: 403,
 			name: '连招溅射',
 			nodback: false,
 			sel: { target: TargetSelectEnum.enemy, num: 2 },
@@ -277,10 +277,10 @@ test('combo: target death stops remaining stages instead of selecting another en
 test('combo: a taunt added after the first hit does not redirect the inherited target', () => {
 	const { actor, target, other, cast } = setupChain({ finalReactions: false, change: useCombo });
 	initBuffs([
-		{ ...getBuffData(ids.rest), id: 98420, name: '中途嘲讽', class: 'taunt', lastTurn: 0 },
+		{ ...getBuffData(ids.rest), id: 400, name: '中途嘲讽', class: 'taunt', lastTurn: 0 },
 	]);
 	target.onContex('hurt', (_unit, ctx) => {
-		if (!actor.findBuff(98420)) actor.addBuff(other, 'test', 98420, 1, ctx);
+		if (!actor.findBuff(400)) actor.addBuff(other, 'test', 400, 1, ctx);
 	});
 	cast();
 	assert.equal(target.getHp(), 790);

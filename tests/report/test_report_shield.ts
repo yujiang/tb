@@ -72,9 +72,9 @@ test('report demo: weakness shield breaks, stuns and refills before the next rou
 		sel: { target: TargetSelectEnum.enemy },
 	};
 	initSkills([
-		{ ...common, id: 1001030, name: '开山拳' },
-		{ ...common, id: 1001031, name: '烈焰刀' },
-		{ ...common, id: 1001032, name: '火云掌' },
+		{ ...common, id: 400, name: '开山拳' },
+		{ ...common, id: 401, name: '烈焰刀' },
+		{ ...common, id: 402, name: '火云掌' },
 	]);
 	const boxer = new FightUnitUser(0, attributes(300, 80, 300), { name: '拳师' });
 	const swordsman = new FightUnitUser(1, attributes(300, 100, 200), { name: '刀客' });
@@ -91,8 +91,8 @@ test('report demo: weakness shield breaks, stuns and refills before the next rou
 	const allies = [boxer, swordsman, mage];
 	allies.forEach((unit, i) => {
 		unit.calcAttr();
-		unit.addSkill(1001030 + i, 1);
-		unit.setAttackSkill(1001030 + i);
+		unit.addSkill(400 + i, 1);
+		unit.setAttackSkill(400 + i);
 	});
 	const left = new FightSide(),
 		right = new FightSide();
@@ -106,7 +106,7 @@ test('report demo: weakness shield breaks, stuns and refills before the next rou
 		duiwei: false,
 	});
 	const fight = new Fight(
-		1001030,
+		400,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);

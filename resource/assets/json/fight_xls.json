@@ -1,33 +1,33 @@
 {
-  "12001": {
-    "id": 12001,
+  "361": {
+    "id": 361,
     "name": "切磋",
     "runaway": true,
     "runawayGrade": 10,
     "deathPenalty": 0,
     "winRecover": 0,
     "winReward": 0,
-    "aSide": 11004,
-    "dSide": 11002
+    "aSide": 354,
+    "dSide": 352
   },
-  "12002": {
-    "id": 12002,
+  "362": {
+    "id": 362,
     "name": "山道遭遇",
     "runaway": true,
     "runawayGrade": 5,
     "deathPenalty": 10,
     "winRecover": 20,
     "winReward": 100,
-    "dSide": 11002
+    "dSide": 352
   },
-  "12003": {
-    "id": 12003,
+  "363": {
+    "id": 363,
     "name": "决战",
     "runaway": false,
     "runawayGrade": 0,
     "deathPenalty": 20,
     "winRecover": 50,
     "winReward": 300,
-    "dSide": 11002
+    "dSide": 352
   }
 }

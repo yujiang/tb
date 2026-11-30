@@ -23,9 +23,9 @@ import {
 	TargetSelectEnum,
 } from '../../../src';
 
-const reviveId = 97701,
-	ordinaryId = 97702,
-	passiveId = 97703;
+const reviveId = 401,
+	ordinaryId = 402,
+	passiveId = 403;
 
 function setup(
 	extra: Partial<BuffData> = {},
@@ -94,7 +94,7 @@ function setup(
 		duiwei: false,
 	});
 	const fight = new Fight(
-		97700,
+		400,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
@@ -146,9 +146,9 @@ for (const field of ['next', 'combo'] as const) {
 			a.calcAttr();
 			u.calcAttr();
 		});
-		const first = 97720,
-			second = 97721,
-			third = 97722;
+		const first = 420,
+			second = 421,
+			third = 422;
 		const common = {
 			magic: true,
 			rand: 1,
@@ -236,7 +236,7 @@ test('auto relife: revival eligibility is checked again at action end', () => {
 	initBuffs([
 		{
 			...getBuffData(reviveId),
-			id: 97723,
+			id: 423,
 			class: undefined,
 			name: '禁复活',
 			status: ['禁复活'],
@@ -245,7 +245,7 @@ test('auto relife: revival eligibility is checked again at action end', () => {
 	const ctx = initFightContex(fight);
 	fight.resolveAction(() => {
 		unit.onHurt(attacker, 'test', 1000, ctx);
-		unit.addBuff(attacker, 'test', 97723, 1, ctx);
+		unit.addBuff(attacker, 'test', 423, 1, ctx);
 	});
 	loop.bcMsg(ctx.msgs);
 	assert.ok(unit.isDied());
@@ -440,10 +440,10 @@ test('auto relife: replacement, dispel and expiration unregister death listeners
 test('auto relife: unyielding triggers first, then auto revival on the next lethal hit', () => {
 	const { unit, fight, loop, hurt } = setup();
 	initBuffs([
-		{ ...getBuffData(reviveId), id: 97704, class: 'buqu', name: '不屈', event: 'beforeHurt' },
+		{ ...getBuffData(reviveId), id: 404, class: 'buqu', name: '不屈', event: 'beforeHurt' },
 	]);
 	const ctx = initFightContex(fight);
-	unit.addBuff(unit, 'test', 97704, 1, ctx);
+	unit.addBuff(unit, 'test', 404, 1, ctx);
 	loop.bcMsg(ctx.msgs);
 	const first = hurt(1000);
 	assert.equal(unit.getHp(), 1);
@@ -469,7 +469,7 @@ test('auto relife: a new battle grants a reused unit another successful revival'
 		duiwei: false,
 	});
 	const nextFight = new Fight(
-		97705,
+		405,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);

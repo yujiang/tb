@@ -84,7 +84,7 @@ for (const rate of [0, 0.4, 1, 2]) {
 		flush(initial);
 		initSkills([
 			{
-				id: 99930,
+				id: 400,
 				name: '暴击治疗',
 				magic: true,
 				rand: 1,
@@ -95,10 +95,10 @@ for (const rate of [0, 0.4, 1, 2]) {
 				sel: { target: TargetSelectEnum.enemy },
 			},
 		]);
-		actor.addSkill(99930, 1);
+		actor.addSkill(400, 1);
 		const ctx = fight.processUnit(actor, {
 			cmd: FightCmdEnum.skill,
-			skill: 99930,
+			skill: 400,
 			target: target.uid,
 		});
 		assert.ok(ctx);
@@ -122,7 +122,7 @@ test('critical add: roll once for attacks and never add a new poison critical ro
 	actor.attr.poison.critP = 1;
 	initSkills([
 		{
-			id: 99931,
+			id: 401,
 			name: '毒伤',
 			magic: true,
 			rand: 1,
@@ -132,10 +132,10 @@ test('critical add: roll once for attacks and never add a new poison critical ro
 			sel: { target: TargetSelectEnum.enemy },
 		},
 	]);
-	actor.addSkill(99931, 1);
+	actor.addSkill(401, 1);
 	const ctx = fight.processUnit(actor, {
 		cmd: FightCmdEnum.skill,
-		skill: 99931,
+		skill: 401,
 		target: target.uid,
 	});
 	assert.ok(ctx);

@@ -23,9 +23,9 @@ import {
 	TargetSelectEnum,
 } from '../../../src';
 
-const physical = 10011701,
-	magical = 10011702,
-	stone = 10011703;
+const physical = 502,
+	magical = 503,
+	stone = 504;
 function attributes(): FightAttr {
 	const base = (attack = 0): BaseAttack => ({
 		attack,
@@ -85,7 +85,7 @@ function setup(type: 'topThreat' | 'topHealer', magic = false) {
 		duiwei: false,
 	});
 	const fight = new Fight(
-		10011700,
+		501,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
@@ -126,7 +126,7 @@ function setup(type: 'topThreat' | 'topHealer', magic = false) {
 }
 
 for (const magic of [false, true]) {
-	// 测试：两种致死均固定使用999999攻击力且必中，选中仇恨最高者，击杀、实际仇恨和客户端消息一致。
+	// 测试：两种致死均固定使用999攻击力且必中，选中仇恨最高者，击杀、实际仇恨和客户端消息一致。
 	test(`contribution AI: highest threat receives a guaranteed lethal hit with magic=${magic}`, () => {
 		const s = setup('topThreat', magic),
 			ctx = initFightContex(s.fight);
@@ -224,7 +224,7 @@ for (const type of ['topThreat', 'topHealer'] as const) {
 		s.boss.setAI({
 			id: 1, type: 'target',
 			contributions: type === 'topThreat' ? 'unitHurt' : 'enemyHeal',
-			skill: 10011799,
+			skill: 556,
 		});
 		assert.deepEqual(s.decide(), { cmd: FightCmdEnum.attack });
 	});
@@ -306,7 +306,7 @@ for (const type of ['topThreat', 'topHealer'] as const) {
 			type === 'topThreat' ? s.boss.enemyHurt : s.fight.getSide(s.players[0].side).heal;
 		scores.set(0, 50);
 		const initial = initFightContex(s.fight),
-			taunt = 10011704;
+			taunt = 505;
 		initBuffs([
 			{
 				id: taunt,

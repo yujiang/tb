@@ -16,13 +16,13 @@ import {
 	fightMsg,
 } from '../../../src';
 
-const heroSkill = 1001300,
-	bossAttack = 1001301,
-	bossSkill = 1001302,
-	heroId = 1001303,
-	bossId = 1001304,
-	heroZhen = 1001305,
-	bossZhen = 1001306;
+const heroSkill = 800,
+	bossAttack = 801,
+	bossSkill = 802,
+	heroId = 803,
+	bossId = 804,
+	heroZhen = 805,
+	bossZhen = 806;
 
 function attributes(hp: number, attack: number, speed: number): FightAttr {
 	const base = (value: number, rand = 0): BaseAttack => ({
@@ -124,7 +124,7 @@ export async function runAIReport(
 		duiwei: false,
 	});
 	const fight = new Fight(
-		1001307,
+		807,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);

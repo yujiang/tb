@@ -14,7 +14,7 @@ import { setupChain } from '../../fixtures/skill_chain';
 
 function data(extra: Partial<SkillData> = {}): SkillData {
 	return {
-		id: 98120,
+		id: 400,
 		name: '效果倍率',
 		magic: true,
 		rand: 1,

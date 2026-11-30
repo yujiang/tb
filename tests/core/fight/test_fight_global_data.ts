@@ -20,7 +20,7 @@ test('fight global data: complete defaults are separate from table rows', () => 
 		defaultProtectSkill: 0,
 		defaultFBackSkill: 0,
 	});
-	const fight = new Fight(10013301, {
+	const fight = new Fight(400, {
 		id: 1, runaway: false,
 		runawayGrade: 0,
 		deathPenalty: 0,
@@ -49,7 +49,7 @@ test('fight global data: one setup applies to multiple battles with independent 
 			protectBuff: 123,
 			allShieldBreak: true,
 		});
-		const first = new Fight(10013302, {
+		const first = new Fight(401, {
 			id: 1, runaway: false,
 			runawayGrade: 0,
 			deathPenalty: 0,
@@ -65,7 +65,7 @@ test('fight global data: one setup applies to multiple battles with independent 
 			maxTurn: 999,
 			duiwei: false,
 		};
-		const second = new Fight(10013303, row);
+		const second = new Fight(402, row);
 		assert.equal(first.xls.runaway, false);
 		assert.equal(second.xls.runaway, true);
 		assert.equal(first.globalData, second.globalData);
@@ -91,7 +91,7 @@ test('fight global data: partial updates preserve omissions and accept explicit 
 			protectBuff: 123,
 			allShieldBreak: true,
 		});
-		const fight = new Fight(10013304, {
+		const fight = new Fight(403, {
 			id: 1, runaway: false,
 			runawayGrade: 0,
 			deathPenalty: 0,
@@ -135,7 +135,7 @@ test('fight global data: jiqi supports updates, omissions and explicit false', (
 		assert.equal(getFightGlobalData().jiqi, true);
 		setFightGlobalData({ maxTurn: 5 });
 		assert.equal(getFightGlobalData().jiqi, true);
-		const fight = new Fight(10013305, {
+		const fight = new Fight(404, {
 			id: 1, runaway: false,
 			runawayGrade: 0,
 			deathPenalty: 0,

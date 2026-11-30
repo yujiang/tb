@@ -84,7 +84,7 @@ test('break: context, unit and fight listeners receive the shield break', () => 
 // 测试：普通次数 Buff 可使用 break 事件，破盾后消耗次数、发移除消息并解绑，回盾后不残留旧监听。
 test('break: a count-limited buff expires through the existing event lifecycle', () => {
 	const s = setup(),
-		buffId = 1001080;
+		buffId = 400;
 	initBuffs([
 		{
 			...getBuffData(chainIds.rest),
@@ -136,7 +136,7 @@ test('break: failed, missed and cancelled attacks do not emit', () => {
 // 测试：最后一面盾破碎的事件已发生，即使 break 监听者立刻回盾，也不取消全体破盾的大招触发。
 test('break: buff reactions cannot erase the last-shield-break event', () => {
 	const s = setup();
-	const ultimateId = 1001750;
+	const ultimateId = 451;
 	initSkills([{ ...s.skills[0], id: ultimateId, combo: undefined }]);
 	s.actor.addSkill(ultimateId, 1);
 	s.actor.setUltimateSkill(ultimateId);
@@ -224,7 +224,7 @@ test('break: client discovers only the weaknesses actually hit', () => {
 // 每次成功观察一次性同步目标的完整弱点，可用空列表明确表示没有弱点。
 test('observe: reveals all weaknesses on the selected enemy without damage', () => {
 	const s = setup(3);
-	const id = 1001751;
+	const id = 452;
 	initSkills([
 		{
 			id,

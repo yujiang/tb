@@ -28,7 +28,7 @@ test('rules: two turn axes both insert actions without replacing normal input', 
 			data[0].attack = { ...data[0].attack, hurtP: 0 };
 		},
 	});
-	const ids = [1001401, 1001402];
+	const ids = [400, 401];
 	initSkills(ids.map((id) => ({ ...s.skills[0], id, name: `周期${id}`, cost: { mp: 0 } })));
 	ids.forEach((id) => {
 		s.target.addSkill(id, 1);

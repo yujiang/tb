@@ -50,7 +50,7 @@ test('package entry exports the current Fight implementation and has declaration
 	assert.equal(typeof api.Fight.prototype.canRunaway, 'function');
 	assert.equal(typeof api.getFightGlobalData, 'function');
 	assert.equal(typeof api.setFightGlobalData, 'function');
-	const battle = new api.Fight(10013305, {
+	const battle = new api.Fight(503, {
 		runaway: false,
 		runawayGrade: 0,
 		deathPenalty: 0,
@@ -96,12 +96,12 @@ test('package entry exports the current Fight implementation and has declaration
 			self: true,
 			cond: 'hpLow',
 			condData: 0.5,
-			skill: 10012101,
+			skill: 452,
 		}) instanceof api.FightAITarget,
 	);
 	assert.equal(typeof api.createLethalSkillData, 'function');
-	assert.equal(api.createLethalSkillData(10011701).alwaysHit, true);
-	assert.equal(api.createLethalSkillData(10011702, true).magic, true);
+	assert.equal(api.createLethalSkillData(400).alwaysHit, true);
+	assert.equal(api.createLethalSkillData(401, true).magic, true);
 	assert.equal(typeof api.FightSide.prototype.getContributions, 'function');
 	assert.equal(typeof api.createAI, 'function');
 	assert.ok(api.MonsterSide.prototype instanceof api.FightSide);

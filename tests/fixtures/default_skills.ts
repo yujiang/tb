@@ -5,10 +5,10 @@ import type { FightUnit } from '../../src/fight/Unit/FightUnit';
 import { FightSkill } from '../../src/fight/Skills/FightSkill';
 
 // 测试宿主显式注册默认技能，普攻和保护共用正式技能表入口。
-export const defaultAttackSkill = 990001;
-export const defaultProtectSkill = 990002;
-export const defaultDuiweiAttackSkill = 990003;
-export const defaultFBackSkill = 990004;
+export const defaultAttackSkill = 900;
+export const defaultProtectSkill = 901;
+export const defaultDuiweiAttackSkill = 902;
+export const defaultFBackSkill = 903;
 initSkills([
 	{
 		id: defaultAttackSkill,
@@ -52,6 +52,8 @@ initSkills([
 ]);
 setFightGlobalData({ defaultAttackSkill, defaultProtectSkill, defaultFBackSkill });
 
+const counterSkillIds = new Map<number, number>();
+
 // 旧夹具通过fback.rand控制反击，现统一改为显式配置装配反击技能的rand。
 export function setCounterChance(unit: FightUnit, rand: number, magic = false) {
 	const equipped = unit.findSkill(unit.fbackSkill);
@@ -60,7 +62,14 @@ export function setCounterChance(unit: FightUnit, rand: number, magic = false) {
 		return;
 	}
 
-	const id = 990100 + unit.uid;
+	// UID不受测试配置编号范围限制，按出现顺序分配，保留不同单位的独立技能ID。
+	if (!counterSkillIds.has(unit.uid)) {
+		const id = 940 + counterSkillIds.size;
+		if (id >= 998) throw new Error('测试反击技能ID已用尽');
+
+		counterSkillIds.set(unit.uid, id);
+	}
+	const id = counterSkillIds.get(unit.uid)!;
 	const data = {
 		id,
 		name: '测试反击',

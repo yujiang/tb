@@ -10,7 +10,7 @@ function setup(Loop: typeof tb.FightLoopPC | typeof tb.FightLoopWest = tb.FightL
 	let uid = 0;
 	const fight = new tb.Fight(1, { id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 }, 0);
 	tb.initFightXls(tables, () => uid++, () => fight.random());
-	fight.createSide(tb.createSideByXls(11004), tb.createSideByXls(11002));
+	fight.createSide(tb.createSideByXls(354), tb.createSideByXls(352));
 	const loop = new Loop(fight), client = new tb.FightClient(), lines: string[] = [];
 	const mud = new tb.FightMud(line => lines.push(line), false);
 	loop.onMsg(msgs => { client.onMsg(structuredClone(msgs)); mud.onMsg(msgs); });
@@ -24,7 +24,7 @@ for (const Loop of [tb.FightLoopPC, tb.FightLoopWest]) {
 	test(`summon: ${Loop.name} replaces the active pet and synchronizes its entry`, () => {
 		const s = setup(Loop);
 		try {
-			const input = { cmd: tb.FightCmdEnum.summon, summon: 9002 };
+			const input = { cmd: tb.FightCmdEnum.summon, summon: 322 };
 			assert.equal(s.fight.checkPC(s.owner, input), true);
 			assert.equal(s.fight.checkOnline(s.owner, input), true);
 			assert.deepEqual(s.fight.preparePCInput(s.owner, input), input);
@@ -39,7 +39,7 @@ for (const Loop of [tb.FightLoopPC, tb.FightLoopWest]) {
 			s.loop.bcMsg(ctx.msgs);
 			assert.ok(s.client.checkSame(s.fight));
 			assert.match(s.lines.join('\n'), /刀客.*召唤.*灵狐/);
-			assert.equal(s.fight.checkOnline(s.owner, { cmd: tb.FightCmdEnum.summon, summon: 9001 }), false);
+			assert.equal(s.fight.checkOnline(s.owner, { cmd: tb.FightCmdEnum.summon, summon: 321 }), false);
 			assert.equal(s.fight.checkOnline(s.owner, input), false);
 			s.loop.nextTurn();
 			assert.equal(s.loop.actions.some(action => action.unit === pet), true);
@@ -51,11 +51,11 @@ for (const Loop of [tb.FightLoopPC, tb.FightLoopWest]) {
 test('summon: validates the owner and unused reserve ID before execution', () => {
 	const s = setup();
 	try {
-		for (const summon of [undefined, -1, 1.5, 123456, 9001]) {
+		for (const summon of [undefined, -1, 1.5, 998, 321]) {
 			assert.equal(s.fight.checkOnline(s.owner, { cmd: tb.FightCmdEnum.summon, summon }), false);
 		}
 		for (const actor of [s.old, s.fight.getUnitById(2)]) {
-			assert.equal(s.fight.checkOnline(actor, { cmd: tb.FightCmdEnum.summon, summon: 9002 }), false);
+			assert.equal(s.fight.checkOnline(actor, { cmd: tb.FightCmdEnum.summon, summon: 322 }), false);
 		}
 		assert.equal(s.fight.getAllUnits().length, 5);
 	} finally { s.loop.end(); }
@@ -64,9 +64,9 @@ test('summon: validates the owner and unused reserve ID before execution', () =>
 // 没有当前宠物时按前方优先放置，备用配置ID为0有效；宠物移除后不能重新召出。
 test('summon: ID zero enters in front and cannot return after dismissal', () => {
 	const s = setup(tb.FightLoopPC, tables => {
-		delete tables.user[8001].fightSummon;
-		tables.summon[0] = { ...tables.summon[9002], id: 0 };
-		tables.user[8001].summons = [0];
+		delete tables.user[311].fightSummon;
+		tables.summon[0] = { ...tables.summon[322], id: 0 };
+		tables.user[311].summons = [0];
 	});
 	try {
 		const input = { cmd: tb.FightCmdEnum.summon, summon: 0 };
@@ -85,9 +85,9 @@ test('summon: ID zero enters in front and cannot return after dismissal', () => 
 test('summon: execution revalidates reserve availability', () => {
 	const s = setup();
 	try {
-		const input = { cmd: tb.FightCmdEnum.summon, summon: 9002 };
+		const input = { cmd: tb.FightCmdEnum.summon, summon: 322 };
 		assert.equal(s.fight.checkOnline(s.owner, input), true);
-		s.owner.summons.delete(9002);
+		s.owner.summons.delete(322);
 		assert.equal(s.fight.processUnit(s.owner, input), undefined);
 		assert.equal(s.fight.getUnitById(s.old.uid), s.old);
 	} finally { s.loop.end(); }
@@ -95,7 +95,7 @@ test('summon: execution revalidates reserve availability', () => {
 
 // 没有当前宠物且己方地图已满时拒绝召唤，校验不消耗备用次数也不改变阵容。
 test('summon: a full map rejects entry without consuming the reserve', () => {
-	const s = setup(tb.FightLoopPC, tables => { delete tables.user[8001].fightSummon; });
+	const s = setup(tb.FightLoopPC, tables => { delete tables.user[311].fightSummon; });
 	try {
 		const side = s.fight.getSide(0);
 		for (let pos = 0; pos < 25; pos++) {
@@ -104,7 +104,7 @@ test('summon: a full map rejects entry without consuming the reserve', () => {
 			const unit = new tb.FightUnitUser(100 + pos, Object.assign(new tb.FightAttr(), structuredClone(s.owner.attrOri)), { name: '占位' });
 			unit.setPos(pos); unit.setFight(s.fight, 0); side.units.push(unit);
 		}
-		assert.equal(s.fight.checkPC(s.owner, { cmd: tb.FightCmdEnum.summon, summon: 9002 }), false);
-		assert.equal(s.owner.summons.has(9002), true);
+		assert.equal(s.fight.checkPC(s.owner, { cmd: tb.FightCmdEnum.summon, summon: 322 }), false);
+		assert.equal(s.owner.summons.has(322), true);
 	} finally { s.loop.end(); }
 });

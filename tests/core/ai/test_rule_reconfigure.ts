@@ -229,7 +229,7 @@ test('AI replacement: configure replace and clear without changing rules', () =>
 // 切换规则仍保留已插入的旧行动，旧行动照常执行；下一回合由新规则安排新技能。
 test('rule replacement: already inserted actions survive a phase switch', async () => {
 	const s = setup(),
-		rage = 1001600;
+		rage = 401;
 	initSkills([{ ...s.skills[0], id: rage, name: '狂暴攻击', attack: { attack: 50 } }]);
 	s.target.addSkill(rage, 1);
 	s.setRules([

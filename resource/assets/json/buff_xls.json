@@ -1,29 +1,23 @@
 {
-  "2001": {
-    "id": 2001,
+  "201": {
+    "id": 201,
     "name": "振奋",
     "desc": "速度加10，物理攻击加8，持续3回合",
     "status": [],
-    "tags": [
-      "增益"
-    ],
+    "tags": ["增益"],
     "magic": false,
     "attackType": "base",
-    "attack": {
-      "attack": 8
-    },
+    "attack": {"attack": 8},
     "final": {},
-    "attr": {
-      "speed": 10
-    },
+    "attr": {"speed": 10},
     "overlap": 1,
     "turnType": 0,
     "lastTurn": 3,
     "times": 0,
     "power": 1
   },
-  "2002": {
-    "id": 2002,
+  "202": {
+    "id": 202,
     "name": "越战越勇",
     "desc": "每次协战增加0.05伤害倍率，最高增加0.5",
     "status": [],
@@ -38,14 +32,10 @@
     "times": 0,
     "notRemove": true,
     "dieNotRemove": true,
-    "damageUse": {
-      "type": "support",
-      "rate": 0.05,
-      "max": 0.5
-    }
+    "damageUse": {"type": "support", "rate": 0.05, "max": 0.5}
   },
-  "2003": {
-    "id": 2003,
+  "203": {
+    "id": 203,
     "name": "保护",
     "desc": "保护指令使用的分担伤害Buff",
     "status": [],
@@ -59,15 +49,12 @@
     "lastTurn": 1,
     "times": 0
   },
-  "2004": {
-    "id": 2004,
+  "204": {
+    "id": 204,
     "name": "蛊毒",
     "desc": "每次单位输入前按当前生命15%扣血，持续3次",
     "status": [],
-    "tags": [
-      "减益",
-      "毒"
-    ],
+    "tags": ["减益", "毒"],
     "magic": true,
     "attackType": "poison",
     "attack": {},
@@ -78,17 +65,15 @@
     "times": 0,
     "power": 1,
     "func": "poison",
-    "skill": 1004,
+    "skill": 104,
     "skillLevel": 1
   },
-  "2005": {
-    "id": 2005,
+  "205": {
+    "id": 205,
     "name": "缠绕陷阱",
     "desc": "来袭近身主目标物理攻击先出手、再踩陷阱；一次后消失",
     "status": [],
-    "tags": [
-      "增益"
-    ],
+    "tags": ["增益"],
     "magic": false,
     "attackType": "base",
     "attack": {},
@@ -99,19 +84,15 @@
     "times": 1,
     "event": "beforeAttack",
     "dieNotRemove": true,
-    "skill": 1029,
+    "skill": 129,
     "skillLevel": 1
   },
-  "2006": {
-    "id": 2006,
+  "206": {
+    "id": 206,
     "name": "缠绕",
     "desc": "不能移动，原地技能仍可用，持续1次输入",
-    "status": [
-      "缠绕"
-    ],
-    "tags": [
-      "减益"
-    ],
+    "status": ["缠绕"],
+    "tags": ["减益"],
     "magic": false,
     "attackType": "base",
     "attack": {},
@@ -121,14 +102,12 @@
     "lastTurn": 1,
     "times": 0
   },
-  "2007": {
-    "id": 2007,
+  "207": {
+    "id": 207,
     "name": "嘲讽",
     "desc": "挂在被嘲讽者身上；施加者是强制目标，仅实际诱导扣次数",
     "status": [],
-    "tags": [
-      "减益"
-    ],
+    "tags": ["减益"],
     "magic": false,
     "attackType": "base",
     "attack": {},
@@ -139,14 +118,12 @@
     "times": 2,
     "event": "taunt"
   },
-  "2008": {
-    "id": 2008,
+  "208": {
+    "id": 208,
     "name": "不屈",
     "desc": "本场一次抵挡致命伤并保留1点生命，移除重加不刷新",
     "status": [],
-    "tags": [
-      "增益"
-    ],
+    "tags": ["增益"],
     "magic": false,
     "attackType": "base",
     "attack": {},
@@ -158,14 +135,12 @@
     "event": "beforeHurt",
     "prior": 1000
   },
-  "2009": {
-    "id": 2009,
+  "209": {
+    "id": 209,
     "name": "涅槃",
     "desc": "真实死亡后等待完整动作结束，按最大生命30%复活一次",
     "status": [],
-    "tags": [
-      "增益"
-    ],
+    "tags": ["增益"],
     "magic": false,
     "attackType": "base",
     "attack": {},
@@ -179,14 +154,12 @@
     "prior": 1000,
     "relifeRatio": 0.3
   },
-  "2010": {
-    "id": 2010,
+  "210": {
+    "id": 210,
     "name": "魔镜",
     "desc": "只反射魔法伤害；治疗转移给随机存活敌人",
     "status": [],
-    "tags": [
-      "增益"
-    ],
+    "tags": ["增益"],
     "magic": false,
     "attackType": "base",
     "attack": {},
@@ -198,14 +171,12 @@
     "event": "beforeHurt",
     "reflectMagicOnly": true
   },
-  "2011": {
-    "id": 2011,
+  "211": {
+    "id": 211,
     "name": "全能镜",
     "desc": "反射物理与魔法伤害；治疗也会转移",
     "status": [],
-    "tags": [
-      "增益"
-    ],
+    "tags": ["增益"],
     "magic": false,
     "attackType": "base",
     "attack": {},
@@ -217,16 +188,12 @@
     "event": "beforeHurt",
     "reflectMagicOnly": false
   },
-  "2012": {
-    "id": 2012,
+  "212": {
+    "id": 212,
     "name": "休息",
     "desc": "跳过主动行动，使用rest兼容类；状态本身也可表达",
-    "status": [
-      "休息"
-    ],
-    "tags": [
-      "减益"
-    ],
+    "status": ["休息"],
+    "tags": ["减益"],
     "magic": false,
     "attackType": "base",
     "attack": {},
@@ -237,14 +204,12 @@
     "lastTurn": 1,
     "times": 0
   },
-  "2013": {
-    "id": 2013,
+  "213": {
+    "id": 213,
     "name": "再生",
     "desc": "每次全局回合前回血，Buff等级和引用技能等级分开",
     "status": [],
-    "tags": [
-      "增益"
-    ],
+    "tags": ["增益"],
     "magic": true,
     "attackType": "heal",
     "attack": {},
@@ -254,19 +219,15 @@
     "lastTurn": 3,
     "times": 0,
     "func": "heal",
-    "skill": 1037,
+    "skill": 137,
     "skillLevel": 2
   },
-  "2014": {
-    "id": 2014,
+  "214": {
+    "id": 214,
     "name": "封印",
     "desc": "禁止普通攻击和施法",
-    "status": [
-      "封印"
-    ],
-    "tags": [
-      "减益"
-    ],
+    "status": ["封印"],
+    "tags": ["减益"],
     "magic": false,
     "attackType": "base",
     "attack": {},
@@ -276,16 +237,12 @@
     "lastTurn": 2,
     "times": 0
   },
-  "2015": {
-    "id": 2015,
+  "215": {
+    "id": 215,
     "name": "沉默",
     "desc": "禁止主动技能，仍允许普攻",
-    "status": [
-      "沉默"
-    ],
-    "tags": [
-      "减益"
-    ],
+    "status": ["沉默"],
+    "tags": ["减益"],
     "magic": false,
     "attackType": "base",
     "attack": {},
@@ -295,16 +252,12 @@
     "lastTurn": 2,
     "times": 0
   },
-  "2016": {
-    "id": 2016,
+  "216": {
+    "id": 216,
     "name": "眩晕",
     "desc": "禁止攻击、施法、闪避及反击",
-    "status": [
-      "眩晕"
-    ],
-    "tags": [
-      "减益"
-    ],
+    "status": ["眩晕"],
+    "tags": ["减益"],
     "magic": false,
     "attackType": "base",
     "attack": {},
@@ -314,16 +267,12 @@
     "lastTurn": 2,
     "times": 0
   },
-  "2017": {
-    "id": 2017,
+  "217": {
+    "id": 217,
     "name": "石化",
     "desc": "不能接受普通攻击和技能",
-    "status": [
-      "石化"
-    ],
-    "tags": [
-      "减益"
-    ],
+    "status": ["石化"],
+    "tags": ["减益"],
     "magic": false,
     "attackType": "base",
     "attack": {},
@@ -333,16 +282,12 @@
     "lastTurn": 2,
     "times": 0
   },
-  "2018": {
-    "id": 2018,
+  "218": {
+    "id": 218,
     "name": "禁疗",
     "desc": "不能接受治疗",
-    "status": [
-      "禁疗"
-    ],
-    "tags": [
-      "减益"
-    ],
+    "status": ["禁疗"],
+    "tags": ["减益"],
     "magic": false,
     "attackType": "base",
     "attack": {},
@@ -352,16 +297,12 @@
     "lastTurn": 2,
     "times": 0
   },
-  "2019": {
-    "id": 2019,
+  "219": {
+    "id": 219,
     "name": "禁毒",
     "desc": "不能受到毒伤",
-    "status": [
-      "禁毒"
-    ],
-    "tags": [
-      "增益"
-    ],
+    "status": ["禁毒"],
+    "tags": ["增益"],
     "magic": false,
     "attackType": "base",
     "attack": {},
@@ -371,16 +312,12 @@
     "lastTurn": 2,
     "times": 0
   },
-  "2020": {
-    "id": 2020,
+  "220": {
+    "id": 220,
     "name": "禁复活",
     "desc": "不能被复活",
-    "status": [
-      "禁复活"
-    ],
-    "tags": [
-      "减益"
-    ],
+    "status": ["禁复活"],
+    "tags": ["减益"],
     "magic": false,
     "attackType": "base",
     "attack": {},
@@ -390,51 +327,41 @@
     "lastTurn": 2,
     "times": 0
   },
-  "2021": {
-    "id": 2021,
+  "221": {
+    "id": 221,
     "name": "荆棘",
     "desc": "当前物理分组增加0.2比例反伤",
     "status": [],
-    "tags": [
-      "增益"
-    ],
+    "tags": ["增益"],
     "magic": false,
     "attackType": "base",
     "attack": {},
-    "final": {
-      "dbackP": 0.2
-    },
+    "final": {"dbackP": 0.2},
     "overlap": 1,
     "lastTurn": 3,
     "times": 0
   },
-  "2022": {
-    "id": 2022,
+  "222": {
+    "id": 222,
     "name": "两次免伤",
     "desc": "物理比例免伤增加0.2，hurt事件后扣次，最后一次仍有效",
     "status": [],
-    "tags": [
-      "增益"
-    ],
+    "tags": ["增益"],
     "magic": false,
     "attackType": "base",
     "attack": {},
-    "final": {
-      "immunityP": 0.2
-    },
+    "final": {"immunityP": 0.2},
     "overlap": 1,
     "lastTurn": 0,
     "times": 2,
     "event": "hurt"
   },
-  "2023": {
-    "id": 2023,
+  "223": {
+    "id": 223,
     "name": "晚潮再生",
     "desc": "每次全局回合后回血，持续3次",
     "status": [],
-    "tags": [
-      "增益"
-    ],
+    "tags": ["增益"],
     "magic": true,
     "attackType": "heal",
     "attack": {},
@@ -444,17 +371,15 @@
     "lastTurn": 3,
     "times": 0,
     "func": "heal",
-    "skill": 1037,
+    "skill": 137,
     "skillLevel": 1
   },
-  "2024": {
-    "id": 2024,
+  "224": {
+    "id": 224,
     "name": "反击成长",
     "desc": "每次反击增加0.05伤害倍率，最高增加0.5，只增强反击",
     "status": [],
-    "tags": [
-      "增益"
-    ],
+    "tags": ["增益"],
     "magic": false,
     "attackType": "base",
     "attack": {},
@@ -465,70 +390,50 @@
     "times": 0,
     "notRemove": true,
     "dieNotRemove": true,
-    "damageUse": {
-      "type": "fback",
-      "rate": 0.05,
-      "max": 0.5
-    }
+    "damageUse": {"type": "fback", "rate": 0.05, "max": 0.5}
   },
-  "2025": {
-    "id": 2025,
+  "225": {
+    "id": 225,
     "name": "输出限伤",
     "desc": "单次输出伤害上限80，持续3回合；不是受伤上限",
     "status": [],
-    "tags": [
-      "增益"
-    ],
+    "tags": ["增益"],
     "magic": false,
     "attackType": "base",
     "attack": {},
     "final": {},
-    "attr": {
-      "damageLimit": 80
-    },
+    "attr": {"damageLimit": 80},
     "overlap": 1,
     "lastTurn": 3,
     "times": 0
   },
-  "2026": {
-    "id": 2026,
+  "226": {
+    "id": 226,
     "name": "藏锋",
     "desc": "隐藏物理攻击加成；不展示不影响生效和过期",
     "status": [],
-    "tags": [
-      "增益"
-    ],
+    "tags": ["增益"],
     "magic": false,
     "attackType": "base",
-    "attack": {
-      "attack": 8
-    },
+    "attack": {"attack": 8},
     "final": {},
-    "attackLevel": {
-      "attack": 2
-    },
+    "attackLevel": {"attack": 2},
     "overlap": 1,
     "lastTurn": 3,
     "times": 0,
     "notDisplay": true
   },
-  "2027": {
-    "id": 2027,
+  "227": {
+    "id": 227,
     "name": "虚弱",
     "desc": "物理攻击降低8、速度降低10；高强度或高等级可覆盖",
     "status": [],
-    "tags": [
-      "减益"
-    ],
+    "tags": ["减益"],
     "magic": false,
     "attackType": "base",
-    "attack": {
-      "attack": -8
-    },
+    "attack": {"attack": -8},
     "final": {},
-    "attr": {
-      "speed": -10
-    },
+    "attr": {"speed": -10},
     "overlap": 2,
     "lastTurn": 3,
     "times": 0,

@@ -853,6 +853,32 @@ export abstract class FightUnit {
 		this.parrySkill = id;
 	}
 
+	// 招架成功！
+	onParry(skill: FightSkill) {
+		const id = skill?.getXls().fbackSkill;
+		if (!id) return;
+
+		assert.ok(this.findSkill(id), `Parry fbackSkill ${id} must be learned`);
+		this.replaceFBackSkill(id);
+	}
+
+	private saveFBackSkill?: number;
+	replaceFBackSkill(skill: number) {
+		if (this.saveFBackSkill === undefined) {
+			this.saveFBackSkill = this.fbackSkill;
+			this.fight?.registerActionEnd(this);
+		}
+		this.setFBackSkill(skill);
+	}
+
+	// 一次行动的完整结束，包括combo, 连击，追击，反击，反伤完毕。
+	onActionEnd() {
+		if (this.saveFBackSkill !== undefined) {
+			this.setFBackSkill(this.saveFBackSkill);
+			this.saveFBackSkill = undefined;
+		}
+	}
+
 	private readonly skillUseCounts = new Map<number, number>();
 	private readonly skillTypeUseCounts = new Map<SkillUseType, number>();
 

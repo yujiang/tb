@@ -14,9 +14,9 @@ import {
 	fightMsg,
 } from '../../../src';
 
-const mainId = 97201,
-	nextId = 97202,
-	killId = 97203;
+const mainId = 821,
+	nextId = 822,
+	killId = 823;
 
 function base(attack: number, rand = 0): BaseAttack {
 	return {
@@ -84,7 +84,7 @@ export async function runReactionReport(
 		duiwei: false,
 	});
 	const fight = new Fight(
-		97200,
+		820,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);

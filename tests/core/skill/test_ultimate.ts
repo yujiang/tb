@@ -21,7 +21,7 @@ import { setupChain, chainIds } from '../../fixtures/skill_chain';
 
 import { equipSkill } from '../../../src/fight/Skills/Funcs/NoHurt';
 
-const ultimateId = 1001070;
+const ultimateId = 400;
 function setup(enabled = true) {
 	const s = setupChain({
 		rootSelfBuff: false,
@@ -62,7 +62,7 @@ function setup(enabled = true) {
 	s.fight.getSide(0).units.push(ally);
 	s.fight.createSide(s.fight.getSide(0), s.fight.getSide(1));
 	setFightGlobalData({ allShieldBreak: enabled });
-	setFightGlobalData({ duiwei: true, defaultAttackSkill: true ? 990003 : 990001, defaultProtectSkill: 990002 });
+	setFightGlobalData({ duiwei: true, defaultAttackSkill: true ? 902 : 900, defaultProtectSkill: 901 });
 	s.fight.createMap(5, 1);
 	s.actor.setPos(0);
 	ally.setPos(1);
@@ -378,7 +378,7 @@ test('ultimate auto: a dead original target is not reused', () => {
 // 被动及技能仍只装配或卸下大招，不改变已学习的大招等级。
 test('ultimate auto: passive and active equipment preserve learned levels', () => {
 	const s = setup();
-	const passiveId = 1001071;
+	const passiveId = 401;
 	initPassives([
 		{
 			id: passiveId,

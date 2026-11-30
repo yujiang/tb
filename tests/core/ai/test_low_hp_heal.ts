@@ -18,8 +18,8 @@ import {
 } from '../../../src';
 import { setupChain, chainIds as ids } from '../../fixtures/skill_chain';
 
-const healId = 10012101,
-	statusId = 10012102;
+const healId = 401,
+	statusId = 402;
 function setup(hp = 400, extra: Partial<SkillData> = {}) {
 	const s = setupChain({ rootSelfBuff: false, finalReactions: false, targetHp: hp });
 	initSkills([
@@ -113,7 +113,7 @@ test('low HP heal AI: death, unknown skills and cooldown preserve the default fa
 	s.target.die();
 	assert.deepEqual(s.decide(), { cmd: FightCmdEnum.attack });
 	s.target.relife();
-	s.target.setAI({ id: 1, type: 'target', self: true, cond: 'hpLow', condData: 0.5, skill: 10012199 });
+	s.target.setAI({ id: 1, type: 'target', self: true, cond: 'hpLow', condData: 0.5, skill: 502 });
 	assert.deepEqual(s.decide(), { cmd: FightCmdEnum.attack });
 });
 

@@ -40,7 +40,7 @@ test('messages: Buff triggers carry effect codes and target IDs instead of displ
 	initBuffs([
 		{
 			...getBuffData(chainIds.rest),
-			id: 98210,
+			id: 400,
 			name: '协议不屈',
 			class: 'buqu',
 			lastTurn: 0,
@@ -49,11 +49,11 @@ test('messages: Buff triggers carry effect codes and target IDs instead of displ
 		},
 	]);
 	const ctx = initFightContex(fight);
-	actor.addBuff(actor, 'test', 98210, 1, ctx);
+	actor.addBuff(actor, 'test', 400, 1, ctx);
 	actor.onHurt(target, 'test', 10000, ctx);
 	assert.deepEqual(
 		ctx.msgs.find((msg) => msg[0] === 'buffTrigger'),
-		['buffTrigger', actor.uid, 98210, 'buqu'],
+		['buffTrigger', actor.uid, 400, 'buqu'],
 	);
 	flush(ctx);
 	assert.match(report.toString(), /\[协议不屈\]触发（保留 1 点生命）/);
@@ -68,7 +68,7 @@ test('messages: reflection descriptions are reconstructed from effect codes and 
 	initBuffs([
 		{
 			...getBuffData(chainIds.rest),
-			id: 98211,
+			id: 401,
 			name: '协议反射',
 			class: 'reflect',
 			lastTurn: 0,
@@ -77,15 +77,15 @@ test('messages: reflection descriptions are reconstructed from effect codes and 
 		},
 	]);
 	const ctx = initFightContex(fight);
-	actor.addBuff(actor, 'test', 98211, 1, ctx);
+	actor.addBuff(actor, 'test', 401, 1, ctx);
 	actor.onHurt(target, 'test', 20, ctx, { magic: true });
 	fight.random = () => 0;
 	actor.onHeal(actor, 'test', 10, ctx);
 	assert.deepEqual(
 		ctx.msgs.filter((msg) => msg[0] === 'buffTrigger'),
 		[
-			['buffTrigger', actor.uid, 98211, 'reflectHurt', target.uid],
-			['buffTrigger', actor.uid, 98211, 'reflectHeal', target.uid],
+			['buffTrigger', actor.uid, 401, 'reflectHurt', target.uid],
+			['buffTrigger', actor.uid, 401, 'reflectHeal', target.uid],
 		],
 	);
 	flush(ctx);

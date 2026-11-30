@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { initSkills, getSkillData, TargetSelectEnum } from '../../../src';
 import { setupChain } from '../../fixtures/skill_chain';
 
-const counterId = 10019961;
+const counterId = 400;
 
 function setup(rand: number, blocked: boolean, combo = false) {
 	const s = setupChain({

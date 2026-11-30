@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { FightSkill, SkillData, TargetSelectEnum } from '../../../src';
 
 const data = {
-	id: 99800,
+	id: 400,
 	name: '开关测试',
 	magic: true,
 	rand: 1,

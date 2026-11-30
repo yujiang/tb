@@ -24,7 +24,7 @@ function setup() {
 		duiwei: false,
 	});
 	const fight = new Fight(
-		97500,
+		400,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
@@ -157,13 +157,13 @@ test('buffs: configured priorities order counted events and removals', () => {
 		skillLevel: 1,
 		prior,
 	});
-	initBuffs([buff(97501, 1000), buff(97502, 0), buff(97503, -10), buff(97504)]);
-	for (const id of [97501, 97502, 97503, 97504]) unit.addBuff(unit, 'test', id, 1, ctx);
+	initBuffs([buff(401, 1000), buff(402, 0), buff(403, -10), buff(404)]);
+	for (const id of [401, 402, 403, 404]) unit.addBuff(unit, 'test', id, 1, ctx);
 	ctx.msgs.length = 0;
 	unit.emitContext('hurt', ctx, unit, 0, { damage: 0 });
 	assert.deepEqual(
 		ctx.msgs.filter((msg) => msg[0] === 'removeBuff').map((msg) => msg[4]),
-		[97503, 97502, 97504, 97501],
+		[403, 402, 404, 401],
 	);
 	assert.equal(unit.buffs.size, 0);
 	assert.equal(unit.contextEmitter.listenerCount('hurt'), 0);

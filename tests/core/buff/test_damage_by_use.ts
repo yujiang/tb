@@ -6,7 +6,7 @@ import { trySupport } from '../../../src/fight/Skills/FightSupport';
 import { tryFBack } from '../../../src/fight/Skills/FightBack';
 import { magicAttackFunc } from '../../../src/fight/Skills/Funcs/NomalSkill';
 
-const buffId = 10018501;
+const buffId = 400;
 
 function setup(extra: Partial<BuffData> = {}) {
 	const s = setupChain({
@@ -76,7 +76,7 @@ test('damage by use: contributes a value without mutating the skill on repeated 
 // 普通属性Buff和动态增伤同时存在时各自汇总，移除越战越勇不会清掉属性Buff的攻击加成。
 test('damage by use: ordinary attribute buffs remain effective alongside collected damage bonuses', () => {
 	const s = setup();
-	const attrBuff = 10018503;
+	const attrBuff = 402;
 	initBuffs([{
 		...s.actor.findBuff(buffId).getXls(), id: attrBuff, name: '攻击提升',
 		class: undefined, magic: true, attack: { attack: 20 },
@@ -137,7 +137,7 @@ for (const prior of [-1, 1]) {
 	// 多个增伤Buff在同次施放内相加，先后顺序不覆盖；移除其中一个后下次只保留另一个的加成。
 	test(`damage by use: multiple buffs contribute independently once per cast (${prior})`, () => {
 		const s = setup();
-		const secondId = 10018502;
+		const secondId = 401;
 		initBuffs([{
 			...s.actor.findBuff(buffId).getXls(), id: secondId, name: '额外协战增伤', prior,
 			damageUse: { type: 'support', rate: 0.1, max: 0.2 },

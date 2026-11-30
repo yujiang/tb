@@ -168,10 +168,10 @@ test('skill chain: configuration can add a fourth step without a fixed combo cou
 test('skill chain: inheritance follows the actual taunt-redirected target', () => {
 	const { fight, actor, target, other, flush, cast } = setupChain({ finalReactions: false });
 	initBuffs([
-		{ ...getBuffData(ids.rest), id: 98006, name: '嘲讽', class: 'taunt', notRemove: false },
+		{ ...getBuffData(ids.rest), id: 915, name: '嘲讽', class: 'taunt', notRemove: false },
 	]);
 	const ctx = initFightContex(fight);
-	actor.addBuff(other, 'test', 98006, 1, ctx);
+	actor.addBuff(other, 'test', 915, 1, ctx);
 	flush(ctx);
 	const result = cast();
 	assert.equal(target.getHp(), 1000);
@@ -202,7 +202,7 @@ test('skill chain: afterSelfBuff also works for a configured healing skill', () 
 	const { fight, actor, flush } = setupChain();
 	initSkills([
 		{
-			id: 98007,
+			id: 916,
 			name: '治疗后休息',
 			magic: true,
 			rand: 1,
@@ -214,10 +214,10 @@ test('skill chain: afterSelfBuff also works for a configured healing skill', () 
 			afterSelfBuff: [[ids.rest, 1, 1]],
 		},
 	]);
-	actor.addSkill(98007, 1);
+	actor.addSkill(916, 1);
 	const ctx = fight.processUnit(actor, {
 		cmd: FightCmdEnum.skill,
-		skill: 98007,
+		skill: 916,
 		target: actor.uid,
 	});
 	assert.ok(ctx);

@@ -1,4 +1,4 @@
-// 治疗
+// 治疗，治疗可能也分为主目标和溅射目标
 
 import { FightUnit } from '../../Unit/FightUnit';
 import { attrFunc, AttrSkill } from '../AttrSkill';

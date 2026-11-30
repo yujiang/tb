@@ -324,14 +324,14 @@ Buff 配置 `class: "buqu"` 创建 `BuffBuqu`，省略 `class` 仍创建普通 `
 
 ```ts
 // 一式：主技能，费用只在这里收取，结束后附加休息
-{ id: 98001, combo: 98002, attack: { hurtP: -0.6 }, rand: 1,
+{ id: 910, combo: 911, attack: { hurtP: -0.6 }, rand: 1,
   sel: { target: TargetSelectEnum.enemy }, nofback: true, nodback: true,
-  cost: { mp: 10 }, afterSelfBuff: [[98004, 1, 1]] }
+  cost: { mp: 10 }, afterSelfBuff: [[913, 1, 1]] }
 // 二式：锁定同一人，不反击、不反伤、不追击
-{ id: 98002, combo: 98003, attack: { hurtP: -0.3 }, rand: 1,
+{ id: 911, combo: 912, attack: { hurtP: -0.3 }, rand: 1,
   sel: { target: TargetSelectEnum.enemy }, nofback: true, nodback: true }
 // 终式：按需开启反击、反伤，追击可另配 kill
-{ id: 98003, attack: { hurtP: 0 }, rand: 1,
+{ id: 912, attack: { hurtP: 0 }, rand: 1,
   sel: { target: TargetSelectEnum.enemy }, nofback: false, nodback: false }
 ```
 
@@ -466,7 +466,7 @@ monster.addRule(new FightRuleHurt({ type: "hurt", everyHurt: 3 }));
 ```ts
 // 先加载所引用的技能、被动和 Buff 表，monsterAttr 为完整 FightAttr 结构。
 initMonsters([{
-    id: 1001, name: "山贼", character: 11, attr: monsterAttr,
+    id: 101, name: "山贼", character: 11, attr: monsterAttr,
     skills: [[101, 2], [102, 1]], attackSkill: 101,
     passiveSkills: [[201, 1]],
     ai: { type: "target", career: "医生", pos: "back" },
@@ -479,7 +479,7 @@ initMonsters([{
 initZhens([{ id: 1, pos: [4, 2, 0] }]);
 let nextUid = 100;
 const allocateUid = () => nextUid++;
-const monsters = CreateMonsterSide([1001, 1001], 1, allocateUid);
+const monsters = CreateMonsterSide([101, 101], 1, allocateUid);
 fight.createSide(playerSide, monsters);
 // 两只同模板怪物 uid 为 100、101，站位为 4、2，各自拥有独立 AI、属性与 Buff。
 ```
@@ -632,14 +632,14 @@ Buff 的 `notRemove` 字段禁止驱散，`dieNotRemove` 字段使其在死亡�
 
 ```ts
 initSkills([
-    createLethalSkillData(11001),       // 物理致死，固定攻击力999999，必中
-    createLethalSkillData(11002, true), // 魔法致死
+    createLethalSkillData(351),       // 物理致死，固定攻击力999999，必中
+    createLethalSkillData(352, true), // 魔法致死
 ]);
-monster.addSkill(11001, 1);
-monster.addSkill(11002, 1);
-monster.setAI({ type: "target", contributions: "unitHurt", skill: 11001 }); // 最高有效仇恨＋物理致死
-// monster.setAI({ type: "target", contributions: "enemyHeal", skill: 11002 }); // 最高有效治疗贡献＋魔法致死
-// monster.setAI({ type: "target", career: "医生", pos: "back", skill: 11001 }); // 后排医生＋物理致死
+monster.addSkill(351, 1);
+monster.addSkill(352, 1);
+monster.setAI({ type: "target", contributions: "unitHurt", skill: 351 }); // 最高有效仇恨＋物理致死
+// monster.setAI({ type: "target", contributions: "enemyHeal", skill: 352 }); // 最高有效治疗贡献＋魔法致死
+// monster.setAI({ type: "target", career: "医生", pos: "back", skill: 351 }); // 后排医生＋物理致死
 // monster.setAI({ type: "target", contributions: "unitHurt" }); // 同一选人方法也能用普攻
 const contributions = fight.getSide(monster.side).getContributions(); // [{ uid, hurt, heal }]
 ```
@@ -654,7 +654,7 @@ const contributions = fight.getSide(monster.side).getContributions(); // [{ uid,
 
 ```ts
 extraAction: [[0.5, 0]], // 原行动＋一个半速行动位，每回合两次；额外位置由AI重新决策
-// extraAction: [[0.5, 11001]], // 也可在额外位置执行固定的已学技能
+// extraAction: [[0.5, 351]], // 也可在额外位置执行固定的已学技能
 ```
 
 每项为`[当前速度倍率, 技能ID]`，倍率是非负有限数，0有效；技能0表示出手时走AI，无AI则普攻，正数需已学且不能使用独立大招槽。数组省略/空则无额外行动；MonsterSide复制配置，单回合模板额外行动与动态插队合计最多64条。运行时可用`monster.setExtraActions(list)`替换下一回合配置。
@@ -706,18 +706,18 @@ loop.onInput(player.uid, { turn: fight.turn, cmd: FightCmdEnum.dismiss, target: 
 先运行 `watch_xls.bat --once` 导出表格，再启动：
 
 ```powershell
-.\fmud.bat 12001 11004 11002 0
+.\fmud.bat 361 354 352 0
 # 或
-npm run fmud -- 12001 11004 11002 0
+npm run fmud -- 361 354 352 0
 ```
 
 参数依次为fight表ID、攻方side表ID、守方side表ID、可选种子（默认0）。最多一边是user队，另一边必须是monster；双方monster则自动打完，不等待指令或绘制确认。双方user会被拒绝。只有user队的玩家和出战宠物等待输入，怪物沿用AI和规则。
 
-`fight_global.loopType` 使用 `pc | yanyu | west`，字段大小写固定为loopType。`.env`的FMUD_GLOBAL_ID选择预设：13001为pc逐单位输入，13002为west整轮收齐指令后执行，13003为yanyu自动普攻与即时技能。fmud通过`createFightLoop(fight)`创建实际对应的循环；共享配置未设置loopType时默认pc。烟雨不等待普通行动输入，即时技能格式为 `单位UID s 技能ID [目标UID]`，例如 `0 s 1001 2`；输入skills可查看可控单位技能。自动普攻和文字输出期间仍可提交指令。
+`fight_global.loopType` 使用 `pc | yanyu | west`，字段大小写固定为loopType。`.env`的FMUD_GLOBAL_ID选择预设：371为pc逐单位输入，372为west整轮收齐指令后执行，373为yanyu自动普攻与即时技能。fmud通过`createFightLoop(fight)`创建实际对应的循环；共享配置未设置loopType时默认pc。烟雨不等待普通行动输入，即时技能格式为 `单位UID s 技能ID [目标UID]`，例如 `0 s 101 2`；输入skills可查看可控单位技能。自动普攻和文字输出期间仍可提交指令。
 
-初次试玩可用11004单人冒险队：只有刀客一名玩家，自动带出战宠物灵狼；原11001三人队保留。
+初次试玩可用354单人冒险队：只有刀客一名玩家，自动带出战宠物灵狼；原351三人队保留。
 
-`.env` 配置 `FMUD_GLOBAL_ID=13001`、`FMUD_CONST_ID=14001` 和 `FMUD_DATA_DIR=resource/assets/json`，分别选择共享规则、常量预设和JSON目录；`FMUD_LINE_MS=200` 只控制FightMud战斗描写的逐行间隔，单位毫秒，非负安全整数，0表示不延迟。战况、技能列表、帮助和提示不按行延时。示例见 [.env.example](.env.example)。无.env时使用这些默认值。进程环境变量覆盖.env，`--data`可覆盖JSON目录，`--env 文件`选择另一份配置；.env中的相对数据路径按该文件所在目录解析。不会把全局字段写回单场FightData。
+`.env` 配置 `FMUD_GLOBAL_ID=371`、`FMUD_CONST_ID=381` 和 `FMUD_DATA_DIR=resource/assets/json`，分别选择共享规则、常量预设和JSON目录；`FMUD_LINE_MS=200` 只控制FightMud战斗描写的逐行间隔，单位毫秒，非负安全整数，0表示不延迟。战况、技能列表、帮助和提示不按行延时。示例见 [.env.example](.env.example)。无.env时使用这些默认值。进程环境变量覆盖.env，`--data`可覆盖JSON目录，`--env 文件`选择另一份配置；.env中的相对数据路径按该文件所在目录解析。不会把全局字段写回单场FightData。
 
 | 指令 | 行为 |
 | --- | --- |
@@ -745,13 +745,13 @@ MUD出招文案支持多句轮换，按明确的兵器资料区分刀剑拳掌�
 
 每次行动前的句子通过character表`准备文本`配置，由`unit.ready()`读取；例如`$N手中$w一横，凝神观察对手的破绽。`。该字段与首次入场的`出场文本`分开，空白回退“凝神应战，准备出手”。
 
-物理攻击先判未命中，命中后再按目标`physic.base.parry`判招架；招架默认0关闭，正数时概率为`clamp(1-(攻击hit-招架点数)/100,0,1)`。招架成功跳过暴击（包括调试强制暴击）、完整技能伤害减半，再进入原受伤流程；防御等减伤可继续叠加，吸血与反伤按最终实际损血计算。眩晕禁止招架，alwaysHit只跳过闪避，魔法不判物理招架。格挡消息位于出手与受伤之间，调用`unit.block()`；弱点玩法示例保持parry=0。
+物理攻击先判命中，再检查招架；魔法攻击同样检查招架。招架率为`clamp(目标physic.base.parry+装配招架技能attack.parry-攻击技能parryAnit,0,1)`，使用比例（0.3表示30%）。单位通过`setParrySkill(id)`或模板parrySkill装配已学招架技能，省略不变、0卸下。招架成功跳过暴击、完整技能伤害减半，再进入原受伤流程；防御等减伤可继续叠加，吸血与反伤按最终实际损血计算。禁止parry状态使招架无效，alwaysHit只跳过闪避；block消息位于出手与受伤之间。
 
-反击不再依据格挡结果改变概率，fbackOnBlock配置已移除。默认与装配反击均读取自身rand；连招仍只在末段尝试反击，来袭nofback、实际伤害与行动资格检查保持有效。FightContex.blocked只记录当前招架结果供受伤监听和表现使用。破盾眩晕另通过不能闪避、不能招架状态使物理攻击必中且不可格挡，不强制反击。
+普通反击不直接依据格挡结果修改概率，fbackOnBlock配置已移除。默认与装配反击均读取自身rand；连招仍只在末段尝试反击，来袭nofback、实际伤害与行动资格检查保持有效。已装配招架技能配置`SkillData.fbackSkill`时，招架成功临时替换单位反击；目标技能填rand=1、nofback=true即可必反击，仍走原反击入口，不插入额外行动。整个action及嵌套反应、延迟收尾结束后恢复原装配，多段只保存一次原值。示例160借力招架引用161借力反击，队伍358可试玩。破盾眩晕不能闪避、不能招架，不强制反击。详见[招架后临时装配反击](document/wiki/技能配置.md#招架后临时装配反击)。
 
 只有FightMud的战斗描写通过行队列默认每200ms显示一行；队列排空即视为绘制完成，不需要确认或输入next。动作输出完成后继续战斗，技能列表和输入提示在前文显示完后立即出现。启动信息、帮助、提示和战况都整块立即显示，不逐行延时；回合初战况会保持与前面的战斗叙述顺序。战况每回合自动显示一次，包含运行UID、坐标、HP/MP/SP/JP、Buff与行动条；等待输入时可用show即时查看，不消耗行动。换人及非法输入重试不重复显示。目标填写运行UID，不能用模板ID代替，0号目标有效。非法指令会提示并继续等待，不消耗本次输入机会。退出会清除定时器并丢弃尚未显示的战斗描写。
 
-`--auto`使PC/西游user队也自动普攻（不能普攻则尝试防御），烟雨则仅运行自动行动、不读取即时技能；`--no-color`关闭默认ANSI颜色。例如 `npm run fmud -- 12001 11002 11002 0 --no-color` 可自动演示怪物对战。相同表、种子和指令产生相同结果；这不是录像/快照接口。
+`--auto`使PC/西游user队也自动普攻（不能普攻则尝试防御），烟雨则仅运行自动行动、不读取即时技能；`--no-color`关闭默认ANSI颜色。例如 `npm run fmud -- 361 352 352 0 --no-color` 可自动演示怪物对战。相同表、种子和指令产生相同结果；这不是录像/快照接口。
 
 入口：[fmud.ts](src/tools/fmud.ts)，直接导入不会启动CLI。CLI使用JSON，运行时不编译XLS；编辑表格后先导出。奖惩仍由宿主回调决定，本试玩不发放实际资产。当前是Node终端实现，未提供浏览器客户端。
 
@@ -773,13 +773,13 @@ fmud先创建A方，仅用玩家等级统计向下取整的平均值和最高值
 
 `fmud fightId [aside] [dside] [seed]` 中，省略的阵营使用 fight 表的 `aSide`、`dSide`；命令行传入的阵营优先。未提供且表中未配置时会报错。种子默认为 0。宿主可用 `initAllDatas(JSON目录)` 读取并注册表数据，返回表集合；全局规则仍由宿主选取并设置，组队前须调用 `initFightXls` 提供 UID 分配器和随机源。
 
-默认普攻、保护和反击通过技能表注册，由`FightGlobalData.defaultAttackSkill/defaultProtectSkill/defaultFBackSkill`配置；未注册时使用会报错。默认技能的目标、属性与子技能复用完整技能管线；对位普攻需配置`sel.target=duiwei`，无需另一套技能实现。示例表提供1098普通攻击、1097对位普攻和1099保护。
+默认普攻、保护和反击通过技能表注册，由`FightGlobalData.defaultAttackSkill/defaultProtectSkill/defaultFBackSkill`配置；未注册时使用会报错。默认技能的目标、属性与子技能复用完整技能管线；对位普攻需配置`sel.target=duiwei`，无需另一套技能实现。示例表提供198普通攻击、197对位普攻和199保护。
 
-1097配置`next:1095, kill:1096`，1098配置`next:1094, kill:1096`。1095连击按对位选人，1094连击普通选敌，即原技能对位时next才对位；1096在击杀后普通选敌追击。三个子技能均配置`rand:0.1`，只追加一次，不再配置自己的next或kill。
+197配置`next:195, kill:196`，198配置`next:194, kill:196`。195连击按对位选人，194连击普通选敌，即原技能对位时next才对位；196在击杀后普通选敌追击。三个子技能均配置`rand:0.1`，只追加一次，不再配置自己的next或kill。
 
 属性表的next/kill/spread/fback填写相对base的增量，`initAllDatas`导入时逐字段相加，例如base.attack=100、next.attack=10得到110；{}或省略沿用base，final独立。运行时FightAttr各阶段已是完整值，直接调用resolveXlsAttr须提供已合并阶段。`attackP/defendP/hitP/dodgeP/hurtP`默认0，0.1表示+10%，各来源只相加，结算时再应用。复活使用独立`relifeP`，默认20%；吸血统一使用`final.bloodP`。`damage`以hurt协议冒出的伤害数字为准，吸血、反伤及统计使用同一数值。
 
-默认反击示例为1093，所有全局预设配置defaultFBackSkill=1093，技能rand=0.1、nofback=true，无额外费用及后续链。装配反击优先；默认和装配反击统一读取对应fback阶段属性，概率、命中和攻击加成由技能表配置，不再读取fback.rand。反击协议与使用次数保留fback类型，并使用真实技能表ID。
+默认反击示例为193，所有全局预设配置defaultFBackSkill=193，技能rand=0.1、nofback=true，无额外费用及后续链。装配反击优先；默认和装配反击统一读取对应fback阶段属性，概率、命中和攻击加成由技能表配置，不再读取fback.rand。反击协议与使用次数保留fback类型，并使用真实技能表ID。
 
 怪物模板、monster、soldier及summon表使用dieStay：false或省略时，真实死亡回调后发送dismiss并离场，取消全部剩余行动、清理监听；true保留尸体，允许复活与守尸。玩家不受此规则影响，普通宠物和临时宠物也遵循dieStay。直接new FightUnitMonster/FightUnitSummon/FightUnitTempSummon时可在第三个参数传入dieStay。自动离场复用公共dismiss流程，不截断反伤或完整动作后的胜负判断。
 
@@ -792,9 +792,9 @@ FightUnit.getUsed(key)/addUsed(key,num=1)保存本场功能计数；同一Fight�
 fmud 战况面板（含 `show` 查询）同时渲染本回合与下回合行动条；每回合等两条队列消息收齐后整块输出。
 
 
-临时召唤：技能配置`func: 'tempSummon', tempSummon: 9002`（建议单体self），示例1057「召唤灵狐」。玩家学习后从summon表创建自动攻击的FightUnitTempSummon，不消耗备用summons、不替换普通宠物，只替换同主临时宠物。位置沿用普通召唤规则，新宠从下一回合行动；每次出手优先本轮玩家攻击输入的有效目标，其次跨回合保留的最近直接攻击目标，均无效则返回none交由普通战斗流程选人；吃药/防御等非攻击输入不覆盖记忆，上一轮残留输入也不视为本轮意图。详见[临时召唤技能](document/wiki/技能配置.md#临时召唤技能)。
+临时召唤：技能配置`func: 'tempSummon', tempSummon: 322`（建议单体self），示例157「召唤灵狐」。玩家学习后从summon表创建自动攻击的FightUnitTempSummon，不消耗备用summons、不替换普通宠物，只替换同主临时宠物。位置沿用普通召唤规则，新宠从下一回合行动；每次出手优先本轮玩家攻击输入的有效目标，其次跨回合保留的最近直接攻击目标，均无效则返回none交由普通战斗流程选人；吃药/防御等非攻击输入不覆盖记忆，上一轮残留输入也不视为本轮意图。详见[临时召唤技能](document/wiki/技能配置.md#临时召唤技能)。
 
 烟雨自动技能由玩家设置在当前技能实例：`unit.findSkill(skillId).autoUse = true`，默认false，不进入XLS。每个完整action结束并等待绘制后，检查玩家一方所有单位（含宠物），不扫描怪物一方；满足施放条件则加入即时技能FIFO，出队复验并按普通技能流程选人、收费、启动CD，不占普通行动位。自动技能有CD，不额外设置每回合限次；完整动作决定胜负后不再触发。详见[烟雨自动技能](document/wiki/战斗与输入.md#烟雨自动技能)。
 
 
-单人战士队：user表可配置`fightSoldiers: [9101, 9102]`及`zhen`。仅单人user队伍展开战士，玩家占首个阵位，战士依次占后续阵位，宠物再找邻位；多人队伍保持side.zhen及原成员。新增`soldier.xlsx/soldier_xls.json`（运行类型及属性type为soldier），示例队伍11005可用`npm run fmud -- 12001 11005 11002 --no-color`试玩。战士在pc逐单位接受指令，yanyu可提交即时技能，west由表格AI自动行动，均由FightGlobalData.loopType控制；模板、属性和AI实例独立，dieStay决定死亡留尸。详见[单人玩家与战士](document/wiki/XLS组队.md#单人玩家与战士)。
+单人战士队：user表可配置`fightSoldiers: [331, 332]`及`zhen`。仅单人user队伍展开战士，玩家占首个阵位，战士依次占后续阵位，宠物再找邻位；多人队伍保持side.zhen及原成员。新增`soldier.xlsx/soldier_xls.json`（运行类型及属性type为soldier），示例队伍355可用`npm run fmud -- 361 355 352 --no-color`试玩。战士在pc逐单位接受指令，yanyu可提交即时技能，west由表格AI自动行动，均由FightGlobalData.loopType控制；模板、属性和AI实例独立，dieStay决定死亡留尸。详见[单人玩家与战士](document/wiki/XLS组队.md#单人玩家与战士)。

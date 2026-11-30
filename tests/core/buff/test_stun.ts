@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { getBuffData, initBuffs, initFightContex } from '../../../src';
 import { setupChain, chainIds } from '../../fixtures/skill_chain';
 
-const stunId = 1001040;
+const stunId = 400;
 function setup(combo = false) {
 	const s = setupChain({
 		rootSelfBuff: false,

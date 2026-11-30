@@ -152,8 +152,8 @@ function loadTables(options: FmudOptions) {
 	const env = { ...(existsSync(envPath) ? parseEnv(readFileSync(envPath, 'utf8')) : {}), ...process.env };
 	const dataDir = options.dataDir ?? resolve(dirname(envPath), env.FMUD_DATA_DIR ?? 'resource/assets/json');
 	const tables = initAllDatas(dataDir);
-	const globalId = integer(env.FMUD_GLOBAL_ID ?? '13001', 'FMUD_GLOBAL_ID');
-	// const constId = integer(env.FMUD_CONST_ID ?? '14001', 'FMUD_CONST_ID');
+	const globalId = integer(env.FMUD_GLOBAL_ID ?? '371', 'FMUD_GLOBAL_ID');
+	// const constId = integer(env.FMUD_CONST_ID ?? '381', 'FMUD_CONST_ID');
 	const lineMs = integer(env.FMUD_LINE_MS ?? '200', 'FMUD_LINE_MS');
 	if (!tables.fight_global[globalId]) throw new Error(`未知fight_global：${globalId}`);
 
@@ -250,7 +250,7 @@ export async function runFmud(args: string[], input: Readable = process.stdin, o
 	const showHelp = () => {
 		write(help);
 		if (loop instanceof FightLoopYanYu) {
-			write('烟雨模式自动普攻；即时技能用：单位UID s 技能ID [目标UID]，例如 0 s 1001 2；单位UID q重复该单位上次技能。skills查看可控单位技能。');
+			write('烟雨模式自动普攻；即时技能用：单位UID s 技能ID [目标UID]，例如 0 s 101 2；单位UID q重复该单位上次技能。skills查看可控单位技能。');
 		} else if (loop instanceof FightLoopWest) {
 			write('西游模式先收齐本轮玩家和宠物指令，再按行动优先级与速度统一执行。');
 		}

@@ -3,11 +3,11 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { FightPreParse, fightMsg, initSkills, TargetSelectEnum } from '../../src';
 
-const skillId = 99700;
+const skillId = 400;
 function initial(): fightMsg[] {
 	// 预解析只需 ID 与阵营，不需要单位名称、生命、技能实例等展示状态。
 	return [
-		['start', 99700],
+		['start', 400],
 		['side', 0, [{ uid: 0 }, { uid: 1 }]],
 		['side', 1, [{ uid: 2 }, { uid: 3 }]],
 	];
@@ -16,7 +16,7 @@ function hits(): fightMsg[] {
 	return [
 		['skill', skillId, 0, 2],
 		['hurt', 'skill', 2, 0, 100, 900, []],
-		['skill', 99701, 1, 2, 'support'],
+		['skill', 401, 1, 2, 'support'],
 		['hurt', 'skill', 2, 1, 40, 860, []],
 	];
 }
@@ -29,10 +29,10 @@ test('preparse: support and protection coexist without reordering or losing prot
 	const messages: fightMsg[] = [
 		...initial(),
 		['skill', skillId, 0, 2],
-		['buffTrigger', 2, 99702, 'protect', 3],
+		['buffTrigger', 2, 402, 'protect', 3],
 		['hurt', 'share', 3, 0, 50, 30, []],
 		['hurt', 'skill', 2, 0, 50, 950, []],
-		['skill', 99701, 1, 2, 'support'],
+		['skill', 401, 1, 2, 'support'],
 		['hurt', 'share', 3, 1, 20, 10, []],
 		['hurt', 'skill', 2, 1, 20, 930, []],
 		['die', 3],
@@ -67,7 +67,7 @@ test('preparse: support misses remain in groups and absent support is never inve
 	const result = parser().parse([
 		...initial(),
 		...hits().slice(0, 2),
-		['miss', 99701, 1, 2, 'support'],
+		['miss', 401, 1, 2, 'support'],
 	]);
 	assert.equal(result.groups.length, 1);
 	const group = result.groups[0];
@@ -78,7 +78,7 @@ test('preparse: support misses remain in groups and absent support is never inve
 
 // 测试：遇到行动边界、其他出手、主攻未命中或目标死亡时停止关联，错误阵营及目标也不合并。
 test('preparse: only unambiguous same-target allied support is grouped', () => {
-	const support: fightMsg = ['skill', 99701, 1, 2, 'support'];
+	const support: fightMsg = ['skill', 401, 1, 2, 'support'];
 	const prefix = hits().slice(0, 2);
 	const tails: fightMsg[][] = [
 		[['actor', 1, 100], support],
@@ -86,9 +86,9 @@ test('preparse: only unambiguous same-target allied support is grouped', () => {
 		[['end', 0], support],
 		[['die', 2], support],
 		[['die', 0], support],
-		[['skill', 99703, 0, 2], support],
-		[['skill', 99701, 3, 2, 'support']],
-		[['skill', 99701, 1, 3, 'support']],
+		[['skill', 403, 0, 2], support],
+		[['skill', 401, 3, 2, 'support']],
+		[['skill', 401, 1, 3, 'support']],
 	];
 	for (const tail of tails)
 		assert.equal(parser().parse([...initial(), ...prefix, ...tail]).groups.length, 0);
@@ -110,7 +110,7 @@ test('preparse: retain side knowledge but never merge across batches or battles'
 	p.parse(['side', 0, [{ uid: 0 }]]);
 	assert.equal(p.parse(hits()).groups.length, 0);
 	p.parse(initial());
-	p.parse(['start', 99704]);
+	p.parse(['start', 404]);
 	assert.equal(p.parse(hits()).groups.length, 0);
 	assert.deepEqual(p.parse([]), { messages: [], groups: [] });
 });

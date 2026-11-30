@@ -20,8 +20,8 @@ import {
 } from '../../../src';
 import { setupChain, chainIds } from '../../fixtures/skill_chain';
 
-const counter = 1001100,
-	cycle = 1001101;
+const counter = 401,
+	cycle = 402;
 function setup() {
 	const s = setupChain({
 		rootSelfBuff: false,
@@ -160,7 +160,7 @@ test('Rule HP: large hits and attribute recalculation preserve only the latest p
 	assert.equal(s.target.attr.magic.base.attack, 150);
 	initPassives([
 		{
-			id: 1001102,
+			id: 403,
 			name: '攻击被动',
 			desc: '',
 			magic: false,
@@ -171,7 +171,7 @@ test('Rule HP: large hits and attribute recalculation preserve only the latest p
 			tags: [],
 		},
 	]);
-	s.target.setPassiveSkills([[1001102, 1]]);
+	s.target.setPassiveSkills([[403, 1]]);
 	assert.equal(s.target.attr.physic.base.attack, 110);
 	assert.equal(s.target.attr.magic.base.attack, 150);
 	assert.equal(s.target.attrOri.physic.base.attack, 100);

@@ -21,7 +21,7 @@ import {
 	fightMsg,
 } from '../../../src';
 
-export const healIds = { main: 10011501, spread: 10011502, group: 10011503, forbidden: 10011504 };
+export const healIds = { main: 811, spread: 812, group: 813, forbidden: 814 };
 
 function attributes(hp: number): FightAttr {
 	const base = (attack = 0): BaseAttack => ({
@@ -125,7 +125,7 @@ export function runHealExample(
 		duiwei: false,
 	});
 	const fight = new Fight(
-		10011500,
+		810,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);

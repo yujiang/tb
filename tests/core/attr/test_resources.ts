@@ -39,7 +39,7 @@ test('resources: buffs modify resource growth attributes and removal restores ba
 	const { fight, actor, target } = setup();
 	Object.assign(actor.attrOri, { jpAdd: 1, spHurtRate: 0, spOutputRate: 0 });
 	actor.calcAttr();
-	const buff = 10013201;
+	const buff = 451;
 	initBuffs([
 		Object.assign(
 			{
@@ -79,7 +79,7 @@ test('resources: buffs modify resource growth attributes and removal restores ba
 // 测试：被动与Buff共用公共属性固定值及等级成长，构造时无需绑定战斗，基础属性保持不变。
 test('resources: passives modify common attributes during construction', () => {
 	const { actor } = setup();
-	const passive = 10013202;
+	const passive = 452;
 	actor.attrOri.speed = 100;
 	initPassives([
 		{
@@ -92,7 +92,7 @@ test('resources: passives modify common attributes during construction', () => {
 			attrLevel: { speed: 5, jpAdd: 1, spOutputRate: 0.05 },
 		},
 	]);
-	const unit = new FightUnitUser(10013203, actor.attrOri, { name: '内功测试' }, [[passive, 2]]);
+	const unit = new FightUnitUser(453, actor.attrOri, { name: '内功测试' }, [[passive, 2]]);
 	assert.equal(unit.attr.speed, 130);
 	assert.equal(unit.attr.jpAdd, 5);
 	assert.equal(unit.attr.spHurtRate, 0.2);
@@ -245,7 +245,7 @@ test('resources: active skill checks rage and qi and charges only the root of a 
 // 测试：反射按实际承受方和输出方增加怒气，原本取消的零伤害不再计算怒气。
 test('resources: reflected damage grants rage to the actual recipient and source only', () => {
 	const { fight, actor, target, flush } = setup();
-	const reflect = 10013021;
+	const reflect = 400;
 	initBuffs([
 		{ ...getBuffData(ids.rest), id: reflect, class: 'reflect', status: [], lastTurn: 0 },
 	]);
@@ -309,7 +309,7 @@ for (const Loop of [FightLoopPC, FightLoopWest, FightLoopYanYu]) {
 		s.fight.turn = 0;
 		s.target.addSkill(ids.first, 1);
 		s.target.setExtraActions([[0.5, ids.first]]);
-		const qiBuff = 10013204;
+		const qiBuff = 454;
 		initBuffs([
 			{
 				...getBuffData(ids.rest),

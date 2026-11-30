@@ -1,52 +1,52 @@
 {
-  "13001": {
-    "id": 13001,
+  "371": {
+    "id": 371,
     "name": "PC测试",
     "maxTurn": 30,
     "waitInputSec": 30,
     "duiwei": false,
     "jiqi": false,
     "attackDie": false,
-    "protectBuff": 2003,
+    "protectBuff": 203,
     "allShieldBreak": true,
     "loopType": "pc",
     "spHurtRate": 0.03,
     "spOutputRate": 0.01,
-    "defaultAttackSkill": 1098,
-    "defaultProtectSkill": 1099,
-    "defaultFBackSkill": 1093
+    "defaultAttackSkill": 198,
+    "defaultProtectSkill": 199,
+    "defaultFBackSkill": 193
   },
-  "13002": {
-    "id": 13002,
+  "372": {
+    "id": 372,
     "name": "西游测试",
     "maxTurn": 50,
     "waitInputSec": 30,
     "duiwei": false,
     "jiqi": false,
     "attackDie": true,
-    "protectBuff": 2003,
+    "protectBuff": 203,
     "allShieldBreak": false,
     "loopType": "west",
     "spHurtRate": 0.03,
     "spOutputRate": 0.01,
-    "defaultAttackSkill": 1098,
-    "defaultProtectSkill": 1099,
-    "defaultFBackSkill": 1093
+    "defaultAttackSkill": 198,
+    "defaultProtectSkill": 199,
+    "defaultFBackSkill": 193
   },
-  "13003": {
-    "id": 13003,
+  "373": {
+    "id": 373,
     "name": "烟雨测试",
     "maxTurn": 50,
     "waitInputSec": 30,
     "duiwei": true,
     "jiqi": true,
     "attackDie": false,
-    "protectBuff": 2003,
+    "protectBuff": 203,
     "allShieldBreak": false,
     "loopType": "yanyu",
     "jpAdd": 1,
-    "defaultAttackSkill": 1097,
-    "defaultProtectSkill": 1099,
-    "defaultFBackSkill": 1093
+    "defaultAttackSkill": 197,
+    "defaultProtectSkill": 199,
+    "defaultFBackSkill": 193
   }
 }

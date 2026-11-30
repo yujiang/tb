@@ -72,7 +72,7 @@ test('debug hurt limit: buffs see capped damage before checking lethality and mi
 	t.after(() => setFightDebug());
 	setFightDebug({ hurtHpLimit: 10 });
 	const s = setupChain({ targetHp: 50, rootSelfBuff: false });
-	const buffId = 10014003;
+	const buffId = 400;
 	initBuffs([
 		{ ...getBuffData(chainIds.rest), id: buffId, class: 'buqu', status: [], lastTurn: 0 },
 	]);
@@ -99,7 +99,7 @@ test('debug hurt limit: protection splits the capped hit', (t) => {
 	t.after(() => setFightDebug());
 	setFightDebug({ hurtHpLimit: 20 });
 	const s = setupChain({ rootSelfBuff: false });
-	const buffId = 10014004;
+	const buffId = 401;
 	initBuffs([
 		{ ...getBuffData(chainIds.rest), id: buffId, class: 'protect', status: [], lastTurn: 0 },
 	]);

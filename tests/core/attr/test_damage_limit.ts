@@ -80,8 +80,8 @@ for (const debugLimit of [10, 50]) {
 // 测试：属性Buff和被动可配置伤害上限固定加成及成长，立即生效、重算不累计、移除恢复且不改attrOri。
 test('damageLimit: buffs and passives modify the current cap through common attributes', () => {
 	const s = setupChain({ rootSelfBuff: false });
-	const buffId = 10014005;
-	const passiveId = 10014006;
+	const buffId = 400;
+	const passiveId = 401;
 	const fixed = { speed: 0, damageLimit: 10 };
 	const growth = { speed: 0, damageLimit: 5 };
 	initBuffs([
@@ -104,7 +104,7 @@ test('damageLimit: buffs and passives modify the current cap through common attr
 			attrLevel: growth,
 		},
 	]);
-	const passive = new FightUnitUser(10014007, s.actor.attrOri, { name: '伤害上限被动' }, [
+	const passive = new FightUnitUser(402, s.actor.attrOri, { name: '伤害上限被动' }, [
 		[passiveId, 2],
 	]);
 	assert.equal(passive.attr.damageLimit, 20);
@@ -126,8 +126,8 @@ test('damageLimit: beforeHurt effects receive the capped damage', () => {
 	const s = setupChain({ targetHp: 50, rootSelfBuff: false });
 	s.actor.attrOri.damageLimit = 20;
 	s.actor.calcAttr();
-	const buqu = 10014008;
-	const protect = 10014009;
+	const buqu = 403;
+	const protect = 404;
 	initBuffs([
 		{ ...getBuffData(chainIds.rest), id: buqu, class: 'buqu', status: [], lastTurn: 0 },
 		{ ...getBuffData(chainIds.rest), id: protect, class: 'protect', status: [], lastTurn: 0 },

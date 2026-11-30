@@ -8,16 +8,16 @@ function data() {
 		path.join(__dirname, '../../../../resource/assets/json'),
 	) as XlsTestTables;
 	tables.soldier = {
-		9101: { ...tables.summon[9001], id: 9101, name: '护卫', attr: 6031, aiId: 4001 },
-		9102: { ...tables.summon[9002], id: 9102, name: '术士', attr: 6032, aiId: 4003 },
+		331: { ...tables.summon[321], id: 331, name: '护卫', attr: 281, aiId: 241 },
+		332: { ...tables.summon[322], id: 332, name: '术士', attr: 282, aiId: 243 },
 	};
-	tables.attr[6031] = { ...tables.attr[6001], id: 6031, type: 'soldier' };
-	tables.attr[6032] = { ...tables.attr[6002], id: 6032, type: 'soldier' };
-	tables.user[8001] = { ...tables.user[8001], fightSoldiers: [9101, 9102], zhen: 19901 };
-	tables.zhen[19901] = { id: 19901, name: '非方形佣兵阵', mapsize: [2, 4], pos: [6, 4, 0] };
+	tables.attr[281] = { ...tables.attr[251], id: 281, type: 'soldier' };
+	tables.attr[282] = { ...tables.attr[252], id: 282, type: 'soldier' };
+	tables.user[311] = { ...tables.user[311], fightSoldiers: [331, 332], zhen: 400 };
+	tables.zhen[400] = { id: 400, name: '非方形佣兵阵', mapsize: [2, 4], pos: [6, 4, 0] };
 	return tables;
 }
-function side(tables: XlsTestTables, id = 11004) {
+function side(tables: XlsTestTables, id = 354) {
 	let uid = 0;
 	tb.initFightXls(
 		tables,
@@ -41,14 +41,14 @@ test('soldier: single-user formation seats owner and soldiers before placing pet
 	assert.equal(result.units[1].user, result.units[0].uid);
 	assert.equal((result.units[2] as tb.FightUnitSummon).user, result.units[0].uid);
 	assert.ok(result.units[1].ai instanceof tb.FightAI);
-	assert.equal(result.units[1].ai.getSkillId(), 1001);
+	assert.equal(result.units[1].ai.getSkillId(), 101);
 	assert.equal(new Set(result.units.map((u) => u.uid)).size, 4);
 	assert.notEqual(result.units[1].attr, result.units[2].attr);
 });
 
 // 多人user队伍忽略个人的战士与阵法，继续按side.zhen排布玩家和普通宠物。
 test('soldier: multi-user parties do not expand personal soldiers or personal formations', () => {
-	const result = side(data(), 11001);
+	const result = side(data(), 351);
 	assert.deepEqual(result.mapsize, [5, 5]);
 	assert.equal(result.units.filter((u) => u.isSoldier()).length, 0);
 	assert.deepEqual(
@@ -76,20 +76,20 @@ for (const [type, expected] of [
 // 阵位不足、重复、越界或模板不存在必须拒绝；相同模板可生成多名独立战士，模板ID0有效。
 test('soldier: formation and template validation cover repeats and template zero', () => {
 	let tables = data();
-	tables.zhen[19901].pos = [6, 4];
+	tables.zhen[400].pos = [6, 4];
 	assert.throws(() => side(tables), /too few positions/);
 	tables = data();
-	tables.zhen[19901].pos = [6, 4, 4];
+	tables.zhen[400].pos = [6, 4, 4];
 	assert.throws(() => side(tables), /Occupied position|repeat/);
 	tables = data();
-	tables.zhen[19901].pos = [6, 4, 8];
+	tables.zhen[400].pos = [6, 4, 8];
 	assert.throws(() => side(tables), /Invalid formation position/);
 	tables = data();
-	tables.user[8001].fightSoldiers = [999999];
+	tables.user[311].fightSoldiers = [999];
 	assert.throws(() => side(tables), /Unknown soldier/);
 	tables = data();
-	tables.soldier[0] = { ...tables.soldier[9101], id: 0 };
-	tables.user[8001].fightSoldiers = [0, 0];
+	tables.soldier[0] = { ...tables.soldier[331], id: 0 };
+	tables.user[311].fightSoldiers = [0, 0];
 	const result = side(tables);
 	const soldiers = result.units.filter((u) => u.isSoldier());
 	assert.equal(soldiers.length, 2);
@@ -101,16 +101,16 @@ function battle(t: import('node:test').TestContext, type: 'pc' | 'west' | 'yanyu
 	const original = { ...tb.getFightGlobalData() };
 	t.after(() => tb.setFightGlobalData(original));
 	const tables = data();
-	tables.zhen[19901] = { ...tables.zhen[19901], mapsize: [5, 5], pos: [10, 11, 12] };
-	tb.setFightGlobalData({ ...tables.fight_global[13001], loopType: type, allShieldBreak: false });
+	tables.zhen[400] = { ...tables.zhen[400], mapsize: [5, 5], pos: [10, 11, 12] };
+	tb.setFightGlobalData({ ...tables.fight_global[371], loopType: type, allShieldBreak: false });
 	let uid = 0;
-	const fight = new tb.Fight(994001, tables.fight[12001], 0);
+	const fight = new tb.Fight(451, tables.fight[361], 0);
 	tb.initFightXls(
 		tables,
 		() => uid++,
 		() => fight.random(),
 	);
-	fight.createSide(tb.createSideByXls(11004), tb.createSideByXls(11002));
+	fight.createSide(tb.createSideByXls(354), tb.createSideByXls(352));
 	const owner = fight.getSideUnits(0).find((u) => u.isUser());
 	const soldiers = fight.getSideUnits(0).filter((u) => u.isSoldier());
 	const Loop = { pc: tb.FightLoopPC, west: tb.FightLoopWest, yanyu: tb.FightLoopYanYu }[type];
@@ -141,7 +141,7 @@ test('soldier: west collects only owner and pet, then executes soldier AI', asyn
 		s.loop.onInput(unit.uid, { cmd: tb.FightCmdEnum.defend, turn: 1 });
 	await waiting;
 	await s.loop.processOneTurn(1);
-	assert.equal(soldier.getSkillUseCount(1001), 1);
+	assert.equal(soldier.getSkillUseCount(101), 1);
 	assert.equal(soldier.attr.point.mp, mp - 3);
 	assert.ok(s.client.checkSame(s.fight));
 });
@@ -153,14 +153,14 @@ test('soldier: pc collects soldier commands and executes submitted skills', asyn
 	s.loop.on('input', (unit: tb.FightUnit) => {
 		inputs.push(unit.uid);
 		const input = unit.isSoldier()
-			? { cmd: tb.FightCmdEnum.skill, skill: 1001, target: s.fight.getSideUnits(1)[0].uid }
+			? { cmd: tb.FightCmdEnum.skill, skill: 101, target: s.fight.getSideUnits(1)[0].uid }
 			: { cmd: tb.FightCmdEnum.defend };
 		assert.equal(s.loop.onInput(unit.uid, input), true);
 	});
 	await s.loop.processOneTurn(1);
 	assert.equal(inputs.length, 4);
 	assert.ok(s.soldiers.every((unit) => inputs.includes(unit.uid)));
-	assert.equal(s.soldiers[0].getSkillUseCount(1001), 1);
+	assert.equal(s.soldiers[0].getSkillUseCount(101), 1);
 	assert.ok(s.client.checkSame(s.fight));
 });
 
@@ -174,7 +174,7 @@ test('soldier: yanyu accepts soldier skills while keeping ordinary opportunities
 		mp = unit.attr.point.mp;
 	const input = {
 		cmd: tb.FightCmdEnum.skill,
-		skill: 1001,
+		skill: 101,
 		turn: 1,
 		target: s.fight.getSideUnits(1)[0].uid,
 	};
@@ -183,7 +183,7 @@ test('soldier: yanyu accepts soldier skills while keeping ordinary opportunities
 	assert.ok(s.loop.actions.some((a: any) => a.unit === unit));
 	tb.setFightGlobalData({ loopType: 'west' });
 	assert.equal(unit.needInput(), false);
-	assert.equal(await s.loop.onInput(unit.uid, { ...input, skill: 1001 }), false);
+	assert.equal(await s.loop.onInput(unit.uid, { ...input, skill: 101 }), false);
 });
 
 // 正式soldier表、soldier属性分类、示例玩家和阵型均可加载；注册表支持0号模板。
@@ -191,16 +191,16 @@ test('soldier: exported tables and public package exports instantiate the demo p
 	const tables: XlsTestTables = tb.initAllDatas(
 		path.join(__dirname, '../../../../resource/assets/json'),
 	) as XlsTestTables;
-	assert.ok(tables.soldier[9101]);
-	assert.equal(tb.getSoldierData(9101), tables.soldier[9101]);
-	assert.equal(tables.attr[6031].type, 'soldier');
-	const result = side(tables, 11005);
+	assert.ok(tables.soldier[331]);
+	assert.equal(tb.getSoldierData(331), tables.soldier[331]);
+	assert.equal(tables.attr[281].type, 'soldier');
+	const result = side(tables, 355);
 	assert.equal(result.units.filter((u) => u.isSoldier()).length, 2);
 	assert.deepEqual(
 		result.units.slice(0, 3).map((u) => u.pos),
-		tables.zhen[tables.user[8004].zhen].pos,
+		tables.zhen[tables.user[314].zhen].pos,
 	);
-	tb.initSoldiers([{ ...tables.soldier[9101], id: 0 }]);
+	tb.initSoldiers([{ ...tables.soldier[331], id: 0 }]);
 	assert.equal(tb.getSoldierData(0).id, 0);
 	assert.equal((result.units[0] as tb.FightUnitUser).soldiers.size, 2);
 });
@@ -239,8 +239,8 @@ test('soldier: legacy summon import remains compatible with the public package',
 });
 
 for (const [globalId, type] of [
-	['13001', 'pc'],
-	['13002', 'west'],
+	['371', 'pc'],
+	['372', 'west'],
 ]) {
 	// fmud正式读取示例表后可完整自动运行佣兵队，战况显示战士且不会出现未识别消息。
 	test(`soldier: fmud ${type} renders and runs the demo army`, async (t) => {
@@ -249,7 +249,7 @@ for (const [globalId, type] of [
 		const original = { ...tb.getFightGlobalData() };
 		const env = {
 			FMUD_GLOBAL_ID: globalId,
-			FMUD_CONST_ID: '14001',
+			FMUD_CONST_ID: '381',
 			FMUD_LINE_MS: '0',
 			FMUD_DATA_DIR: path.resolve(__dirname, '../../../../resource/assets/json'),
 		};
@@ -271,7 +271,7 @@ for (const [globalId, type] of [
 		});
 		assert.equal(
 			await runFmud(
-				['12001', '11005', '11002', '--auto', '--no-color'],
+				['361', '355', '352', '--auto', '--no-color'],
 				Readable.from([]),
 				output,
 			),
@@ -301,8 +301,8 @@ test('soldier: legacy data without the optional table loads but corrupt files fa
 		fs.copyFileSync(path.join(source, file), path.join(folder, file));
 	const tables: XlsTestTables = tb.initAllDatas(folder) as XlsTestTables;
 	assert.deepEqual(tables.soldier, {});
-	assert.equal(side(tables, 11004).units.filter((u) => u.isSoldier()).length, 0);
-	assert.throws(() => side(tables, 11005), /Unknown soldier/);
+	assert.equal(side(tables, 354).units.filter((u) => u.isSoldier()).length, 0);
+	assert.throws(() => side(tables, 355), /Unknown soldier/);
 	fs.writeFileSync(path.join(folder, 'soldier_xls.json'), 'broken');
 	assert.throws(() => tb.initAllDatas(folder), /读取表格失败.*soldier_xls/);
 });
@@ -313,8 +313,8 @@ test('soldier: canonical table name loads the workbook and demo party', () => {
 	const tables: XlsTestTables = tb.initAllDatas(
 		path.join(__dirname, '../../../../resource/assets/json'),
 	) as XlsTestTables;
-	assert.ok(tables.soldier?.[9101]);
+	assert.ok(tables.soldier?.[331]);
 	assert.ok(fs.existsSync(path.join(__dirname, '../../../../resource/assets/xls/soldier.xlsx')));
-	const result = side(tables, 11005);
+	const result = side(tables, 355);
 	assert.equal(result.units.filter((unit) => unit.isSoldier()).length, 2);
 });

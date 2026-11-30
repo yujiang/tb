@@ -100,7 +100,7 @@ for (const combo of [false, true]) {
 // 测试：保护双方分别锁血时各自统计实际扣血，吸血和反伤只读取主目标实际扣血，不补转分担伤害。
 test('minHp: protection applies each floor before damage statistics and reactions', () => {
 	const { actor, target, other, fight, cast, flush } = setupAttack(false);
-	const protectId = 10013401;
+	const protectId = 400;
 	initBuffs([
 		{
 			...getBuffData(chainIds.rest),

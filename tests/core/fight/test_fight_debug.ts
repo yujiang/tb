@@ -271,7 +271,7 @@ test('fight debug: fback forces one counterattack without mutual recursion', (t)
 test('fight debug: support forces zero probability while preserving its round quota', (t) => {
 	t.mock.method(console, 'warn', () => {});
 	const s = setup(t, { support: true });
-	const supportId = 10014001;
+	const supportId = 400;
 	initSkills([
 		{
 			...s.skills[0],
@@ -283,7 +283,7 @@ test('fight debug: support forces zero probability while preserving its round qu
 		attack: { hurtP: 0 }},
 	]);
 	const attr = Object.assign(new FightAttr(), structuredClone(s.actor.attrOri));
-	const supporter = new FightUnitUser(10014002, attr, { name: '协战调试' });
+	const supporter = new FightUnitUser(401, attr, { name: '协战调试' });
 	supporter.setFight(s.fight, s.actor.side);
 	supporter.addSkill(supportId, 1);
 	supporter.setSupportSkill(supportId);

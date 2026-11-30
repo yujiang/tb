@@ -22,7 +22,7 @@ function setup(nomove?: number, func = 'normal', combo = false) {
 			if (func === 'heal') skills[0].sel = { target: TargetSelectEnum.friend };
 		},
 	});
-	const buff = 10013101;
+	const buff = 400;
 	initBuffs([
 		{ ...getBuffData(ids.rest), id: buff, class: undefined, status: ['缠绕'], lastTurn: 0 },
 	]);

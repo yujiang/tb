@@ -25,7 +25,7 @@ test('beaction: entanglement blocks movement and basic attacks but permits skill
 			for (const skill of skills) Object.assign(skill, { nomove: 1 });
 		},
 	});
-	const buff = 1001132;
+	const buff = 402;
 	initBuffs([
 		{ ...getBuffData(ids.rest), id: buff, class: undefined, status: ['缠绕'], lastTurn: 0 },
 	]);
@@ -59,13 +59,13 @@ for (const func of ['normal', 'heal', 'poison', 'nohurt']) {
 		initBuffs([
 			{
 				...getBuffData(ids.rest),
-				id: 1001130,
+				id: 400,
 				class: undefined,
 				status: ['石化'],
 				lastTurn: 0,
 			},
 		]);
-		target.addBuff(actor, 'test', 1001130, 1, initFightContex(fight));
+		target.addBuff(actor, 'test', 400, 1, initFightContex(fight));
 		const skill = actor.findSkill(ids.first);
 		assert.equal(skill.canTarget(target), false);
 		assert.equal(skill.canTarget(other), true);
@@ -86,9 +86,9 @@ for (const func of ['normal', 'heal', 'poison', 'nohurt']) {
 test('beaction: actor restrictions and death preserve target and revival semantics', () => {
 	const { fight, actor, target } = setupChain();
 	initBuffs([
-		{ ...getBuffData(ids.rest), id: 1001131, class: undefined, status: ['封印'], lastTurn: 0 },
+		{ ...getBuffData(ids.rest), id: 401, class: undefined, status: ['封印'], lastTurn: 0 },
 	]);
-	target.addBuff(actor, 'test', 1001131, 1, initFightContex(fight));
+	target.addBuff(actor, 'test', 401, 1, initFightContex(fight));
 	const attack = getDefaultAttackSkill();
 	assert.equal(attack.canTarget(target), true);
 	target.die();

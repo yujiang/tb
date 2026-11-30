@@ -18,9 +18,11 @@
 
 新增测试放入对应分类，文件名沿用 `test_*.ts`。跨领域的大型历史回归暂放 `fight/`，无需为本次整理改写场景。共享夹具放在 `tests/fixtures/`，手写示例仍在 `tests/simple/`。
 
+测试表格及临时注册的配置 ID 统一小于 1000，迁移时同步所有引用。`npm test` 预加载 `tests/fixtures/test_id_guard.ts`，检查每次实际注册的 ID（包括动态计算结果）；单位 UID、属性和种子等普通数值不受限制。共享夹具保留 800～997，各测试文件的独立夹具使用 400～799；不同测试文件由 Node 独立进程运行，同一进程中仍需避免注册冲突。
+
 单独验证某一分类，例如：
 
 ```sh
 npm run test:build
-node --test .test-build/tests/core/unit/*.js
+node --require ./.test-build/tests/fixtures/test_id_guard.js --test .test-build/tests/core/unit/*.js
 ```

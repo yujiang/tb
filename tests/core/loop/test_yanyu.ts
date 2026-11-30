@@ -21,7 +21,7 @@ import {
 } from '../../../src';
 import { FightLoopYanYu } from '../../../src/fight/Loop/FightLoopYanYu';
 
-const skillId = 99960;
+const skillId = 400;
 function attr(speed: number): FightAttr {
 	const base = (attack = 10, rand = 0) => ({
 		attack,
@@ -78,10 +78,10 @@ async function setup(cd?: number) {
 		allShieldBreak: false,
 		maxTurn: 1,
 		waitInputSec: 1,
-		duiwei: true, defaultAttackSkill: true ? 990003 : 990001, defaultProtectSkill: 990002,
+		duiwei: true, defaultAttackSkill: true ? 902 : 900, defaultProtectSkill: 901,
 	});
 	const fight = new Fight(
-		99960,
+		400,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
@@ -244,7 +244,7 @@ test('yanyu: active cooldown is enforced by shared execution without blocking ot
 		s.fight.processUnit(s.a, { cmd: FightCmdEnum.skill, skill: skillId, target: s.c.uid }),
 		undefined,
 	);
-	const otherId = 99961;
+	const otherId = 401;
 	initSkills([{ ...s.a.findSkill(skillId).getXls(), id: otherId }]);
 	s.a.addSkill(otherId, 1);
 	assert.equal(await s.input(s.a.uid, { skill: otherId }), true);
@@ -320,14 +320,14 @@ test('yanyu: reject invalid network skill inputs before queueing', async () => {
 		{ turn: 2 },
 		{ cmd: FightCmdEnum.attack },
 		{ cmd: FightCmdEnum.cancel },
-		{ skill: 123456 },
+		{ skill: 998 },
 		{ target: s.a.uid },
-		{ target: 123456 },
+		{ target: 998 },
 	] as Partial<FightInput>[]) {
 		assert.equal(await s.input(s.a.uid, extra), false);
 	}
 	assert.equal(await s.input(s.c.uid), false);
-	assert.equal(await s.input(123456), false);
+	assert.equal(await s.input(998), false);
 	assert.equal(s.a.attr.point.mp, 100);
 	assert.equal(s.c.getHp(), 1000);
 });
@@ -357,10 +357,10 @@ test('yanyu: automatic turns use speed-ordered normal attacks rather than stored
 	assert.deepEqual(
 		s.messages.filter((msg) => msg[0] === 'skill').map((msg) => [msg[1], msg[2], msg[3]]),
 		[
-			[990003, 0, 2],
-			[990003, 1, 3],
-			[990003, 2, 0],
-			[990003, 3, 1],
+			[902, 0, 2],
+			[902, 1, 3],
+			[902, 2, 0],
+			[902, 3, 1],
 		],
 	);
 	for (const unit of [s.a, s.b, s.c, s.d]) assert.equal(unit.getHp(), 990);
@@ -400,7 +400,7 @@ test('yanyu: animation serializes FIFO skills before remaining attacks without c
 	const input: FightInput = { turn: 1, cmd: FightCmdEnum.skill, skill: skillId, target: s.c.uid };
 	const firstSkill = s.loop.onInput(s.b.uid, input);
 	input.target = s.b.uid;
-	input.skill = 123456;
+	input.skill = 998;
 	const secondSkill = s.input(s.a.uid);
 	assert.equal(s.c.getHp(), 990);
 	gate.release();
@@ -550,9 +550,9 @@ test('yanyu: invalid skill inputs hint reasons while corpse guarding stays legal
 	const s = await setup(),
 		hints: string[] = [];
 	s.a.hintClient = (msg) => hints.push(msg);
-	assert.equal(await s.input(s.a.uid, { target: 123456 }), false);
+	assert.equal(await s.input(s.a.uid, { target: 998 }), false);
 	assert.equal(await s.input(s.a.uid, { target: s.b.uid }), false);
-	assert.equal(await s.input(s.a.uid, { skill: 123456 }), false);
+	assert.equal(await s.input(s.a.uid, { skill: 998 }), false);
 	s.a.isForbid = (action) => action === 'skill';
 	assert.equal(await s.input(), false);
 	s.a.isForbid = () => false;
@@ -671,7 +671,7 @@ test('yanyu: skill target zero is preserved', async () => {
 	s.loop.bcMsg(initial.msgs);
 	initSkills([
 		{
-			id: 99961,
+			id: 401,
 			name: '治疗',
 			magic: true,
 			rand: 1,
@@ -681,8 +681,8 @@ test('yanyu: skill target zero is preserved', async () => {
 			sel: { target: TargetSelectEnum.friend },
 		},
 	]);
-	s.b.addSkill(99961, 1);
-	assert.equal(await s.input(s.b.uid, { skill: 99961, target: 0 }), true);
+	s.b.addSkill(401, 1);
+	assert.equal(await s.input(s.b.uid, { skill: 401, target: 0 }), true);
 	assert.equal(s.a.getHp(), 1000);
 });
 

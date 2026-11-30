@@ -1,13 +1,13 @@
 {
-  "9001": {
-    "id": 9001,
+  "321": {
+    "id": 321,
     "name": "灵狼",
-    "character": 9001,
-    "attr": 6021,
+    "character": 321,
+    "attr": 271,
     "grade": 60,
     "diff": 1,
-    "skills": [[1001, 1]],
-    "passiveSkills": [[3001, 1]],
+    "skills": [[101, 1]],
+    "passiveSkills": [[231, 1]],
     "attackSkill": 0,
     "fbackSkill": 0,
     "supportSkill": 0,
@@ -18,14 +18,14 @@
     "qinggong": 0,
     "dieStay": false
   },
-  "9002": {
-    "id": 9002,
+  "322": {
+    "id": 322,
     "name": "灵狐",
-    "character": 9002,
+    "character": 322,
     "grade": 70,
     "diff": 2,
-    "skills": [[1003, 1], [1001, 1]],
-    "passiveSkills": [[3003, 1]],
+    "skills": [[103, 1], [101, 1]],
+    "passiveSkills": [[233, 1]],
     "attackSkill": 0,
     "fbackSkill": 0,
     "supportSkill": 0,
@@ -36,13 +36,13 @@
     "qinggong": 0,
     "dieStay": false
   },
-  "9003": {
-    "id": 9003,
+  "323": {
+    "id": 323,
     "name": "药灵",
-    "character": 9003,
+    "character": 323,
     "grade": 60,
     "diff": 3,
-    "skills": [[1002, 1], [1001, 1]],
+    "skills": [[102, 1], [101, 1]],
     "passiveSkills": [],
     "attackSkill": 0,
     "fbackSkill": 0,

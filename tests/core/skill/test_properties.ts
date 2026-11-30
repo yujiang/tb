@@ -155,7 +155,7 @@ for (const func of ['heal', 'poison'] as const) {
 		flush(initial);
 		initSkills([
 			{
-				id: 1001010,
+				id: 501,
 				name: '弱点效果',
 				magic: true,
 				rand: 1,
@@ -165,10 +165,10 @@ for (const func of ['heal', 'poison'] as const) {
 				sel: { target: TargetSelectEnum.enemy },
 			},
 		]);
-		actor.addSkill(1001010, 1);
+		actor.addSkill(501, 1);
 		const ctx = fight.processUnit(actor, {
 			cmd: FightCmdEnum.skill,
-			skill: 1001010,
+			skill: 501,
 			target: target.uid,
 		});
 		flush(ctx);
@@ -277,7 +277,7 @@ for (const [skillProp, amount] of [
 		flush(ctx);
 		initSkills([
 			{
-				id: 99910,
+				id: 400,
 				name: '相生治疗',
 				magic: true,
 				rand: 1,
@@ -288,10 +288,10 @@ for (const [skillProp, amount] of [
 				sel: { target: TargetSelectEnum.enemy },
 			},
 		]);
-		actor.addSkill(99910, 1);
+		actor.addSkill(400, 1);
 		const result = fight.processUnit(actor, {
 			cmd: FightCmdEnum.skill,
-			skill: 99910,
+			skill: 400,
 			target: target.uid,
 		});
 		assert.ok(result);
@@ -315,7 +315,7 @@ test('properties: periodic healing uses its caster while revival keeps its fixed
 	other.calcAttr();
 	initSkills([
 		{
-			id: 99911,
+			id: 401,
 			name: '周期治疗',
 			magic: true,
 			rand: 1,
@@ -328,18 +328,18 @@ test('properties: periodic healing uses its caster while revival keeps its fixed
 	initBuffs([
 		{
 			...getBuffData(ids.rest),
-			id: 99912,
+			id: 402,
 			name: '回春',
 			class: undefined,
 			func: 'heal',
-			skill: 99911,
+			skill: 401,
 			skillLevel: 1,
 		},
 	]);
 	const ctx = initFightContex(fight);
 	ctx.attack = other;
 	target.onHurt(actor, 'test', 500, ctx);
-	const buff = target.addBuff(actor, 'test', 99912, 1, ctx);
+	const buff = target.addBuff(actor, 'test', 402, 1, ctx);
 	buffFunc(target, buff, ctx);
 	flush(ctx);
 	assert.equal(target.getHp(), 600); // 100 × (0.5 + 0.5)，周期治疗同样采用加法
@@ -348,7 +348,7 @@ test('properties: periodic healing uses its caster while revival keeps its fixed
 	flush(dead);
 	initSkills([
 		{
-			id: 99913,
+			id: 403,
 			name: '复活',
 			magic: true,
 			rand: 1,
@@ -360,10 +360,10 @@ test('properties: periodic healing uses its caster while revival keeps its fixed
 			sel: { target: TargetSelectEnum.enemy },
 		},
 	]);
-	actor.addSkill(99913, 1);
+	actor.addSkill(403, 1);
 	const revived = fight.processUnit(actor, {
 		cmd: FightCmdEnum.skill,
-		skill: 99913,
+		skill: 403,
 		target: target.uid,
 	});
 	assert.ok(revived);
@@ -389,7 +389,7 @@ for (const func of ['heal', 'poison'] as const) {
 			flush(initial);
 			initSkills([
 				{
-					id: 99916,
+					id: 406,
 					name: '效果加法',
 					magic: true,
 					rand: 1,
@@ -401,10 +401,10 @@ for (const func of ['heal', 'poison'] as const) {
 					sel: { target: TargetSelectEnum.enemy },
 				},
 			]);
-			actor.addSkill(99916, 1);
+			actor.addSkill(406, 1);
 			const ctx = fight.processUnit(actor, {
 				cmd: FightCmdEnum.skill,
-				skill: 99916,
+				skill: 406,
 				target: target.uid,
 			});
 			assert.ok(ctx);
@@ -425,7 +425,7 @@ for (const periodic of [false, true]) {
 			target.calcAttr();
 			initSkills([
 				{
-					id: 99914,
+					id: 404,
 					name: '属性毒伤',
 					magic: true,
 					rand: 1,
@@ -441,25 +441,25 @@ for (const periodic of [false, true]) {
 				initBuffs([
 					{
 						...getBuffData(ids.rest),
-						id: 99915,
+						id: 405,
 						name: '毒',
 						class: undefined,
 						func: 'poison',
-						skill: 99914,
+						skill: 404,
 						skillLevel: 1,
 					},
 				]);
 				const ctx = initFightContex(fight);
 				ctx.attack = other;
-				const buff = target.addBuff(actor, 'test', 99915, 1, ctx);
+				const buff = target.addBuff(actor, 'test', 405, 1, ctx);
 				buffFunc(target, buff, ctx);
 				flush(ctx);
 				effects = ctx.msgs.find((msg) => msg[0] === 'hurt')[6];
 			} else {
-				actor.addSkill(99914, 1);
+				actor.addSkill(404, 1);
 				const ctx = fight.processUnit(actor, {
 					cmd: FightCmdEnum.skill,
-					skill: 99914,
+					skill: 404,
 					target: target.uid,
 				});
 				assert.ok(ctx);
@@ -480,7 +480,7 @@ test('properties: elemental effects belong to each heal or hurt rather than the 
 	target.attr.charProp = P.木;
 	other.attr.charProp = P.金;
 	const data = {
-		id: 99917,
+		id: 407,
 		name: '周期效果',
 		magic: true,
 		rand: 1,

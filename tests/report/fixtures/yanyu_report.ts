@@ -18,9 +18,9 @@ import {
 	fightMsg,
 } from '../../../src';
 
-const swordId = 99970,
-	palmId = 99971,
-	fingerId = 99972;
+const swordId = 840,
+	palmId = 841,
+	fingerId = 842;
 
 function attributes(hp: number, physic: number, magic: number, speed: number): FightAttr {
 	const base = (attack: number, rand = 0): BaseAttack => ({
@@ -96,10 +96,10 @@ export async function runYanYuReport(
 		allShieldBreak: false,
 		maxTurn: 5,
 		waitInputSec: 1,
-		duiwei: true, defaultAttackSkill: true ? 990003 : 990001, defaultProtectSkill: 990002,
+		duiwei: true, defaultAttackSkill: true ? 902 : 900, defaultProtectSkill: 901,
 	});
 	const fight = new Fight(
-		99970,
+		840,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);

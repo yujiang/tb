@@ -74,7 +74,7 @@ for (const Loop of [FightLoopPC, FightLoopWest, FightLoopYanYu]) {
 		// 测试：Boss死亡后首段行动跳过，同伴在第二段前复活它，保留原第二段ID并正常攻击。
 		test(`extraAction: ${Loop.name} resumes the remaining action after revival with skill=${extraSkill}`, async () => {
 			const s = setup(Loop, [[0.5, extraSkill]]),
-				revive = 10011901;
+				revive = 400;
 			s.boss.attrOri.speed = 200; // 死亡清理重算后仍保持模板原始速度。
 			s.other.attrOri.speed = 120; // 替换 AI 后重算也应保留本场测试的基础速度。
 			s.other.attrDirty = true;
@@ -154,7 +154,7 @@ for (const Loop of [FightLoopPC, FightLoopWest, FightLoopYanYu]) {
 	// 测试：两段行动都在死亡时经过后才被复活，已跳过的行动不会补回，本回合不再攻击。
 	test(`extraAction: ${Loop.name} does not restore action slots already skipped before revival`, async () => {
 		const s = setup(Loop),
-			revive = 10011902;
+			revive = 401;
 		s.boss.attrOri.speed = 200;
 		s.other.attrOri.speed = 40;
 		s.other.attrDirty = true;
@@ -363,7 +363,7 @@ test('extraAction: configuration validation is atomic and rejects invalid entrie
 		[[Infinity, 0]],
 		[[0.5, -1]],
 		[[0.5, 1.5]],
-		[[0.5, 999999]],
+		[[0.5, 999]],
 	]) {
 		assert.throws(() => s.boss.setExtraActions(actions as [number, number][]), /extraAction/);
 		assert.equal(s.boss.extraAction, original);

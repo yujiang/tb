@@ -18,8 +18,8 @@ test('report demo: generated boss shows all three rule axes in a real battle', a
 	assert.deepEqual(
 		s.messages.filter((msg) => msg[0] === 'aiHp').map((msg) => msg.slice(2)),
 		[
-			[0.7, 10019016, 1],
-			[0.4, 10019040, 1],
+			[0.7, 866, 1],
+			[0.4, 890, 1],
 		],
 	);
 	assert.equal(s.messages.filter((msg) => msg[0] === 'aiAttack').length, 1);

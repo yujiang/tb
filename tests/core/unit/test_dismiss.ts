@@ -109,7 +109,7 @@ test('dismiss: target types and summon ownership determine permission', () => {
 // 怪物目标没有主人限制，目标UID为零仍然有效。
 test('dismiss: monsters remove monsters with target ID zero', () => {
 	const s = setup();
-	const fight = new Fight(10014001, s.fight.xls);
+	const fight = new Fight(400, s.fight.xls);
 	const target = new FightUnitMonster(
 		0,
 		Object.assign(new FightAttr(), structuredClone(s.target.attrOri)),
@@ -186,7 +186,7 @@ test('dismiss: leaving monsters unbind behavior listeners', () => {
 // 永久离场解绑不可驱散、死亡保留的次数Buff，不发送死亡或单独驱散消息。
 test('dismiss: departure unbinds persistent buff listeners', () => {
 	const s = setup(),
-		id = 10014002;
+		id = 401;
 	initBuffs([
 		{
 			...getBuffData(chainIds.rest),

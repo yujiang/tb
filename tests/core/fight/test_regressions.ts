@@ -27,18 +27,18 @@ import { FightReport } from '../../../src/fight/Client/FightReport';
 // 测试：主技能概率判定失败时发出未发动消息，简报说明行动者没有攻击的原因。
 test('regression: failed primary skill activation reports why the actor did nothing', () => {
 	const { f, u, v } = pair();
-	initSkills([skill(97404, { name: '普通魔法', rand: 0.8 })]);
-	u.addSkill(97404, 1);
+	initSkills([skill(545, { name: '普通魔法', rand: 0.8 })]);
+	u.addSkill(545, 1);
 	let samples = 0;
 	f.random = () => {
 		samples++;
 		return 0.9;
 	};
-	const ctx = f.processUnit(u, { cmd: FightCmdEnum.skill, skill: 97404, target: v.uid });
+	const ctx = f.processUnit(u, { cmd: FightCmdEnum.skill, skill: 545, target: v.uid });
 	assert.ok(ctx);
 	assert.equal(v.getHp(), 100);
 	assert.equal(samples, 1);
-	assert.deepEqual(ctx.msgs, [['skillFailed', u.uid, v.uid, 97404]]);
+	assert.deepEqual(ctx.msgs, [['skillFailed', u.uid, v.uid, 545]]);
 	const report = new FightReport(() => {});
 	report.onMsg([
 		['start', f.fid],
@@ -161,17 +161,17 @@ function buff(id: number): BuffData {
 // 测试：技能反击只触发一次，并使用反击属性计算伤害。
 test('regression: skill counterattacks stop after one reaction and use fback attributes', () => {
 	const { f, u, v } = pair();
-	initSkills([skill(8001, { nofback: true })]);
+	initSkills([skill(311, { nofback: true })]);
 	for (const unit of [u, v]) {
 		unit.attr.point.hp = 1000000;
 		unit.attr.point.hpMax = 1000000;
 		unit.attr.magic.fback.attack = 7;
-		unit.addSkill(8001, 1);
-		unit.fbackSkill = 8001;
+		unit.addSkill(311, 1);
+		unit.fbackSkill = 311;
 	}
-	initSkills([skill(8002, { nofback: false })]);
-	u.addSkill(8002, 1);
-	const ctx = f.processUnit(u, { cmd: FightCmdEnum.skill, skill: 8002, target: v.uid });
+	initSkills([skill(312, { nofback: false })]);
+	u.addSkill(312, 1);
+	const ctx = f.processUnit(u, { cmd: FightCmdEnum.skill, skill: 312, target: v.uid });
 	assert.equal(ctx.msgs.filter((m) => m[0] === 'hurt').length, 2);
 	assert.equal(u.getHp(), 1000000 - 7);
 	assert.equal(v.getHp(), 1000000 - 20);
@@ -201,13 +201,13 @@ test('regression: lifesteal and reflection respect fractional ratios and source'
 // 测试：死亡清除属性 Buff，过量伤害后复活仍获得有效血量。
 test('regression: death clears attribute buffs and revival restores valid HP', () => {
 	const { u, v, c } = pair();
-	initBuffs([buff(8010)]);
-	v.addBuff(u, 'test', 8010, 1, c);
+	initBuffs([buff(401)]);
+	v.addBuff(u, 'test', 401, 1, c);
 	assert.equal(v.attr.physic.base.attack, 30);
 	v.onHurt(u, 'test', 250, c);
 	assert.equal(v.attr.physic.base.attack, 20);
 	assert.equal(v.getHp(), 0);
-	relifeFunc(u, v, new FightSkill(skill(8011, { relifeP: 0.5}), 1), c);
+	relifeFunc(u, v, new FightSkill(skill(402, { relifeP: 0.5}), 1), c);
 	assert.equal(v.isDied(), false);
 	assert.equal(v.getHp(), 50);
 });
@@ -221,7 +221,7 @@ test('regression: revival healing scales with target maximum HP rather than cast
 		v.onHurt(u, 'test', 400, c);
 		assert.equal(v.isDied(), true);
 		const revive = new FightSkill(
-			skill(98110, {
+			skill(596, {
 				func: 'relife',
 
 				relifeP: 0.3, attack: { attack: 999 },
@@ -252,12 +252,12 @@ test('regression: threat and healing contribution accumulate from zero', () => {
 test('regression: kill and spread use their own skill IDs', () => {
 	for (const kind of ['kill', 'spread'] as const) {
 		const { f, u, v } = pair(false, true);
-		initSkills([skill(8020, { [kind]: 8021 }), skill(8021)]);
-		u.addSkill(8020, 1);
+		initSkills([skill(411, { [kind]: 412 }), skill(412)]);
+		u.addSkill(411, 1);
 		if (kind === 'kill') v.attr.point.hp = 1;
-		const ctx = f.processUnit(u, { cmd: FightCmdEnum.skill, skill: 8020, target: v.uid });
+		const ctx = f.processUnit(u, { cmd: FightCmdEnum.skill, skill: 411, target: v.uid });
 		assert.ok(
-			ctx.msgs.some((m) => m[1] === 8021),
+			ctx.msgs.some((m) => m[1] === 412),
 			`${kind} child must execute`,
 		);
 	}
@@ -266,9 +266,9 @@ test('regression: kill and spread use their own skill IDs', () => {
 // 测试：发动概率为零的技能不会造成伤害。
 test('regression: a zero chance skill never executes', () => {
 	const { f, u, v } = pair();
-	initSkills([skill(8030, { rand: 0 })]);
-	u.addSkill(8030, 1);
-	f.processUnit(u, { cmd: FightCmdEnum.skill, skill: 8030, target: v.uid });
+	initSkills([skill(421, { rand: 0 })]);
+	u.addSkill(421, 1);
+	f.processUnit(u, { cmd: FightCmdEnum.skill, skill: 421, target: v.uid });
 	assert.equal(v.getHp(), 100);
 });
 
@@ -278,7 +278,7 @@ test('regression: skill qualification selects living attack targets and dead rev
 	v.die();
 	f.random = () => 0;
 	assert.equal(f.selectMainTarget(u, getDefaultAttackSkill()).uid, 3);
-	assert.equal(f.selectMainTarget(u, new FightSkill(skill(8031, { func: 'relife' }), 1)), v);
+	assert.equal(f.selectMainTarget(u, new FightSkill(skill(422, { func: 'relife' }), 1)), v);
 });
 
 // 测试：非正方形地图的对位查找覆盖完整宽度。
@@ -475,13 +475,13 @@ test('regression: explicit target ID zero does not fall back to random selection
 // 测试：后续攻击的发动概率只判定一次，避免概率被重复相乘。
 test('regression: followup chance is rolled once rather than squared', () => {
 	const { f, u, v } = pair();
-	initSkills([skill(8040, { next: 8041 }), skill(8041, { rand: 0.5 })]);
-	u.addSkill(8040, 1);
+	initSkills([skill(431, { next: 432 }), skill(432, { rand: 0.5 })]);
+	u.addSkill(431, 1);
 	const draws = [0.1, 0.1, 0.9];
 	let count = 0;
 	f.random = () => draws[count++];
-	const ctx = f.processUnit(u, { cmd: FightCmdEnum.skill, skill: 8040, target: v.uid });
-	assert.ok(ctx.msgs.some((m) => m[1] === 8041));
+	const ctx = f.processUnit(u, { cmd: FightCmdEnum.skill, skill: 431, target: v.uid });
+	assert.ok(ctx.msgs.some((m) => m[1] === 432));
 	assert.equal(count, 1, 'single candidate needs no selection roll; followup chance rolls once');
 });
 
@@ -498,7 +498,7 @@ test('skill reaction switches use fields rather than tags', () => {
 	for (const enabled of [false, true]) {
 		const sk = new FightSkill(
 			{
-				...skill(9700),
+				...skill(493),
 				tags: ['blood', 'dback', 'fback'],
 				...{ noblood: !enabled, nodback: !enabled, nofback: !enabled },
 			},
@@ -508,7 +508,7 @@ test('skill reaction switches use fields rather than tags', () => {
 		assert.equal(sk.canDBack(), enabled);
 		assert.equal(sk.canFBack(), enabled);
 	}
-	const sk = new FightSkill(skill(9700), 1);
+	const sk = new FightSkill(skill(493), 1);
 	assert.equal(sk.canBlood(), true);
 	assert.equal(sk.canDBack(), true);
 	assert.equal(sk.canFBack(), true);
@@ -526,13 +526,13 @@ test('skill reaction fields control actual healing reflection and counterattacks
 			setCounterChance(v, 1);
 			initSkills([
 				{
-					...skill(9701),
+					...skill(494),
 					tags: ['blood', 'dback', 'fback'],
 					...{ noblood: true, nodback: true, nofback: true, [`no${field}`]: !enabled },
 				},
 			]);
-			u.addSkill(9701, 1);
-			f.processUnit(u, { cmd: FightCmdEnum.skill, skill: 9701, target: v.uid });
+			u.addSkill(494, 1);
+			f.processUnit(u, { cmd: FightCmdEnum.skill, skill: 494, target: v.uid });
 			const hp = field === 'blood' ? 54 : field === 'dback' ? 46 : 43;
 			assert.equal(u.getHp(), enabled ? hp : 50, `${field}=${enabled}`);
 			assert.equal(v.getHp(), 80);
@@ -569,16 +569,16 @@ test('regression: a dead player acts on the submitted command after an earlier a
 	loop.start();
 	const healer = addAlly(f);
 	initSkills([
-		skill(8050, { func: 'relife',  sel: { target: TargetSelectEnum.friend } , relifeP: 0.5}),
+		skill(441, { func: 'relife',  sel: { target: TargetSelectEnum.friend } , relifeP: 0.5}),
 	]);
-	healer.addSkill(8050, 1);
+	healer.addSkill(441, 1);
 	u.attr.point.hp = 0;
 	u.die();
 	const waiting = loop.waitInput(loop.fight.turn, initFightContex(loop.fight));
 	loop.onInput(u.uid, { turn: f.turn, cmd: FightCmdEnum.attack, target: v.uid });
 	await waiting;
 	assert.equal(u.input?.target, v.uid);
-	healer.input = { cmd: FightCmdEnum.skill, skill: 8050, target: u.uid };
+	healer.input = { cmd: FightCmdEnum.skill, skill: 441, target: u.uid };
 	loop.processUnits = [healer, u];
 	await loop.processOneTurn(loop.fight.turn);
 	assert.equal(u.isDied(), false);
@@ -610,10 +610,10 @@ test('regression: corpse guarding locks a dead enemy and attacks it if revived b
 	assert.equal(u.input?.target, v.uid);
 	const healer = f.getUnitById(3);
 	initSkills([
-		skill(8051, { func: 'relife',  sel: { target: TargetSelectEnum.friend } , relifeP: 0.5}),
+		skill(442, { func: 'relife',  sel: { target: TargetSelectEnum.friend } , relifeP: 0.5}),
 	]);
-	healer.addSkill(8051, 1);
-	healer.input = { cmd: FightCmdEnum.skill, skill: 8051, target: v.uid };
+	healer.addSkill(442, 1);
+	healer.input = { cmd: FightCmdEnum.skill, skill: 442, target: v.uid };
 	loop.processUnits = [healer, u];
 	await loop.processOneTurn(loop.fight.turn);
 	assert.equal(v.isDied(), false);

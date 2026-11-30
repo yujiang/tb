@@ -21,7 +21,7 @@ function initial(): fightMsg[] {
 		buffs: [] as number[][],
 	});
 	return [
-		['start', 99000],
+		['start', 400],
 		['side', 0, [unit(0, '张三丰')]],
 		['side', 1, [unit(1, '李虎')]],
 	];
@@ -30,7 +30,7 @@ function initial(): fightMsg[] {
 function configure() {
 	initSkills([
 		{
-			id: 99001,
+			id: 401,
 			name: '破空掌',
 			magic: false,
 			rand: 1,
@@ -41,7 +41,7 @@ function configure() {
 	]);
 	initBuffs([
 		{
-			id: 99002,
+			id: 402,
 			name: '休息',
 			desc: '',
 			status: [],
@@ -68,14 +68,14 @@ test('mud: combat messages become martial prose while retaining actual damage an
 		['turn', 1],
 		['sort', [0, 1]],
 		['actor', 0, 100],
-		['skill', 99001, 0, 1],
+		['skill', 401, 0, 1],
 		['hurt', 'skill', 1, 0, 20, 80, []],
-		['skill', 99001, 0, 1, 'combo'],
+		['skill', 401, 0, 1, 'combo'],
 		['hurt', 'skill', 1, 0, 35, 45, []],
-		['skill', 99001, 0, 1, 'combo'],
+		['skill', 401, 0, 1, 'combo'],
 		['hurt', 'skill', 1, 0, 30, 15, []],
-		['addBuff', 'skill', 0, 0, 99002, 1, [0, 2]],
-		['skipAction', 0, 99002],
+		['addBuff', 'skill', 0, 0, 402, 1, [0, 2]],
+		['skipAction', 0, 402],
 	];
 	const before = structuredClone(messages);
 	mud.onMsg(messages);
@@ -147,7 +147,7 @@ test('mud: prose retains miss, critical, healing, death and revival color conven
 	const mud = new FightMud((line) => output.push(line));
 	mud.onMsg([
 		...initial(),
-		['miss', 99001, 0, 1, 'next'],
+		['miss', 401, 0, 1, 'next'],
 		['hurt', 'skill', 1, 0, 30, 70, ['crit']],
 		['die', 1],
 		['relife', 1],
@@ -181,7 +181,7 @@ test('mud: single and batch input agree and start clears prior story and unit na
 	configure();
 	const messages: fightMsg[] = [
 		...initial(),
-		['skill', 99001, 0, 1],
+		['skill', 401, 0, 1],
 		['hurt', 'skill', 1, 0, 20, 80, []],
 	];
 	const output: string[] = [];
@@ -195,11 +195,11 @@ test('mud: single and batch input agree and start clears prior story and unit na
 	batch.onMsg([]);
 	assert.equal(batch.toString(), before);
 	batch.onMsg([
-		['start', 99010],
+		['start', 410],
 		['die', 1],
 		['end', 2],
 	]);
-	assert.doesNotMatch(batch.toString(), /张三丰|李虎|战斗 #99000/);
+	assert.doesNotMatch(batch.toString(), /张三丰|李虎|战斗 #400/);
 	assert.match(batch.toString(), /单位 #1.*倒地不起/);
 	assert.match(batch.toString(), /平局/);
 });

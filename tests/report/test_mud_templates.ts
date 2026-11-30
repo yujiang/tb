@@ -10,8 +10,8 @@ import {
 	resolveMudText,
 } from '../../src';
 
-const skillId = 99100,
-	counterId = 99101;
+const skillId = 400,
+	counterId = 401;
 function initial(character = 100): fightMsg[] {
 	const unit = (uid: number, name: string, character: number, weaponName: string) => ({
 		uid,
@@ -22,7 +22,7 @@ function initial(character = 100): fightMsg[] {
 		buffs: [] as number[][],
 	});
 	return [
-		['start', 99100],
+		['start', 400],
 		['side', 0, [unit(0, '张三丰', character, '青钢剑')]],
 		['side', 1, [unit(1, '李虎', 200, '钢刀')]],
 	];

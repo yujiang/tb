@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { FightCmdEnum, TargetSelectEnum, initSkills, SkillData } from '../../../src';
 import { setupChain } from '../../fixtures/skill_chain';
 
-const id = 10015501;
+const id = 400;
 function data(num = 1): SkillData {
 	return {
 		id,

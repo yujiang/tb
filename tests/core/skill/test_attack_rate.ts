@@ -6,7 +6,7 @@ import { setupChain, chainIds } from '../../fixtures/skill_chain';
 
 function data(attackP = 0, extra: Partial<SkillData> = {}): SkillData {
 	return {
-		id: 98100,
+		id: 400,
 		name: '攻击百分比',
 		magic: true,
 		rand: 1,
@@ -100,7 +100,7 @@ test('attackP: counters use their own stage attributes', () => {
 			Object.assign(skills[0], { combo: undefined, nofback: false, attack: {} });
 		},
 	});
-	const counter = data(0.5, { id: 98103, nofback: true, attack: { attack: 5, attackP: 0.5 }, attackLevel: {} });
+	const counter = data(0.5, { id: 403, nofback: true, attack: { attack: 5, attackP: 0.5 }, attackLevel: {} });
 	initSkills([counter]);
 	s.target.addSkill(counter.id, 1);
 	s.target.fbackSkill = counter.id;

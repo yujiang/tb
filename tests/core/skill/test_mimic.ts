@@ -17,8 +17,8 @@ import {
 } from '../../../src';
 import { setupChain, chainIds } from '../../fixtures/skill_chain';
 
-const original = 10015201,
-	mimic = 10015202;
+const original = 400,
+	mimic = 401;
 function setup(group = false) {
 	const s = setupChain({ rootSelfBuff: false, finalReactions: false });
 	const copier = new FightUnitUser(
@@ -103,7 +103,7 @@ test('mimic: ignores defensive actions and preserves learned skills', () => {
 	const learned = s.copier.addSkill(original, 1);
 	s.castOriginal();
 	s.fight.processUnit(s.other, { cmd: FightCmdEnum.defend });
-	const buffOnly = 10015203;
+	const buffOnly = 402;
 	initSkills([{ ...getSkillData(mimic), id: buffOnly, func: 'nohurt', cost: undefined, cd: 0 }]);
 	s.other.addSkill(buffOnly, 1);
 	s.fight.processUnit(s.other, { cmd: FightCmdEnum.skill, skill: buffOnly, target: s.other.uid });
@@ -273,7 +273,7 @@ test('mimic: records a copy of the input command', () => {
 // 测试：普通攻击后自动施放的破盾攻击大招才是最近攻击，不能被较早结束的普通技能覆盖。
 test('mimic: an automatic ultimate remains the most recent attack', () => {
 	const s = setup(true);
-	const ultimate = 10015204;
+	const ultimate = 403;
 	initSkills([
 		{
 			...getSkillData(original),
@@ -307,7 +307,7 @@ test('mimic: an automatic ultimate remains the most recent attack', () => {
 // 测试：B放保护不覆盖A的攻击记录，后续模仿仍攻击A原来的敌人。
 test('mimic: protection does not overwrite the last attack', () => {
 	const s = setup();
-	const protect = 10015205;
+	const protect = 404;
 	initBuffs([{ ...getBuffData(chainIds.rest), id: protect, class: 'protect' }]);
 	setFightGlobalData({ protectBuff: protect });
 	s.castOriginal();

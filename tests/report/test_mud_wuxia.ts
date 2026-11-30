@@ -16,7 +16,7 @@ test('mud action: skill action expands N n w l from client display', () => {
 	scene.messages[1][2][0].display.weaponName = '青钢剑';
 	initSkills([
 		{
-			id: 99598,
+			id: 401,
 			name: '车轮剑',
 			magic: false,
 			rand: 1,
@@ -30,7 +30,7 @@ test('mud action: skill action expands N n w l from client display', () => {
 		...scene.tables,
 		xlsCharacter: { 0: { id: 0, 出手文本: '不应使用此回退' } },
 	});
-	mud.onMsg([...scene.messages.slice(0, 3), ['skill', 99598, 0, 3]]);
+	mud.onMsg([...scene.messages.slice(0, 3), ['skill', 401, 0, 3]]);
 	assert.match(
 		mud.toString(),
 		/陆行舟（#0）一招「车轮剑」，青钢剑化作一片银盘，平平地向黑风寨主（#3）的胸口卷去/,
@@ -43,7 +43,7 @@ test('mud action: action variants retain existing placeholders and generic miss 
 	const scene = wuxiaScene();
 	initSkills([
 		{
-			id: 99597,
+			id: 400,
 			name: '变招',
 			magic: false,
 			rand: 1,
@@ -55,9 +55,9 @@ test('mud action: action variants retain existing placeholders and generic miss 
 	]);
 	const messages: fightMsg[] = [
 		...scene.messages.slice(0, 3),
-		['skill', 99597, 0, 3],
-		['miss', 99597, 0, 3],
-		['skill', 99597, 0, 3],
+		['skill', 400, 0, 3],
+		['miss', 400, 0, 3],
+		['skill', 400, 0, 3],
 	];
 	const batch = new FightMud(() => {}, false),
 		single = new FightMud(() => {}, false);
@@ -76,7 +76,7 @@ test('mud wuxia: unknown function names safely fall back to neutral prose', () =
 	const scene = wuxiaScene();
 	initSkills([
 		{
-			id: 99599,
+			id: 402,
 			name: '试招',
 			magic: false,
 			func: 'constructor',
@@ -88,7 +88,7 @@ test('mud wuxia: unknown function names safely fall back to neutral prose', () =
 	]);
 	const mud = new FightMud(() => {}, false, scene.tables);
 	mud.onMsg(scene.messages.slice(0, 3));
-	assert.doesNotThrow(() => mud.onMsg(['skill', 99599, 0, 3]));
+	assert.doesNotThrow(() => mud.onMsg(['skill', 402, 0, 3]));
 	assert.match(mud.toString(), /试招.*劲力.*黑风寨主/);
 });
 
@@ -135,7 +135,7 @@ test('mud wuxia: template arrays cycle, skip blanks, preserve fallback and reset
 	const scene = wuxiaScene();
 	initSkills([
 		{
-			id: 99581,
+			id: 831,
 			name: '断流刀',
 			magic: false,
 			rand: 1,
@@ -158,9 +158,9 @@ test('mud wuxia: template arrays cycle, skip blanks, preserve fallback and reset
 	const mud = new FightMud(() => {}, false, tables);
 	const messages: fightMsg[] = [
 		...scene.messages.slice(0, 3),
-		['skill', 99581, 0, 3],
-		['skill', 99581, 0, 3],
-		['skill', 99581, 0, 3],
+		['skill', 831, 0, 3],
+		['skill', 831, 0, 3],
+		['skill', 831, 0, 3],
 	];
 	mud.onMsg(messages);
 	assert.equal((mud.toString().match(/第一式/g) ?? []).length, 2);

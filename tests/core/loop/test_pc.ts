@@ -25,7 +25,7 @@ import {
 	initBuffs,
 } from '../../../src';
 
-const skillId = 1001050;
+const skillId = 400;
 function attributes(speed: number): FightAttr {
 	const base = (attack = 10, rand = 0): BaseAttack => ({
 		attack,
@@ -91,7 +91,7 @@ function setup(summon = false) {
 		attackDie: false,
 	});
 	const fight = new Fight(
-		1001050,
+		400,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
@@ -168,7 +168,7 @@ test('pc: invalid and cancelled inputs preserve the current input window', async
 		const input: FightInput = { cmd: FightCmdEnum.skill, skill: skillId, target: s.c.uid };
 		assert.equal(s.loop.onInput(unit.uid, input), true);
 		input.target = unit.uid;
-		input.skill = 123456;
+		input.skill = 998;
 		assert.equal(s.loop.onInput(unit.uid, { cmd: FightCmdEnum.attack }), false);
 	});
 	await s.loop.processOneTurn(1);
@@ -323,7 +323,7 @@ test('pc: a dead ally revived before its slot receives its normal input opportun
 	s.b.onHurt(s.c, 'test', 1000, initial);
 	initSkills([
 		{
-			id: 1001051,
+			id: 401,
 			name: '单机复活',
 			magic: true,
 			rand: 1,
@@ -334,7 +334,7 @@ test('pc: a dead ally revived before its slot receives its normal input opportun
 			sel: { target: TargetSelectEnum.friend },
 		},
 	]);
-	s.a.addSkill(1001051, 1);
+	s.a.addSkill(401, 1);
 	s.prepare();
 	const requested: number[] = [];
 	s.loop.on('input', (unit) => {
@@ -342,7 +342,7 @@ test('pc: a dead ally revived before its slot receives its normal input opportun
 		s.loop.onInput(
 			unit.uid,
 			unit === s.a
-				? { cmd: FightCmdEnum.skill, skill: 1001051, target: s.b.uid }
+				? { cmd: FightCmdEnum.skill, skill: 401, target: s.b.uid }
 				: { cmd: FightCmdEnum.attack, target: s.c.uid },
 		);
 	});
@@ -359,7 +359,7 @@ test('pc: dead and resting units do not open player input', async () => {
 	const s = setup();
 	initBuffs([
 		{
-			id: 1001052,
+			id: 402,
 			name: '休息',
 			desc: '',
 			class: 'rest',
@@ -377,7 +377,7 @@ test('pc: dead and resting units do not open player input', async () => {
 		},
 	]);
 	const initial = initFightContex(s.fight);
-	s.a.addBuff(s.a, 'test', 1001052, 1, initial);
+	s.a.addBuff(s.a, 'test', 402, 1, initial);
 	s.b.onHurt(s.c, 'test', 1000, initial);
 	s.prepare();
 	let requests = 0;
@@ -450,7 +450,7 @@ test('pc: input-boundary death effects finish drawing before the next actor', as
 	const s = setup();
 	initSkills([
 		{
-			id: 1001053,
+			id: 403,
 			name: '致命毒',
 			magic: true,
 			rand: 1,
@@ -461,11 +461,11 @@ test('pc: input-boundary death effects finish drawing before the next actor', as
 	]);
 	initBuffs([
 		{
-			id: 1001054,
+			id: 404,
 			name: '输入毒',
 			desc: '',
 			func: 'poison',
-			skill: 1001053,
+			skill: 403,
 			skillLevel: 1,
 			magic: true,
 			attackType: 'base',
@@ -480,7 +480,7 @@ test('pc: input-boundary death effects finish drawing before the next actor', as
 			event: 'hurt',
 		},
 	]);
-	s.a.addBuff(s.c, 'test', 1001054, 1, initFightContex(s.fight));
+	s.a.addBuff(s.c, 'test', 404, 1, initFightContex(s.fight));
 	s.prepare();
 	const requested: number[] = [];
 	let deathDrawBeforeNextActor = false;
@@ -579,7 +579,7 @@ test('pc: missing automatic skill targets keep the actor waiting without random 
 	const s = setup();
 	initSkills([
 		{
-			id: 1001060,
+			id: 410,
 			name: '严格复活',
 			magic: true,
 			rand: 1,
@@ -591,7 +591,7 @@ test('pc: missing automatic skill targets keep the actor waiting without random 
 			sel: { target: TargetSelectEnum.friend },
 		},
 	]);
-	s.a.addSkill(1001060, 1);
+	s.a.addSkill(410, 1);
 	s.prepare();
 	let samples = 0;
 	s.fight.random = () => {
@@ -601,13 +601,13 @@ test('pc: missing automatic skill targets keep the actor waiting without random 
 	s.loop.on('input', (unit) => {
 		if (unit === s.a) {
 			assert.equal(
-				s.loop.onInput(unit.uid, { cmd: FightCmdEnum.skill, skill: 1001060 }),
+				s.loop.onInput(unit.uid, { cmd: FightCmdEnum.skill, skill: 410 }),
 				false,
 			);
 			assert.equal(samples, 0);
 			assert.equal(s.loop.inputUnit, unit);
 			assert.equal(unit.attr.point.mp, 100);
-			assert.equal(unit.getSkillCd(1001060), 0);
+			assert.equal(unit.getSkillCd(410), 0);
 		}
 		s.loop.onInput(unit.uid, { cmd: FightCmdEnum.attack, target: s.c.uid });
 	});
@@ -626,7 +626,7 @@ for (const [func, status, hint] of [
 			target = func === 'poison' ? s.c : s.b;
 		initSkills([
 			{
-				id: 1001061,
+				id: 411,
 				name: '严格效果',
 				magic: true,
 				rand: 1,
@@ -642,7 +642,7 @@ for (const [func, status, hint] of [
 		]);
 		initBuffs([
 			{
-				id: 1001062,
+				id: 412,
 				name: status,
 				desc: '',
 				magic: false,
@@ -660,9 +660,9 @@ for (const [func, status, hint] of [
 			},
 		]);
 		const initial = initFightContex(s.fight);
-		target.addBuff(s.a, 'test', 1001062, 1, initial);
+		target.addBuff(s.a, 'test', 412, 1, initial);
 		if (func === 'relife') target.onHurt(s.c, 'test', 1000, initial);
-		s.a.addSkill(1001061, 1);
+		s.a.addSkill(411, 1);
 		s.prepare();
 		const hints: string[] = [];
 		s.a.hintClient = (msg) => hints.push(msg);
@@ -671,14 +671,14 @@ for (const [func, status, hint] of [
 				assert.equal(
 					s.loop.onInput(unit.uid, {
 						cmd: FightCmdEnum.skill,
-						skill: 1001061,
+						skill: 411,
 						target: target.uid,
 					}),
 					false,
 				);
 				assert.equal(s.loop.inputUnit, unit);
 				assert.equal(unit.attr.point.mp, 100);
-				assert.equal(unit.getSkillCd(1001061), 0);
+				assert.equal(unit.getSkillCd(411), 0);
 				assert.deepEqual(hints, [hint]);
 			}
 			s.loop.onInput(unit.uid, { cmd: FightCmdEnum.attack, target: s.d.uid });
@@ -721,7 +721,7 @@ test('pc: automatic targets exclude unavailable recipients and are selected only
 	const s = setup();
 	initSkills([
 		{
-			id: 1001063,
+			id: 413,
 			name: '自动毒',
 			magic: true,
 			rand: 1,
@@ -733,7 +733,7 @@ test('pc: automatic targets exclude unavailable recipients and are selected only
 	]);
 	initBuffs([
 		{
-			id: 1001064,
+			id: 414,
 			name: '禁毒',
 			desc: '',
 			magic: false,
@@ -749,8 +749,8 @@ test('pc: automatic targets exclude unavailable recipients and are selected only
 			turnType: BuffTurnEnum.thisTurn,
 		},
 	]);
-	s.c.addBuff(s.a, 'test', 1001064, 1, initFightContex(s.fight));
-	s.a.addSkill(1001063, 1);
+	s.c.addBuff(s.a, 'test', 414, 1, initFightContex(s.fight));
+	s.a.addSkill(413, 1);
 	s.prepare();
 	let samples = 0;
 	s.fight.random = () => {
@@ -760,7 +760,7 @@ test('pc: automatic targets exclude unavailable recipients and are selected only
 	s.loop.on('input', (unit) => {
 		if (unit === s.a) {
 			assert.equal(
-				s.loop.onInput(unit.uid, { cmd: FightCmdEnum.skill, skill: 1001063 }),
+				s.loop.onInput(unit.uid, { cmd: FightCmdEnum.skill, skill: 413 }),
 				true,
 			);
 			assert.equal(unit.input.target, s.d.uid);
@@ -779,7 +779,7 @@ test('pc: target availability is rechecked before paying for the accepted action
 	const s = setup();
 	initSkills([
 		{
-			id: 1001065,
+			id: 415,
 			name: '复验治疗',
 			magic: true,
 			rand: 1,
@@ -793,7 +793,7 @@ test('pc: target availability is rechecked before paying for the accepted action
 	]);
 	initBuffs([
 		{
-			id: 1001066,
+			id: 416,
 			name: '禁疗',
 			desc: '',
 			magic: false,
@@ -809,26 +809,26 @@ test('pc: target availability is rechecked before paying for the accepted action
 			turnType: BuffTurnEnum.thisTurn,
 		},
 	]);
-	s.a.addSkill(1001065, 1);
+	s.a.addSkill(415, 1);
 	s.prepare();
 	s.loop.on('input', (unit) => {
 		if (unit === s.a) {
 			assert.equal(
 				s.loop.onInput(unit.uid, {
 					cmd: FightCmdEnum.skill,
-					skill: 1001065,
+					skill: 415,
 					target: s.b.uid,
 				}),
 				true,
 			);
 			const ctx = initFightContex(s.fight);
-			s.b.addBuff(s.c, 'test', 1001066, 1, ctx);
+			s.b.addBuff(s.c, 'test', 416, 1, ctx);
 			s.loop.bcMsg(ctx.msgs);
 		} else s.loop.onInput(unit.uid, { cmd: FightCmdEnum.attack, target: s.c.uid });
 	});
 	await s.loop.processOneTurn(1);
 	assert.equal(s.a.attr.point.mp, 100);
-	assert.equal(s.a.getSkillCd(1001065), 0);
+	assert.equal(s.a.getSkillCd(415), 0);
 	assert.ok(!s.messages.some((msg) => msg[0] === 'heal' && msg[3] === s.a.uid));
 	s.loop.end();
 });

@@ -64,7 +64,7 @@ test('skill use: rejected commands do not record a skill use', () => {
 		s.actor.onContex('useSkill', () => { events++; });
 		s.fight.processUnit(s.actor, {
 			cmd: FightCmdEnum.skill, skill: ids.first,
-			target: invalid === 'target' ? 999999 : s.target.uid,
+			target: invalid === 'target' ? 999 : s.target.uid,
 		});
 		assert.equal(s.actor.getSkillUseCount(ids.first), 0, invalid);
 		assert.equal(events, 0, invalid);
@@ -166,7 +166,7 @@ test('skill use: default attacks and counters use their configured table IDs', (
 	s.fight.processUnit(s.actor, { cmd: FightCmdEnum.attack, target: s.target.uid });
 	setCounterChance(s.actor, 1, false);
 	assert.equal(tryFBack(s.actor, s.target, initFightContex(s.fight)), true);
-	assert.equal(s.actor.getSkillUseCount(990001), 1);
+	assert.equal(s.actor.getSkillUseCount(900), 1);
 	assert.equal(s.actor.getSkillUseCount(s.actor.getFBackSkill().getId()), 1);
 	assert.equal(s.actor.getSkillTypeUseCount('normal'), 1);
 	assert.equal(s.actor.getSkillTypeUseCount('fback'), 1);
@@ -262,7 +262,7 @@ test('skill use: counts survive turn and life changes and reset for another figh
 test('skill use: mimic and the replayed skill each record their own invocation', () => {
 	const s = setup();
 	s.cast();
-	const mimic = 10018401;
+	const mimic = 400;
 	initSkills([{
 		...s.skills[0], id: mimic, func: 'mimic', sel: { target: TargetSelectEnum.self }, cost: { mp: 1 },
 	}]);

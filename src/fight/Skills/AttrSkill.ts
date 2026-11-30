@@ -114,7 +114,10 @@ function spreadAttr(
 	});
 	ctx.msgs.push(['spread', ids]);
 	attacker.recordSkillUse(skill, ctx, 'spread');
+	const previous = ctx.defend;
 	for (const target of targets) {
+		ctx.defend = target;
 		func(attacker, target, skill, 'spread', ctx);
 	}
+	ctx.defend = previous;
 }

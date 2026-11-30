@@ -22,10 +22,10 @@ import {
 	FightPreParse,
 } from '../../src';
 
-const mainId = 99560,
-	supportId = 99561,
-	secondId = 99562,
-	protectId = 99563;
+const mainId = 400,
+	supportId = 401,
+	secondId = 402,
+	protectId = 403;
 
 function attributes(attack: number, speed: number, hp = 1000): FightAttr {
 	const base = (value: number, rand = 0): BaseAttack => ({
@@ -107,7 +107,7 @@ test('report demo: protect and support share a real round with incremental clien
 		protectBuff: protectId,
 	});
 	const fight = new Fight(
-		99560,
+		400,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);

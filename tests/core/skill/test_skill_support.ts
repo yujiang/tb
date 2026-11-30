@@ -23,13 +23,13 @@ import {
 } from '../../../src';
 import { magicAttackFunc } from '../../../src/fight/Skills/Funcs/NomalSkill';
 
-const ids = { root: 99210, support: 99211, next: 99212, back: 99213, passive: 99214 };
+const ids = { root: 400, support: 401, next: 402, back: 403, passive: 404 };
 
 for (const func of ['heal', 'poison', 'nohurt', 'relife', 'observe', 'entrust', 'mimic']) {
 	// 协战装配入口拒绝非normal技能，失败时保留原装配，避免把其他效果作为攻击执行。
 	test(`support: equipment rejects a ${func} skill before changing the equipped slot`, () => {
 		const s = setup();
-		const invalidId = 10018201;
+		const invalidId = 458;
 		initSkills([{ ...s.skills[1], id: invalidId, func }]);
 		s.a.addSkill(invalidId, 1);
 		assert.throws(() => s.a.setSupportSkill(invalidId), /normal/);
@@ -40,7 +40,7 @@ for (const func of ['heal', 'poison', 'nohurt', 'relife', 'observe', 'entrust', 
 // 装配验证使用注册配置，允许先装配未学的normal技能，后续学习生效且不重置次数，0仍可卸下。
 test('support: equipment validates config without learning a missing normal skill', () => {
 	const s = setup();
-	const skillId = 10018202;
+	const skillId = 459;
 	initSkills([{ ...s.skills[1], id: skillId, func: 'normal' }]);
 	s.a.setSupportSkill(skillId);
 	assert.equal(s.a.getSupportSkill(), undefined);
@@ -55,7 +55,7 @@ test('support: equipment validates config without learning a missing normal skil
 for (const protectable of [false, true]) {
 	// 测试：主攻禁止保护时，协战仍独立读取自己的 noprotect 禁止字段，不继承主攻配置。
 	test(`support: protection uses the support skill's own flag (${protectable})`, () => {
-		const protectId = 99217;
+		const protectId = 407;
 		initBuffs([
 			{
 				id: protectId,
@@ -184,7 +184,7 @@ function setup(
 		duiwei: false,
 	});
 	const fight = new Fight(
-		99210,
+		400,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		42,
 	);
@@ -304,7 +304,7 @@ test('support: choose one candidate before its probability roll without retrying
 test('support: forbid filters candidates before selection and preserves their quota', () => {
 	for (const status of ['封印', '眩晕']) {
 		const s = setup();
-		const passiveId = 99215;
+		const passiveId = 405;
 		initPassives([
 			{
 				id: passiveId,
@@ -419,7 +419,7 @@ test('support: passive equipment and runtime equipment share the turn quota', ()
 // 测试：被动同时装配反击与协战时不重建已有技能，也不自动学习尚未拥有的技能。
 test('support: passive equipment preserves learned skills and does not learn missing skills', () => {
 	const s = setup();
-	const passiveId = 99216;
+	const passiveId = 406;
 	initPassives([
 		{
 			id: passiveId,

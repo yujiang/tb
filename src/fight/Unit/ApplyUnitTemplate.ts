@@ -17,6 +17,7 @@ export function applyUnitTemplate(unit: FightUnit, data: MonsterData) {
 	if (data.passiveSkills) unit.setPassiveSkills(clone(data.passiveSkills));
 	if (data.attackSkill !== undefined) unit.setAttackSkill(data.attackSkill);
 	if (data.fbackSkill !== undefined) unit.setFBackSkill(data.fbackSkill);
+	if (data.parrySkill !== undefined) unit.setParrySkill(data.parrySkill);
 	if (data.supportSkill !== undefined) unit.setSupportSkill(data.supportSkill);
 	if (data.ultimateSkill !== undefined) unit.setUltimateSkill(data.ultimateSkill);
 }

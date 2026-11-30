@@ -152,7 +152,7 @@ test('shield: poison uses weakness and refill preserves unrelated stuns', () => 
 	const s = setup(1);
 	initSkills([
 		{
-			id: 1001020,
+			id: 400,
 			name: '破盾毒',
 			magic: true,
 			rand: 1,
@@ -162,10 +162,10 @@ test('shield: poison uses weakness and refill preserves unrelated stuns', () => 
 			sel: s.skills[0].sel,
 		},
 	]);
-	s.actor.addSkill(1001020, 1);
+	s.actor.addSkill(400, 1);
 	const ctx = s.fight.processUnit(s.actor, {
 		cmd: FightCmdEnum.skill,
-		skill: 1001020,
+		skill: 400,
 		target: s.target.uid,
 	});
 	s.flush(ctx);
@@ -174,7 +174,7 @@ test('shield: poison uses weakness and refill preserves unrelated stuns', () => 
 	initBuffs([
 		{
 			...getBuffData(chainIds.rest),
-			id: 1001021,
+			id: 401,
 			name: '额外眩晕',
 			class: undefined,
 			status: ['眩晕'],
@@ -182,7 +182,7 @@ test('shield: poison uses weakness and refill preserves unrelated stuns', () => 
 		},
 	]);
 	const added = initFightContex(s.fight);
-	s.target.addBuff(s.actor, 'test', 1001021, 1, added);
+	s.target.addBuff(s.actor, 'test', 401, 1, added);
 	s.flush(added);
 	s.loop.nextTurn();
 	const turn = initFightContex(s.fight);

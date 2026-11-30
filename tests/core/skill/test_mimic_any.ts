@@ -13,10 +13,10 @@ import {
 } from '../../../src';
 import { setupChain, chainIds } from '../../fixtures/skill_chain';
 
-const advanced = 10015401,
-	first = 10015402,
-	second = 10015403,
-	heal = 10015404;
+const advanced = 400,
+	first = 401,
+	second = 402,
+	heal = 403;
 function setup() {
 	const s = setupChain({ rootSelfBuff: false, finalReactions: false });
 	const copier = new FightUnitUser(
@@ -123,7 +123,7 @@ test('mimic any: copies the selected actor latest defensive action', () => {
 // 测试：同一来源防御后高级模仿读防御，普通模仿仍读最近攻击，两种记录互不覆盖。
 test('mimic any: defensive history does not replace ordinary mimic attack history', () => {
 	const s = setup();
-	const ordinary = 10015407;
+	const ordinary = 406;
 	initSkills([
 		{
 			id: ordinary,
@@ -171,7 +171,7 @@ test('mimic any: replays a friendly protection command', () => {
 	s.fight.getSide(0).units.push(ally);
 	ally.setFight(s.fight, 0);
 	ally.setPos(2);
-	const protect = 10015405;
+	const protect = 404;
 	initBuffs([{ ...getBuffData(chainIds.rest), id: protect, class: 'protect' }]);
 	setFightGlobalData({ protectBuff: protect });
 	s.fight.processUnit(s.actor, { cmd: FightCmdEnum.protect, target: ally.uid });
@@ -223,7 +223,7 @@ test('mimic any: copies an enemy self heal without its costs or cooldown', () =>
 // 测试：未行动的单位或不存在的UID不能作为来源，失败不扣费、不启动高级模仿CD。
 test('mimic any: rejects unknown and unacted sources', () => {
 	const s = setup();
-	for (const source of [s.actor.uid, 999999]) {
+	for (const source of [s.actor.uid, 999]) {
 		assert.equal(
 			s.fight.checkPC(s.copier, { cmd: FightCmdEnum.skill, skill: advanced, target: source }),
 			false,
@@ -246,7 +246,7 @@ test('mimic any: replays entrust through the ordinary PC action slot', async () 
 	s.fight.getSide(0).units.push(b);
 	b.setFight(s.fight, 0);
 	b.setPos(2);
-	const entrust = 10015406;
+	const entrust = 405;
 	initSkills([
 		{
 			id: entrust,

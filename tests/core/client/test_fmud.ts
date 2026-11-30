@@ -11,8 +11,8 @@ const root = path.resolve(__dirname, '../../../..');
 const cli = path.join(root, 'bin-debug/tools/fmud.js');
 // 自动化用例关闭真实延迟；默认200ms节奏由独立回归场景验证。
 process.env.FMUD_LINE_MS = '0';
-process.env.FMUD_GLOBAL_ID = '13001';
-process.env.FMUD_CONST_ID = '14001';
+process.env.FMUD_GLOBAL_ID = '371';
+process.env.FMUD_CONST_ID = '381';
 process.env.FMUD_DATA_DIR = path.join(root, 'resource/assets/json');
 const childEnv = { ...process.env };
 
@@ -26,29 +26,29 @@ test('fmud: defender monsters use only attacker player average and maximum grade
 	const write = (name: string, data: any) =>
 		fs.writeFileSync(path.join(folder, `${name}_xls.json`), JSON.stringify(data));
 	const attrs = read('attr');
-	attrs[6001].grade = 40;
-	attrs[6002].grade = 45;
-	attrs[19100] = {
-		id: 19100,
+	attrs[251].grade = 40;
+	attrs[252].grade = 45;
+	attrs[400] = {
+		id: 400,
 		type: 'monster',
 		grade: 40,
 		diff: 1,
 		career: '战士',
 		hp: 100,
-		levelXls: 19101,
+		levelXls: 401,
 	};
-	attrs[19101] = { id: 19101, type: 'monster', grade: 0, diff: 5, career: '', hp: 10 };
+	attrs[401] = { id: 401, type: 'monster', grade: 0, diff: 5, career: '', hp: 10 };
 	write('attr', attrs);
 	const users = read('user');
-	users[8002].attr = 6002;
+	users[312].attr = 252;
 	write('user', users);
 	const sides = read('side');
-	sides[11001].unitAttrs = [8001, 8002];
-	sides[11002].unitAttrs = [7001, 7002];
+	sides[351].unitAttrs = [311, 312];
+	sides[352].unitAttrs = [301, 302];
 	write('side', sides);
 	write('monster', {
-		7001: { id: 7001, gradeType: 'avg', grade: 90, diff: 1 },
-		7002: { id: 7002, gradeType: 'max', grade: 90, diff: 1 },
+		301: { id: 301, gradeType: 'avg', grade: 90, diff: 1 },
+		302: { id: 302, gradeType: 'max', grade: 90, diff: 1 },
 	});
 	let captured: tb.FightSide;
 	const stop = new Error('captured grade-based sides');
@@ -64,12 +64,12 @@ test('fmud: defender monsters use only attacker player average and maximum grade
 	});
 	process.env.FMUD_DATA_DIR = folder;
 	for (const [aside, expected] of [
-		['11001', [42, 45]],
-		['11005', [40, 40]],
+		['351', [42, 45]],
+		['355', [40, 40]],
 	] as const) {
 		await assert.rejects(
 			runFmud(
-				['12001', aside, '11002', '--auto', '--no-color'],
+				['361', aside, '352', '--auto', '--no-color'],
 				Readable.from([]),
 				new Writable({
 					write(_chunk, _enc, done) {
@@ -99,7 +99,7 @@ test('fmud: character table supplies entry and wolf injury prose', async () => {
 		},
 	});
 	try {
-		await runFmud(['12001', '11004', '11002', '--no-color'], input, output);
+		await runFmud(['361', '354', '352', '--no-color'], input, output);
 		assert.match(text, /刀客（#0）反手抽出雁翎刀.*来吧/);
 		assert.match(text, /灵狼（#1）受了伤，呜呜.*受到48点伤害/);
 		assert.doesNotMatch(text, /\$N|\$w/);
@@ -109,8 +109,8 @@ test('fmud: character table supplies entry and wolf injury prose', async () => {
 });
 
 for (const [globalId, mode] of [
-	['13001', 'pc'],
-	['13002', 'west'],
+	['371', 'pc'],
+	['372', 'west'],
 ]) {
 	// 主人可查看备用列表并召唤，初始宠物不重复列出，新宠次回合能够接收玩家指令。
 	test(`fmud: ${mode} summons a reserve pet and accepts its next turn input`, async () => {
@@ -126,7 +126,7 @@ for (const [globalId, mode] of [
 				if (line.endsWith('指令 > ')) {
 					let command = 'd';
 					if (line.startsWith('刀客 #0'))
-						command = ['summons', 'summon 9002'][ownerPrompts++] ?? 'd';
+						command = ['summons', 'summon 322'][ownerPrompts++] ?? 'd';
 					if (line.startsWith('灵狐 #5') || ++prompts > 10) command = 'quit';
 					input.write(`${command}\n`);
 				}
@@ -134,13 +134,13 @@ for (const [globalId, mode] of [
 			},
 		});
 		try {
-			await runFmud(['12001', '11004', '11002', '--no-color'], input, output);
-			assert.match(text, /备用宠物：9002 灵狐\n/);
+			await runFmud(['361', '354', '352', '--no-color'], input, output);
+			assert.match(text, /备用宠物：322 灵狐\n/);
 			assert.match(text, /刀客（#0）[^\n]*召唤 灵狐（#5）/);
 			assert.match(text, /灵狐 #5 指令 >/);
 			assert.doesNotMatch(text, /指令未通过|未识别消息/);
 		} finally {
-			process.env.FMUD_GLOBAL_ID = '13001';
+			process.env.FMUD_GLOBAL_ID = '371';
 			input.destroy();
 		}
 	});
@@ -167,13 +167,13 @@ for (const [globalId, mode] of [
 			},
 		});
 		try {
-			await runFmud(['12001', '11004', '11002', '--no-color'], input, output);
+			await runFmud(['361', '354', '352', '--no-color'], input, output);
 			assert.equal(prompts, 6);
 			assert.match(text, /没有可重复的指令/);
 			assert.equal((text.match(/刀客（#0）[^\n]*采取防御姿态/g) ?? []).length, 2);
 			assert.equal((text.match(/灵狼（#1）[^\n]*朝山贼刀手（#2）扑去/g) ?? []).length, 2);
 		} finally {
-			process.env.FMUD_GLOBAL_ID = '13001';
+			process.env.FMUD_GLOBAL_ID = '371';
 			input.destroy();
 		}
 	});
@@ -200,7 +200,7 @@ test('fmud: only user and user summon hints render with a speaker', async () => 
 		},
 	});
 	try {
-		await runFmud(['12001', '11004', '11002', '--no-color'], input, output);
+		await runFmud(['361', '354', '352', '--no-color'], input, output);
 		assert.match(text, /刀客（#0）已死亡，行动跳过/);
 		assert.match(text, /灵狼（#1）已死亡，行动跳过/);
 		assert.doesNotMatch(text, /山贼[^\n]*已死亡，行动跳过/);
@@ -225,7 +225,7 @@ test('fmud: defend renders before the next actor', async () => {
 			done();
 		},
 	});
-	assert.equal(await runFmud(['12001', '11004', '11002', '--no-color'], input, output), 0);
+	assert.equal(await runFmud(['361', '354', '352', '--no-color'], input, output), 0);
 	const command = text.indexOf('刀客 #0 指令 > ');
 	const defend = text.indexOf('刀客（#0）', command);
 	const nextActor = text.indexOf('凝神应战，准备出手。', command);
@@ -271,11 +271,11 @@ test('fmud: delays only mud narration and displays status as a complete block', 
 			done();
 		},
 	});
-	const running = runFmud(['12001', '11001', '11002', '--no-color'], Readable.from([]), output);
+	const running = runFmud(['361', '351', '352', '--no-color'], Readable.from([]), output);
 	try {
 		assert.match(chunks[0]?.text ?? '', /^fmud 战斗/, '启动信息应立即显示');
 		assert.equal(await running, 0);
-		const narration = chunks.find((chunk) => chunk.text.startsWith('战斗 #12001 开始'));
+		const narration = chunks.find((chunk) => chunk.text.startsWith('战斗 #361 开始'));
 		assert.ok(narration.ms >= 180, `MUD叙述仅等待${narration.ms}ms`);
 		const state = chunks.find((chunk) => chunk.text.includes('战况 第1回合'));
 		assert.match(state.text, /攻击方[\s\S]*#0[\s\S]*防守方[\s\S]*行动条：/);
@@ -293,14 +293,14 @@ test('fmud: parses arguments and commands without allowing internal flags', () =
 	assert.throws(() => parseFmudArgs(['1', '2', '3', '--bad']), /未知选项/);
 	assert.throws(() => parseFmudArgs(['1.5', '2', '3']), /安全整数/);
 	assert.deepEqual(parseFmudCommand('a 0'), { cmd: tb.FightCmdEnum.attack, target: 0 });
-	assert.deepEqual(parseFmudCommand('s 1001 0'), {
+	assert.deepEqual(parseFmudCommand('s 101 0'), {
 		cmd: tb.FightCmdEnum.skill,
-		skill: 1001,
+		skill: 101,
 		target: 0,
 	});
 	assert.deepEqual(parseFmudCommand('p 0'), { cmd: tb.FightCmdEnum.protect, target: 0 });
 	assert.deepEqual(parseFmudCommand('dismiss 0'), { cmd: tb.FightCmdEnum.dismiss, target: 0 });
-	assert.throws(() => parseFmudCommand('s 1001 0 ignoreCostCD'), /用法/);
+	assert.throws(() => parseFmudCommand('s 101 0 ignoreCostCD'), /用法/);
 	assert.throws(() => parseFmudCommand('{"ignoreCostCD":true}'), /未知指令/);
 });
 
@@ -316,23 +316,23 @@ test('fmud: initializes tables and resolves optional sides from fight data', (t)
 	fs.cpSync(path.join(root, 'resource/assets/json'), folder, { recursive: true });
 	const file = path.join(folder, 'fight_xls.json');
 	const fights = JSON.parse(fs.readFileSync(file, 'utf8'));
-	fights[12001].aSide = 11002;
-	fights[12001].dSide = 11002;
+	fights[361].aSide = 352;
+	fights[361].dSide = 352;
 	fs.writeFileSync(file, JSON.stringify(fights));
 	const tables: XlsTestTables = tb.initAllDatas(folder) as XlsTestTables;
-	assert.equal(tb.getFightData(12001).aSide, 11002);
+	assert.equal(tb.getFightData(361).aSide, 352);
 	assert.ok(tb.getSkillData(Number(Object.keys(tables.skill)[0])));
 	assert.ok(tb.getZhenData(Number(Object.keys(tables.zhen)[0])));
-	for (const positional of [['12001'], ['12001', '11002'], ['12001', '11002', '11002']]) {
+	for (const positional of [['361'], ['361', '352'], ['361', '352', '352']]) {
 		const result = spawnSync(
 			process.execPath,
 			[cli, ...positional, '--data', folder, '--no-color'],
 			{ env: childEnv, encoding: 'utf8', input: '', timeout: 5000 },
 		);
 		assert.equal(result.status, 0, result.stderr);
-		assert.match(result.stdout, /队伍11002 vs 11002/);
+		assert.match(result.stdout, /队伍352 vs 352/);
 	}
-	const missing = spawnSync(process.execPath, [cli, '12002', '--data', folder], {
+	const missing = spawnSync(process.execPath, [cli, '362', '--data', folder], {
 		env: childEnv,
 		encoding: 'utf8',
 		input: '',
@@ -345,7 +345,7 @@ test('fmud: initializes tables and resolves optional sides from fight data', (t)
 // 两边怪物不读标准输入、不等待绘制，同种子输出一致并正常完成战斗。
 test('fmud: monster versus monster completes automatically and deterministically', () => {
 	const run = () =>
-		spawnSync(process.execPath, [cli, '12001', '11002', '11002', '0', '--no-color'], {
+		spawnSync(process.execPath, [cli, '361', '352', '352', '0', '--no-color'], {
 			cwd: path.dirname(root),
 			env: childEnv,
 			input: '',
@@ -369,8 +369,8 @@ test('fmud: monster versus monster completes automatically and deterministically
 // 任一边为玩家时只等待指令，输出动作后直接继续；状态查询和非法指令不消耗行动。
 test('fmud: either player side waits only for commands and never confirms drawing', async () => {
 	for (const [left, right, target] of [
-		[11001, 11002, 6],
-		[11002, 11001, 0],
+		[351, 352, 6],
+		[352, 351, 0],
 	]) {
 		const input = new PassThrough();
 		let text = '',
@@ -384,7 +384,7 @@ test('fmud: either player side waits only for commands and never confirms drawin
 					prompts++;
 					stateCounts.push((text.match(/战况 第1回合/g) ?? []).length);
 					if (prompts === 1) input.write('show\n');
-					else if (prompts === 2) input.write('s 999999\n');
+					else if (prompts === 2) input.write('s 999\n');
 					else if (prompts === 3) input.write(`a ${target}\n`);
 					else input.write('quit\n');
 				} else if (line.startsWith('绘制完成？')) input.write('quit\n');
@@ -392,7 +392,7 @@ test('fmud: either player side waits only for commands and never confirms drawin
 			},
 		});
 		assert.equal(
-			await runFmud(['12001', String(left), String(right), '0', '--no-color'], input, output),
+			await runFmud(['361', String(left), String(right), '0', '--no-color'], input, output),
 			0,
 		);
 		assert.equal(prompts, 4);
@@ -418,15 +418,15 @@ test('fmud: rejects two user sides and handles EOF and bad configuration', async
 		},
 	});
 	assert.equal(
-		await runFmud(['12001', '11001', '11002', '--no-color'], Readable.from([]), output),
+		await runFmud(['361', '351', '352', '--no-color'], Readable.from([]), output),
 		0,
 	);
 	assert.match(text, /已退出本场战斗/);
 	for (const [args, pattern] of [
-		[['12001', '11001', '11003'], /最多允许一边/],
-		[['999999', '11001', '11002'], /未知fight/],
-		[['12001', '999999', '11002'], /未知side/],
-		[['12001', '11001', '11002', '--env', 'missing-fmud.env'], /配置不存在/],
+		[['361', '351', '353'], /最多允许一边/],
+		[['999', '351', '352'], /未知fight/],
+		[['361', '999', '352'], /未知side/],
+		[['361', '351', '352', '--env', 'missing-fmud.env'], /配置不存在/],
 	] as [string[], RegExp][]) {
 		const result = spawnSync(process.execPath, [cli, ...args], {
 			env: childEnv,
@@ -451,19 +451,19 @@ test('fmud: env selects global preset from a custom table directory', (t) => {
 	const data = path.join(folder, 'data');
 	fs.cpSync(path.join(root, 'resource/assets/json'), data, { recursive: true });
 	const global = JSON.parse(fs.readFileSync(path.join(data, 'fight_global_xls.json'), 'utf8'));
-	global[13002].maxTurn = 1;
+	global[372].maxTurn = 1;
 	fs.writeFileSync(path.join(data, 'fight_global_xls.json'), JSON.stringify(global));
 	const env = path.join(folder, '.env');
-	fs.writeFileSync(env, 'FMUD_GLOBAL_ID=13002\nFMUD_DATA_DIR=data\n');
+	fs.writeFileSync(env, 'FMUD_GLOBAL_ID=372\nFMUD_DATA_DIR=data\n');
 	const envFromFile = { ...childEnv };
 	for (const key of ['FMUD_GLOBAL_ID', 'FMUD_CONST_ID', 'FMUD_DATA_DIR']) delete envFromFile[key];
 	const result = spawnSync(
 		process.execPath,
-		[cli, '12001', '11002', '11002', '--env', env, '--no-color'],
+		[cli, '361', '352', '352', '--env', env, '--no-color'],
 		{ env: envFromFile, encoding: 'utf8', input: '', timeout: 5000 },
 	);
 	assert.equal(result.status, 0, result.stderr);
-	assert.match(result.stdout, /global=13002/);
+	assert.match(result.stdout, /global=372/);
 	assert.match(result.stdout, /loopType=west/);
 	assert.match(result.stdout, /第 1 回合/);
 	assert.doesNotMatch(result.stdout, /第 2 回合/);
@@ -471,7 +471,7 @@ test('fmud: env selects global preset from a custom table directory', (t) => {
 
 // 西游模式先收齐玩家和宠物的指令，之后才统一出手；下一轮可正常退出。
 test('fmud: west collects the whole user side before resolving defense actions', async () => {
-	process.env.FMUD_GLOBAL_ID = '13002';
+	process.env.FMUD_GLOBAL_ID = '372';
 	const input = new PassThrough();
 	let text = '',
 		prompts = 0;
@@ -488,18 +488,18 @@ test('fmud: west collects the whole user side before resolving defense actions',
 		},
 	});
 	try {
-		await runFmud(['12001', '11004', '11002', '--no-color'], input, output);
+		await runFmud(['361', '354', '352', '--no-color'], input, output);
 		assert.match(text, /loopType=west/);
 		assert.deepEqual(defensesBeforeInput, [0, 0, 2]);
 	} finally {
-		process.env.FMUD_GLOBAL_ID = '13001';
+		process.env.FMUD_GLOBAL_ID = '371';
 		input.destroy();
 	}
 });
 
 // 烟雨模式不等逐单位输入，自动普攻过程中可提交带单位UID的即时技能，退出不会遗留等待。
 test('fmud: yanyu accepts realtime skills without a PC input turn', async () => {
-	process.env.FMUD_GLOBAL_ID = '13003';
+	process.env.FMUD_GLOBAL_ID = '373';
 	const input = new PassThrough();
 	let text = '',
 		prompts = 0;
@@ -508,13 +508,13 @@ test('fmud: yanyu accepts realtime skills without a PC input turn', async () => 
 			const line = chunk.toString();
 			text += line;
 			if (line.startsWith('烟雨即时指令')) {
-				input.write(['0 s 1001 2\n', '0 q\n', 'quit\n'][prompts++]);
+				input.write(['0 s 101 2\n', '0 q\n', 'quit\n'][prompts++]);
 			}
 			done();
 		},
 	});
 	try {
-		await runFmud(['12001', '11004', '11002', '--no-color'], input, output);
+		await runFmud(['361', '354', '352', '--no-color'], input, output);
 		assert.match(text, /loopType=yanyu/);
 		assert.equal(prompts, 3);
 		assert.equal(
@@ -524,7 +524,7 @@ test('fmud: yanyu accepts realtime skills without a PC input turn', async () => 
 		assert.doesNotMatch(text, /即时技能未被接受|刀客 #0 指令 >/);
 		assert.match(text, /已退出本场战斗/);
 	} finally {
-		process.env.FMUD_GLOBAL_ID = '13001';
+		process.env.FMUD_GLOBAL_ID = '371';
 		input.destroy();
 	}
 });
@@ -541,7 +541,7 @@ test('fmud: renders current and fresh next action bars together each round', asy
 	});
 	assert.equal(
 		await runFmud(
-			['12001', '11001', '11002', '--auto', '--no-color'],
+			['361', '351', '352', '--auto', '--no-color'],
 			Readable.from([]),
 			output,
 		),
@@ -597,7 +597,7 @@ test('fmud: show renders next action order after a speed change', async (t) => {
 		},
 	});
 	try {
-		assert.equal(await runFmud(['12001', '11001', '11002', '--no-color'], input, output), 0);
+		assert.equal(await runFmud(['361', '351', '352', '--no-color'], input, output), 0);
 		assert.equal(blocks.length, 2);
 		assert.match(blocks[1], /下回合行动条：山贼医师\(#8\)/);
 		assert.match(blocks[1], /本回合行动条：[^\n]*山贼医师\(#8\)\[追加\]/);

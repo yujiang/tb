@@ -1,26 +1,26 @@
 {
-  "4001": {
-    "id": 4001,
+  "241": {
+    "id": 241,
     "name": "攻击敌方法师",
     "type": "target",
-    "skill": 1001,
+    "skill": 101,
     "friend": false,
     "career": "法师"
   },
-  "4002": {
-    "id": 4002,
+  "242": {
+    "id": 242,
     "name": "自疗",
     "type": "target",
-    "skill": 1002,
+    "skill": 102,
     "self": true,
     "cond": "hpLow",
     "condData": 0.5
   },
-  "4003": {
-    "id": 4003,
+  "243": {
+    "id": 243,
     "name": "压制敌方输出",
     "type": "target",
-    "skill": 1003,
+    "skill": 103,
     "contributions": "enemyHurt"
   }
 }

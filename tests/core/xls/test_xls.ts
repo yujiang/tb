@@ -43,7 +43,7 @@ test('xls: compiled generator logs added display fields without chalk errors', (
 	const { gen_xls } = require(path.resolve(__dirname, '../../../../bin-debug/tools/xls/gen_xls'));
 	const file = path.join(root, 'resource/assets/json/monster_xls.json');
 	const data = JSON.parse(fs.readFileSync(file, 'utf8'));
-	delete data[7001].weaponName;
+	delete data[301].weaponName;
 	fs.writeFileSync(path.join(folder, 'monster_xls.json'), JSON.stringify(data));
 	const original = console.log,
 		logs: any[] = [];
@@ -65,7 +65,7 @@ test('xls: compiled generator logs added display fields without chalk errors', (
 		false,
 	);
 	assert.equal(
-		JSON.parse(fs.readFileSync(path.join(folder, 'monster_xls.json'), 'utf8'))[7001].weaponName,
+		JSON.parse(fs.readFileSync(path.join(folder, 'monster_xls.json'), 'utf8'))[301].weaponName,
 		'钢刀',
 	);
 });

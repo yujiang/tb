@@ -22,14 +22,14 @@ import {
 	TargetSelectEnum,
 } from '../../../src';
 
-const tauntId = 97801,
-	secondTauntId = 97802;
-const attackId = 97810,
-	healId = 97811,
-	selfId = 97812,
-	positionId = 97813,
-	areaId = 97814,
-	spreadId = 97815;
+const tauntId = 401,
+	secondTauntId = 402;
+const attackId = 410,
+	healId = 411,
+	selfId = 412,
+	positionId = 413,
+	areaId = 414,
+	spreadId = 415;
 
 function attr(hp = 1000): FightAttr {
 	const base = (rand = 0): BaseAttack => ({
@@ -118,7 +118,7 @@ function setup(extra: Partial<BuffData> = {}) {
 		duiwei: false,
 	});
 	const fight = new Fight(
-		97800,
+		400,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
@@ -531,20 +531,20 @@ for (const duration of [true, false]) {
 		initBuffs([
 			{
 				...buff.getXls(),
-				id: 97820,
+				id: 420,
 				class: undefined,
 				status: ['石化'],
 				times: 0,
 				lastTurn: 0,
 			},
 		]);
-		s.source.addBuff(s.source, 'test', 97820, 1, s.ctx);
+		s.source.addBuff(s.source, 'test', 420, 1, s.ctx);
 		const input = { cmd: FightCmdEnum.attack, target: s.other.uid };
 		assert.equal(s.fight.processUnit(s.actor, input)?.defend.uid, s.other.uid);
 		assert.equal(buff.times, duration ? 0 : 2);
 		s.actor.processBeforeTurn(1, s.ctx);
 		assert.equal(!!s.actor.findBuff(tauntId), !duration);
-		s.source.removeBuff(s.source, 'test', 97820, 99, s.ctx);
+		s.source.removeBuff(s.source, 'test', 420, 99, s.ctx);
 		assert.equal(
 			s.fight.processUnit(s.actor, input)?.defend.uid,
 			duration ? s.other.uid : s.source.uid,
@@ -561,9 +561,9 @@ test('taunt count: unrelated effects and blocked actions do not consume charges'
 	s.fight.processUnit(s.actor, { cmd: FightCmdEnum.skill, skill: healId, target: s.friend.uid });
 	s.fight.processUnit(s.actor, { cmd: FightCmdEnum.defend });
 	initBuffs([
-		{ ...buff.getXls(), id: 97821, class: undefined, status: ['眩晕'], times: 0, lastTurn: 0 },
+		{ ...buff.getXls(), id: 421, class: undefined, status: ['眩晕'], times: 0, lastTurn: 0 },
 	]);
-	s.actor.addBuff(s.source, 'test', 97821, 1, s.ctx);
+	s.actor.addBuff(s.source, 'test', 421, 1, s.ctx);
 	s.fight.processUnit(s.actor, { cmd: FightCmdEnum.attack, target: s.other.uid });
 	assert.equal(buff.times, 2);
 	assert.equal(s.source.getHp(), 1000);
@@ -590,16 +590,16 @@ test('taunt count: insufficient resources are free but a failed activation count
 	const s = setup({ lastTurn: 0, times: 2 });
 	const buff = s.add();
 	initSkills([
-		{ ...s.actor.findSkill(attackId).getXls(), id: 97822, cost: { mp: 101 } },
-		{ ...s.actor.findSkill(attackId).getXls(), id: 97823, rand: 0 },
+		{ ...s.actor.findSkill(attackId).getXls(), id: 422, cost: { mp: 101 } },
+		{ ...s.actor.findSkill(attackId).getXls(), id: 423, rand: 0 },
 	]);
-	s.actor.addSkill(97822, 1);
-	s.actor.addSkill(97823, 1);
-	s.fight.processUnit(s.actor, { cmd: FightCmdEnum.skill, skill: 97822, target: s.other.uid });
+	s.actor.addSkill(422, 1);
+	s.actor.addSkill(423, 1);
+	s.fight.processUnit(s.actor, { cmd: FightCmdEnum.skill, skill: 422, target: s.other.uid });
 	assert.equal(buff.times, 2);
 	const ctx = s.fight.processUnit(s.actor, {
 		cmd: FightCmdEnum.skill,
-		skill: 97823,
+		skill: 423,
 		target: s.other.uid,
 	});
 	assert.equal(
@@ -620,11 +620,11 @@ test('taunt count: reaction chains consume only the selected buff once and retai
 	});
 	s.add();
 	const second = s.add(s.second, secondTauntId);
-	initSkills([{ ...s.actor.findSkill(areaId).getXls(), id: 97824, next: attackId }]);
-	s.actor.addSkill(97824, 1);
+	initSkills([{ ...s.actor.findSkill(areaId).getXls(), id: 424, next: attackId }]);
+	s.actor.addSkill(424, 1);
 	const ctx = s.fight.processUnit(s.actor, {
 		cmd: FightCmdEnum.skill,
-		skill: 97824,
+		skill: 424,
 		target: s.other.uid,
 	});
 	assert.equal(ctx?.defend.uid, s.source.uid);

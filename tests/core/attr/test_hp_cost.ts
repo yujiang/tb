@@ -102,7 +102,7 @@ test('HP cost: threshold effects take effect before the skill formula runs', () 
 			attack: { hurtP: 0 }});
 		},
 	});
-	const buffId = 10014010;
+	const buffId = 401;
 	initBuffs([
 		{
 			...getBuffData(chainIds.rest),
