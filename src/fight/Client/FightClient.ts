@@ -256,6 +256,7 @@ export class FightClient {
 				const snapshot = unit.getUnitMsg();
 				if (
 					!actual ||
+					actual.dataId !== snapshot.dataId ||
 					actual.pos !== snapshot.pos ||
 					actual.dead !== snapshot.dead ||
 					!isDeepStrictEqual(actual.display, snapshot.display) ||

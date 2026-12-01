@@ -65,10 +65,10 @@ function register(data: XlsTestTables) {
 	);
 }
 
-function makeSide(data: XlsTestTables, row: any, allocateUid: () => number) {
+function makeSide(data: XlsTestTables, row: any) {
 	register(data);
 	const fight = new tb.Fight(1, data.fight[361], 0);
-	tb.initFightXls(data, allocateUid, () => fight.random());
+	tb.initFightXls(data, () => fight.random());
 	return tb.createSideByXls(row.id);
 }
 
@@ -399,12 +399,7 @@ test('xls data: every configured skill executes with its prerequisites', async (
 			}
 
 			if (row.func === 'tempSummon') {
-				let uid = 1000;
-				tb.initFightXls(
-					data,
-					() => uid++,
-					() => fight.random(),
-				);
+				tb.initFightXls(data, () => fight.random());
 				const owner = tb.createSideByXls(354).units[0];
 				for (const [id, factory] of (owner as tb.FightUnitUser).tempSummons)
 					(actor as tb.FightUnitUser).tempSummons.set(id, factory);
@@ -454,10 +449,7 @@ test('xls data: every configured skill executes with its prerequisites', async (
 				assert.ok(actor.findBuff(id), `${row.name}: ${id}`);
 			for (const [id] of row.rmeoveBuff ?? []) assert.equal(target.findBuff(id), undefined);
 			if (row.removeBuffTag)
-				assert.equal(
-					target.findBuff(row.removeBuffTag === '增益' ? 201 : 227),
-					undefined,
-				);
+				assert.equal(target.findBuff(row.removeBuffTag === '增益' ? 201 : 227), undefined);
 		});
 	}
 });
@@ -489,11 +481,9 @@ test('xls data: template examples instantiate and execute real skills', () => {
 	try {
 		tb.setFightGlobalData(data.fight_global[371]);
 		register(data);
-		let uid = 0;
-		const allocateUid = () => uid++;
 		for (const row of Object.values(data.side)) {
-			const first = makeSide(data, row, allocateUid);
-			const second = makeSide(data, row, allocateUid);
+			const first = makeSide(data, row);
+			const second = makeSide(data, row);
 			assert.notStrictEqual(first.units[0].attr.point, second.units[0].attr.point);
 			const pets =
 				row.type === 'user'
@@ -512,8 +502,8 @@ test('xls data: template examples instantiate and execute real skills', () => {
 			);
 		}
 		const fight = new tb.Fight(361, data.fight[361], 0);
-		const allies = makeSide(data, data.side[351], allocateUid);
-		const enemies = makeSide(data, data.side[352], allocateUid);
+		const allies = makeSide(data, data.side[351]);
+		const enemies = makeSide(data, data.side[352]);
 		fight.createSide(allies, enemies);
 		fight.nextTurn();
 		const target = enemies.units[0];

@@ -1,7 +1,7 @@
 import { checkRules } from './RuleDatas';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { FightXlsTables } from '../CreateSideByXls';
+import { FightXlsTables } from '../Side/CreateSideByXls';
 import { CharacterData } from '../Client/FightMudDatas';
 import { FightData, initFights } from './FightDatas';
 import { FightGlobalData } from './FightGlobalData';
@@ -11,7 +11,7 @@ import { initPassives } from './PassiveDatas';
 import { initSkills, SkillData } from './SkillDatas';
 import { initSides } from './XlsSideDatas';
 import { initMonsters, initUsers, initSummons, initSoldiers } from './XlsUnitDatas';
-import { initZhens } from '../ZhenDatas';
+import { initZhens } from './ZhenDatas';
 import { XlsAttrData, xlsFightTypeAttr } from './XlsAttrDatas';
 import { mergeTable } from '../Skills/Calc';
 

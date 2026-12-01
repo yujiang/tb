@@ -2,6 +2,7 @@ import type { DeepReadonly } from '../../public/DeepReadonly';
 // FightData 填xls实现
 
 export interface FightData {
+	/** 战斗配置表行ID，保存在fight.xls.id；不是CreateFight分配的运行fid。 */
 	id: number;
 	/** 是否允许逃跑，表格行必填；PC/西游在普通行动位执行，烟雨不接受逃跑输入。 */
 	runaway: boolean;

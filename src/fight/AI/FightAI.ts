@@ -1,7 +1,7 @@
 import type { FightContex } from '../Fight';
 import type { FightInput } from '../struct';
 import type { FightUnit } from '../Unit/FightUnit';
-import { FightBehavior } from '../FightBehavior';
+import { FightBehavior } from '../Rules/FightBehavior';
 import type { AIData } from '../Datas/AIDatas';
 import type { FightSkill } from '../Skills/FightSkill';
 

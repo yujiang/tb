@@ -1,5 +1,5 @@
 import type { FightContex } from './Fight';
-import type { FightSide } from './FightSide';
+import type { FightSide } from './Side/FightSide';
 import type { FightUnit } from './Unit/FightUnit';
 import { FightCmdEnum } from './struct';
 

@@ -218,8 +218,8 @@ test('rear doctor AI: target decisions are deterministic for the same seed', () 
 		second = setup();
 	first.warrior.attr.career = second.warrior.attr.career = '医生';
 	assert.deepEqual(
-		Array.from({ length: 10 }, () => first.decide().target),
-		Array.from({ length: 10 }, () => second.decide().target),
+		Array.from({ length: 10 }, () => first.fight.getUnitById(first.decide().target).dataId),
+		Array.from({ length: 10 }, () => second.fight.getUnitById(second.decide().target).dataId),
 	);
 });
 

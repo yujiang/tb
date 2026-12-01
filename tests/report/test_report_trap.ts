@@ -22,7 +22,7 @@ test('report trap: shows an attack before a root trap interrupts it', () => {
 	const damage = lines.findIndex((line) => line.includes('造成 50 点伤害'));
 	const root = lines.findIndex((line) => line.includes('缠绕'));
 	assert.ok(start >= 0 && start < trigger && trigger < damage && damage < root);
-	assert.equal(lines.some((line) => line.startsWith('剑客（#0） 对 卫士（#1） 造成')), false);
+	assert.equal(lines.some((line) => /^剑客（#\d+） 对 卫士（#\d+） 造成/.test(line)), false);
 	assert.equal(lines.filter((line) => line.includes('使用[三连斩·一式]')).length, 1);
 });
 
@@ -33,7 +33,7 @@ test('report trap: resumes original damage after a non-root trap', () => {
 	const start = lines.findIndex((line) => line.includes('使用[三连斩·一式]'));
 	const trigger = lines.findIndex((line) => line.includes('[陷阱]触发'));
 	const damage = lines.findIndex((line) => line.includes('造成 50 点伤害'));
-	const original = lines.findIndex((line) => line.startsWith('剑客（#0） 对 卫士（#1） 造成'));
+	const original = lines.findIndex((line) => /^剑客（#\d+） 对 卫士（#\d+） 造成/.test(line));
 	assert.ok(start >= 0 && start < trigger && trigger < damage && damage < original);
 	assert.equal(lines.filter((line) => line.includes('使用[三连斩·一式]')).length, 1);
 });

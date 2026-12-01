@@ -115,7 +115,7 @@ function setup(extra: Partial<BuffData> = {}) {
 	// 被动构造时添加，尚未绑定 fight。
 	const unit = new FightUnitMonster(1, attributes(50), { dieStay: true, name: '不屈者' }, [[passiveId, 1]]);
 	const ally = new FightUnitMonster(2, attributes(100), { dieStay: true, name: '队友' });
-	for (const u of [attacker, unit, ally]) u.setPos(u.uid === 2 ? 1 : 0);
+	for (const u of [attacker, unit, ally]) u.setPos(u.dataId === 2 ? 1 : 0);
 	const a = new FightSide(),
 		b = new FightSide();
 	a.units.push(attacker);
@@ -142,7 +142,7 @@ function setup(extra: Partial<BuffData> = {}) {
 
 // 测试：非致命伤害不消耗不屈，致命伤害保留一点生命且每场只成功一次。
 test('buqu: nonlethal hits preserve the charge, lethal hits leave 1 HP once per battle', () => {
-	const { fight, unit, ally, loop, client, report, hurt } = setup();
+	const { fight, attacker, unit, ally, loop, client, report, hurt } = setup();
 	const buff = unit.findBuff(buffId);
 	assert.ok(buff instanceof BuffBuqu);
 	assert.equal(hurt(10).damage, 10);
@@ -153,7 +153,7 @@ test('buqu: nonlethal hits preserve the charge, lethal hits leave 1 HP once per 
 	assert.equal(unit.getHp(), 1);
 	assert.equal(unit.isDied(), false);
 	assert.equal(fight.result, FightResultEnum.ongoing);
-	assert.equal(unit.enemyHurt.get(0), 49);
+	assert.equal(unit.enemyHurt.get(attacker.uid), 49);
 	assert.equal(unit.findBuff(buffId), undefined);
 	assert.equal(unit.contextEmitter.listenerCount('beforeHurt'), 0);
 	assert.equal(buff.times, 0);

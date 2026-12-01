@@ -1,4 +1,5 @@
 import { Fight, FightContex, initFightContex } from '../Fight';
+import { removeFight } from '../FightManager';
 import { FightUnit, sortByAttr } from '../Unit/FightUnit';
 import { FightCmdEnum, FightInput, fightMsg, InsertActionPos, FightResultEnum } from '../struct';
 import EventEmitter from 'node:events';
@@ -100,11 +101,7 @@ export abstract class FightLoop {
 
 	sortMsg(next: boolean): fightMsg {
 		const queue = next ? this.nextActionQueue : this.actionQueue;
-		return [
-			next ? 'sortNext' : 'sort',
-			queue.units.map((unit) => unit.uid),
-			queue.display(),
-		];
+		return [next ? 'sortNext' : 'sort', queue.units.map((unit) => unit.uid), queue.display()];
 	}
 	protected syncActionOrder(ctx?: FightContex) {
 		this.removeUnavailableMonsterActions();
@@ -345,6 +342,7 @@ export abstract class FightLoop {
 		if (this.stopped) return;
 
 		this.stopped = true;
+		removeFight(this.fight.fid, this.fight);
 		this.fight.offUnitEvent('dismiss', this.dismissListener);
 		this.fight.clearActionInserter(this.actionInserter);
 		this.actionQueue.clear();
@@ -408,6 +406,7 @@ export abstract class FightLoop {
 	protected refreshActionOrder(ctx?: FightContex) {
 		this.flushAttrs();
 		const before = this.actions.map((action) => action.id);
+		this.removeDepartedActions();
 		this.removeUnavailableMonsterActions();
 		this.sortRemainingActions();
 		this.refreshNextActionOrder(ctx);
@@ -431,6 +430,13 @@ export abstract class FightLoop {
 		this.actionQueue.sort((a, b) => this.compareProcessActions(a, b, false));
 	}
 
+	private removeDepartedActions() {
+		for (const queue of [this.actionQueue, this.nextActionQueue]) {
+			for (const unit of new Set(queue.units)) {
+				if (this.fight.getUnitById(unit.uid) !== unit) queue.removeUnit(unit);
+			}
+		}
+	}
 	private removeUnavailableMonsterActions() {
 		if (this.beforeTurnPending) return;
 
@@ -447,6 +453,7 @@ export abstract class FightLoop {
 		if (!this.nextQueueReady) return;
 
 		const before = this.nextActions.map((action) => action.id);
+		this.removeDepartedActions();
 		const scheduled = new Set(this.nextActionQueue.units);
 		this.nextActionQueue.addUnits(
 			this.fight.getAllUnits().filter((unit) => !scheduled.has(unit)),
@@ -522,7 +529,18 @@ export abstract class FightLoop {
 		this.msgFunc.push(func);
 	}
 	bcMsg(msgs: fightMsg | fightMsg[]) {
-		// 暂时没有发消息, 直接打印
+		const outcome = this.fight.takeOutcomeMsgs();
+		if (outcome.length) {
+			const ctx = initFightContex(this.fight);
+			ctx.msgs = outcome;
+			this.refreshActionOrder(ctx);
+			msgs = [
+				...(typeof msgs?.[0] === 'string'
+					? [msgs as fightMsg]
+					: ((msgs as fightMsg[]) ?? [])),
+				...outcome,
+			];
+		}
 		if (!msgs?.length) return;
 
 		if (this.msgFunc.length > 0) {

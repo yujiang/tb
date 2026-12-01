@@ -1,25 +1,25 @@
-import { selectSummonPos } from './SummonPos';
+import { selectSummonPos } from '../Map/SummonPos';
 import { strict as assert } from 'node:assert';
-import { BaseAttack, FightAttr, FightTypeAttr, ZeroBaseAttack } from './FightAttr';
+import { BaseAttack, FightAttr, FightTypeAttr, ZeroBaseAttack } from '../FightAttr';
+import { createSideFormation, getFormationPassives } from './SideFormation';
 import { FightSide } from './FightSide';
-import { FightUnit } from './Unit/FightUnit';
-import { FightUnitUser } from './Unit/FightUnitUser';
-import { FightUnitSummon } from './Unit/FightUnitSummon';
-import { FightUnitTempSummon } from './Unit/FightUnitTempSummon';
-import { FightUnitMonster } from './Unit/FightUnitMonster';
-import { FightUnitSoldier } from './Unit/FightUnitSoldier';
-import { applyUnitTemplate } from './Unit/ApplyUnitTemplate';
-import { AIData } from './Datas/AIDatas';
-import { RuleData } from './Datas/RuleDatas';
-import { ZhenData } from './ZhenDatas';
-import { SkillData } from './Datas/SkillDatas';
-import { BuffData } from './Datas/BuffDatas';
-import { PassiveData } from './Datas/PassiveDatas';
-import { XlsAttrData, XlsUnitType, xlsFightTypeAttr } from './Datas/XlsAttrDatas';
-import { XlsSideData } from './Datas/XlsSideDatas';
-import { XlsUserData, XlsUnitData } from './Datas/XlsUnitDatas';
-import { IdLevelArray } from './struct';
-import { mergeTableLevel } from './Skills/Calc';
+import { FightUnit } from '../Unit/FightUnit';
+import { FightUnitUser } from '../Unit/FightUnitUser';
+import { FightUnitSummon } from '../Unit/FightUnitSummon';
+import { FightUnitTempSummon } from '../Unit/FightUnitTempSummon';
+import { FightUnitMonster } from '../Unit/FightUnitMonster';
+import { FightUnitSoldier } from '../Unit/FightUnitSoldier';
+import { applyUnitTemplate } from '../Unit/ApplyUnitTemplate';
+import { AIData } from '../Datas/AIDatas';
+import { RuleData } from '../Datas/RuleDatas';
+import { ZhenData } from '../Datas/ZhenDatas';
+import { SkillData } from '../Datas/SkillDatas';
+import { BuffData } from '../Datas/BuffDatas';
+import { PassiveData } from '../Datas/PassiveDatas';
+import { XlsAttrData, XlsUnitType, xlsFightTypeAttr } from '../Datas/XlsAttrDatas';
+import { XlsSideData } from '../Datas/XlsSideDatas';
+import { XlsUserData, XlsUnitData } from '../Datas/XlsUnitDatas';
+import { mergeTableLevel } from '../Skills/Calc';
 
 /** 导出的JSON对象，以各表ID为键；本入口不读取文件，也不设置共享全局规则。 */
 export interface FightXlsTables {
@@ -59,14 +59,23 @@ export interface MonsterGradeParam {
 
 type XlsContext = {
 	tables: FightXlsTables;
-	allocateUid: () => number;
 	random: () => number;
 	grades?: MonsterGradeParam;
 };
 
 let xlsContext: XlsContext;
 
-// 一次组队的阵位、UID和已占位置；延迟创建的宠物/战士工厂继续捕获同一份依赖。
+// 只有XLS阵营保存表格建队依赖，普通FightSide不依赖具体数据来源。
+class XlsFightSide extends FightSide {
+	constructor(private readonly context: XlsContext) {
+		super();
+	}
+	override createNextBo(): FightSide {
+		return createXlsSide(this.context, this.nextBo);
+	}
+}
+
+// 一次组队的阵位和已占位置；延迟创建的宠物/战士工厂继续捕获同一份依赖。
 type SideContext = XlsContext & {
 	side: FightSide;
 	map: { nx: number; ny: number };
@@ -75,18 +84,12 @@ type SideContext = XlsContext & {
 	slots: readonly number[];
 	reserved: Set<number>;
 	occupied: Set<number>;
-	uids: Set<number>;
 };
 
-/** 绑定组队表、宿主UID分配器和战斗随机源；技能、Buff和被动须事先注册。随机源返回[0,1)，不重置宿主UID计数。 */
-export function initFightXls(
-	tables: FightXlsTables,
-	allocateUid: () => number,
-	random: () => number,
-) {
-	assert.equal(typeof allocateUid, 'function', 'A global UID allocator is required');
+/** 绑定组队表和战斗随机源；技能、Buff和被动须事先注册。随机源返回[0,1)，单位UID由FightUnit统一分配。 */
+export function initFightXls(tables: FightXlsTables, random: () => number) {
 	assert.equal(typeof random, 'function', 'A random source is required');
-	xlsContext = { tables, allocateUid, random };
+	xlsContext = { tables, random };
 }
 
 function findRow<T>(rows: Record<number, T>, id: number, name: string): T {
@@ -246,16 +249,22 @@ export function resolveXlsAttr(
 export function createSideByXls(id: number): FightSide {
 	assert.ok(xlsContext, 'Call initFightXls before createSideByXls');
 	const context = xlsContext;
-	const row = findRow(context.tables.side, id, 'side');
-	assert.ok(row.type === 'user' || row.type === 'monster', 'side.type must be user or monster');
-	if (row.type === 'user' && row.unitAttrs.length === 1) {
-		return createSolo(context, row);
-	}
-
-	return createParty(context, row);
+	return createXlsSide(context, id);
 }
 
-/** 按参考玩家等级创建monster队伍；只接受side表monster队伍ID，avg/max只影响gradeType对应模板，显式attr仍优先。沿用initFightXls的UID和随机源，不污染后续建队。 */
+// 换波时复用原上下文，保留参考等级。
+function createXlsSide(context: XlsContext, id: number): FightSide {
+	const row = findRow(context.tables.side, id, 'side');
+	assert.ok(row.type === 'user' || row.type === 'monster', 'side.type must be user or monster');
+	const side =
+		row.type === 'user' && row.unitAttrs.length === 1
+			? createSolo(context, row)
+			: createParty(context, row);
+	side.nextBo = row.nextBo;
+	return side;
+}
+
+/** 按参考玩家等级创建monster队伍；只接受side表monster队伍ID，avg/max只影响gradeType对应模板，显式attr仍优先。沿用initFightXls的随机源，UID由FightUnit统一分配，不污染后续建队。 */
 export function createMonsterByGrade(id: number, param: MonsterGradeParam): FightSide {
 	assert.ok(xlsContext, 'Call initFightXls before createMonsterByGrade');
 	const row = findRow(xlsContext.tables.side, id, 'side');
@@ -268,7 +277,7 @@ export function createMonsterByGrade(id: number, param: MonsterGradeParam): Figh
 			param.max >= param.avg,
 		'Invalid monster grade parameters: expected 0 <= avg <= max as safe integers',
 	);
-	return createParty({ ...xlsContext, grades: { ...param } }, row);
+	return createXlsSide({ ...xlsContext, grades: { ...param } }, id);
 }
 
 // 单人玩家与战士共用玩家阵法；先占全部主阵位，再安排宠物。
@@ -329,30 +338,8 @@ function createSideContext(
 	zhenPos?: number[],
 ): SideContext {
 	const zhen = findRow(context.tables.zhen, zhenId, 'zhen');
-	assert.ok(zhen.mapsize?.length === 2, 'Formation mapsize is required');
-	const map = { nx: zhen.mapsize[0], ny: zhen.mapsize[1] };
-	assert.ok(
-		Number.isSafeInteger(map.nx) && map.nx > 0 && Number.isSafeInteger(map.ny) && map.ny > 0,
-		'Invalid map dimensions',
-	);
-	assert.ok(zhen.pos.length >= mainCount, 'Formation has too few positions');
-	const slots =
-		zhenPos?.slice(0, mainCount) ?? Array.from({ length: mainCount }, (_, index) => index);
-	assert.ok(slots.length >= mainCount, 'Formation has too few positions');
-	assert.ok(
-		slots.every((slot) => Number.isSafeInteger(slot) && slot >= 0 && slot < zhen.pos.length),
-		'Invalid formation slot',
-	);
-	const positions = slots.map((slot) => zhen.pos[slot]);
-	const reserved = new Set(positions);
-	assert.equal(reserved.size, mainCount, 'Occupied position in formation');
-	assert.ok(
-		[...reserved].every(
-			(pos) => Number.isSafeInteger(pos) && pos >= 0 && pos < map.nx * map.ny,
-		),
-		'Invalid formation position',
-	);
-	const side = new FightSide();
+	const { map, slots, positions, reserved } = createSideFormation(zhen, mainCount, zhenPos);
+	const side = new XlsFightSide(context);
 	side.mapsize = [map.nx, map.ny];
 	return {
 		...context,
@@ -363,7 +350,6 @@ function createSideContext(
 		positions,
 		reserved,
 		occupied: new Set(),
-		uids: new Set(),
 	};
 }
 
@@ -375,27 +361,17 @@ function createUnit(
 	temp = false,
 	slot?: number,
 ): FightUnit {
-	const { tables, allocateUid, uids } = context;
+	const { tables } = context;
 	const template = findRow(tables[type] ?? {}, id, type);
 	const attr = resolveXlsAttr(tables, type, template, context.random, context.grades);
-	const uid = allocateUid();
-	assert.ok(Number.isSafeInteger(uid) && !uids.has(uid), `Invalid or repeated UID: ${uid}`);
-	uids.add(uid);
 	const Unit = {
 		user: FightUnitUser,
 		soldier: FightUnitSoldier,
 		summon: temp ? FightUnitTempSummon : FightUnitSummon,
 		monster: FightUnitMonster,
 	}[type];
-	const unit = new Unit(uid, attr, template);
-	const passiveSkills: IdLevelArray = [...(template.passiveSkills ?? [])];
-	if (slot !== undefined) {
-		const { zhen } = context;
-		const lv = zhen.zhenLevel ?? 1;
-		if (zhen.zhenSkill) passiveSkills.push([zhen.zhenSkill, lv]);
-		const posSkill = zhen.posSkills?.[slot];
-		if (posSkill) passiveSkills.push([posSkill, 1]);
-	}
+	const unit = new Unit(template.id, attr, template);
+	const passiveSkills = getFormationPassives(context.zhen, slot, template.passiveSkills);
 	applyUnitTemplate(unit, { ...template, attr, passiveSkills });
 	if (unit instanceof FightUnitMonster) {
 		unit.monsterId = template.id;

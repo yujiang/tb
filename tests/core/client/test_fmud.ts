@@ -100,8 +100,8 @@ test('fmud: character table supplies entry and wolf injury prose', async () => {
 	});
 	try {
 		await runFmud(['361', '354', '352', '--no-color'], input, output);
-		assert.match(text, /刀客（#0）反手抽出雁翎刀.*来吧/);
-		assert.match(text, /灵狼（#1）受了伤，呜呜.*受到48点伤害/);
+		assert.match(text, /刀客（#\d+）反手抽出雁翎刀.*来吧/);
+		assert.match(text, /灵狼（#\d+）受了伤，呜呜.*受到48点伤害/);
 		assert.doesNotMatch(text, /\$N|\$w/);
 	} finally {
 		input.destroy();
@@ -125,9 +125,9 @@ for (const [globalId, mode] of [
 				text += line;
 				if (line.endsWith('指令 > ')) {
 					let command = 'd';
-					if (line.startsWith('刀客 #0'))
+					if (line.startsWith('刀客 #'))
 						command = ['summons', 'summon 322'][ownerPrompts++] ?? 'd';
-					if (line.startsWith('灵狐 #5') || ++prompts > 10) command = 'quit';
+					if (line.startsWith('灵狐 #') || ++prompts > 10) command = 'quit';
 					input.write(`${command}\n`);
 				}
 				done();
@@ -136,8 +136,8 @@ for (const [globalId, mode] of [
 		try {
 			await runFmud(['361', '354', '352', '--no-color'], input, output);
 			assert.match(text, /备用宠物：322 灵狐\n/);
-			assert.match(text, /刀客（#0）[^\n]*召唤 灵狐（#5）/);
-			assert.match(text, /灵狐 #5 指令 >/);
+			assert.match(text, /刀客（#\d+）[^\n]*召唤 灵狐（#\d+）/);
+			assert.match(text, /灵狐 #\d+ 指令 >/);
 			assert.doesNotMatch(text, /指令未通过|未识别消息/);
 		} finally {
 			process.env.FMUD_GLOBAL_ID = '371';
@@ -162,7 +162,10 @@ for (const [globalId, mode] of [
 			write(chunk, _encoding, done) {
 				const line = chunk.toString();
 				text += line;
-				if (line.endsWith('指令 > ')) input.write(`${commands[prompts++] ?? 'quit'}\n`);
+				if (line.endsWith('指令 > '))
+					input.write(
+						`${(commands[prompts++] ?? 'quit').replace('a 2', 'a ' + text.match(/山贼刀手（#(\d+)）/)[1])}\n`,
+					);
 				done();
 			},
 		});
@@ -170,8 +173,8 @@ for (const [globalId, mode] of [
 			await runFmud(['361', '354', '352', '--no-color'], input, output);
 			assert.equal(prompts, 6);
 			assert.match(text, /没有可重复的指令/);
-			assert.equal((text.match(/刀客（#0）[^\n]*采取防御姿态/g) ?? []).length, 2);
-			assert.equal((text.match(/灵狼（#1）[^\n]*朝山贼刀手（#2）扑去/g) ?? []).length, 2);
+			assert.equal((text.match(/刀客（#\d+）[^\n]*采取防御姿态/g) ?? []).length, 2);
+			assert.equal((text.match(/灵狼（#\d+）[^\n]*朝山贼刀手（#\d+）扑去/g) ?? []).length, 2);
 		} finally {
 			process.env.FMUD_GLOBAL_ID = '371';
 			input.destroy();
@@ -201,8 +204,8 @@ test('fmud: only user and user summon hints render with a speaker', async () => 
 	});
 	try {
 		await runFmud(['361', '354', '352', '--no-color'], input, output);
-		assert.match(text, /刀客（#0）已死亡，行动跳过/);
-		assert.match(text, /灵狼（#1）已死亡，行动跳过/);
+		assert.match(text, /刀客（#\d+）已死亡，行动跳过/);
+		assert.match(text, /灵狼（#\d+）已死亡，行动跳过/);
 		assert.doesNotMatch(text, /山贼[^\n]*已死亡，行动跳过/);
 		assert.doesNotMatch(text, /\n已死亡，行动跳过/);
 	} finally {
@@ -226,10 +229,10 @@ test('fmud: defend renders before the next actor', async () => {
 		},
 	});
 	assert.equal(await runFmud(['361', '354', '352', '--no-color'], input, output), 0);
-	const command = text.indexOf('刀客 #0 指令 > ');
-	const defend = text.indexOf('刀客（#0）', command);
+	const command = text.search(/刀客 #\d+ 指令 > /);
+	const defend = text.indexOf(text.match(/刀客（#\d+）/)[0], command);
 	const nextActor = text.indexOf('凝神应战，准备出手。', command);
-	assert.match(text.slice(command, nextActor), /刀客（#0）[^\n]*防御/);
+	assert.match(text.slice(command, nextActor), /刀客（#\d+）[^\n]*防御/);
 	assert.ok(defend > command && defend < nextActor);
 	input.destroy();
 });
@@ -256,7 +259,7 @@ test('fmud: report and mud describe defense messages', () => {
 		lines.length = 0;
 		report.onMsg(['defend', 0]);
 		assert.equal(lines.length, 1);
-		assert.match(lines[0], /刀客（#0）.*防御/);
+		assert.match(lines[0], /刀客（#\d+）.*防御/);
 	}
 });
 
@@ -275,10 +278,10 @@ test('fmud: delays only mud narration and displays status as a complete block', 
 	try {
 		assert.match(chunks[0]?.text ?? '', /^fmud 战斗/, '启动信息应立即显示');
 		assert.equal(await running, 0);
-		const narration = chunks.find((chunk) => chunk.text.startsWith('战斗 #361 开始'));
+		const narration = chunks.find((chunk) => /^战斗 #\d+ 开始/.test(chunk.text));
 		assert.ok(narration.ms >= 180, `MUD叙述仅等待${narration.ms}ms`);
 		const state = chunks.find((chunk) => chunk.text.includes('战况 第1回合'));
-		assert.match(state.text, /攻击方[\s\S]*#0[\s\S]*防守方[\s\S]*行动条：/);
+		assert.match(state.text, /攻击方[\s\S]*#\d+[\s\S]*防守方[\s\S]*行动条：/);
 	} finally {
 		await running;
 		process.env.FMUD_LINE_MS = '0';
@@ -417,10 +420,7 @@ test('fmud: rejects two user sides and handles EOF and bad configuration', async
 			done();
 		},
 	});
-	assert.equal(
-		await runFmud(['361', '351', '352', '--no-color'], Readable.from([]), output),
-		0,
-	);
+	assert.equal(await runFmud(['361', '351', '352', '--no-color'], Readable.from([]), output), 0);
 	assert.match(text, /已退出本场战斗/);
 	for (const [args, pattern] of [
 		[['361', '351', '353'], /最多允许一边/],
@@ -508,7 +508,9 @@ test('fmud: yanyu accepts realtime skills without a PC input turn', async () => 
 			const line = chunk.toString();
 			text += line;
 			if (line.startsWith('烟雨即时指令')) {
-				input.write(['0 s 101 2\n', '0 q\n', 'quit\n'][prompts++]);
+				const owner = text.match(/刀客（#(\d+)）/)[1];
+				const target = text.match(/山贼刀手（#(\d+)）/)[1];
+				input.write([`${owner} s 101 ${target}\n`, `${owner} q\n`, 'quit\n'][prompts++]);
 			}
 			done();
 		},
@@ -518,7 +520,7 @@ test('fmud: yanyu accepts realtime skills without a PC input turn', async () => 
 		assert.match(text, /loopType=yanyu/);
 		assert.equal(prompts, 3);
 		assert.equal(
-			(text.match(/刀客（#0）[^\n]*使出\[斩击\][^\n]*山贼刀手（#2）/g) ?? []).length,
+			(text.match(/刀客（#\d+）[^\n]*使出\[斩击\][^\n]*山贼刀手（#\d+）/g) ?? []).length,
 			2,
 		);
 		assert.doesNotMatch(text, /即时技能未被接受|刀客 #0 指令 >/);
@@ -540,11 +542,7 @@ test('fmud: renders current and fresh next action bars together each round', asy
 		},
 	});
 	assert.equal(
-		await runFmud(
-			['361', '351', '352', '--auto', '--no-color'],
-			Readable.from([]),
-			output,
-		),
+		await runFmud(['361', '351', '352', '--auto', '--no-color'], Readable.from([]), output),
 		0,
 	);
 	assert.ok(blocks.length > 1);
@@ -574,7 +572,7 @@ test('fmud: show renders next action order after a speed change', async (t) => {
 			if (text.includes('战况 第')) blocks.push(text);
 			if (text.endsWith('指令 > ')) {
 				if (prompts++ === 0) {
-					const unit = loop.fight.getUnitById(8);
+					const unit = loop.fight.getSideUnits(1)[2];
 					unit.attr.speed = 10000;
 					loop.onChangeSpeed(unit);
 					loop.fight.insertAction(
@@ -599,9 +597,9 @@ test('fmud: show renders next action order after a speed change', async (t) => {
 	try {
 		assert.equal(await runFmud(['361', '351', '352', '--no-color'], input, output), 0);
 		assert.equal(blocks.length, 2);
-		assert.match(blocks[1], /下回合行动条：山贼医师\(#8\)/);
-		assert.match(blocks[1], /本回合行动条：[^\n]*山贼医师\(#8\)\[追加\]/);
-		assert.match(blocks[1], /下回合行动条：[^\n]*山贼医师\(#8\)\[追加\]/);
+		assert.match(blocks[1], /下回合行动条：山贼医师\(#\d+\)/);
+		assert.match(blocks[1], /本回合行动条：[^\n]*山贼医师\(#\d+\)\[追加\]/);
+		assert.match(blocks[1], /下回合行动条：[^\n]*山贼医师\(#\d+\)\[追加\]/);
 		assert.doesNotMatch(blocks[1], /行动\d+/);
 	} finally {
 		input.destroy();

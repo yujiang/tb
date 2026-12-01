@@ -1,3 +1,4 @@
+import { normalizeFightUids, normalizeUnitText } from '../fixtures/normalize_fight_uids';
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { FightResultEnum, FightActionDisplay } from '../../src';
@@ -49,6 +50,6 @@ test('report demo: generated boss shows all three rule axes in a real battle', a
 test('report demo: AI report is deterministic for the same templates and seed', async () => {
 	const first = await runAIReport(() => {}, false),
 		second = await runAIReport(() => {}, false);
-	assert.deepEqual(first.messages, second.messages);
-	assert.equal(first.report.toString(), second.report.toString());
+	assert.deepEqual(normalizeFightUids(first.messages), normalizeFightUids(second.messages));
+	assert.equal(normalizeUnitText(first.report.toString()), normalizeUnitText(second.report.toString()));
 });

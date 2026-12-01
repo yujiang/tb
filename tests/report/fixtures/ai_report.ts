@@ -112,10 +112,8 @@ export async function runAIReport(
 		{ id: heroZhen, pos: [0] },
 		{ id: bossZhen, pos: [4] },
 	]);
-	let nextUid = 0;
-	const allocateUid = () => nextUid++;
-	const left = CreateMonsterSide([heroId], heroZhen, allocateUid);
-	const right = CreateMonsterSide([bossId], bossZhen, allocateUid);
+	const left = CreateMonsterSide([heroId], heroZhen);
+	const right = CreateMonsterSide([bossId], bossZhen);
 	setFightGlobalData({
 		protectBuff: undefined,
 		allShieldBreak: false,

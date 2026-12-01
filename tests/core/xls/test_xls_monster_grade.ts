@@ -35,14 +35,11 @@ function setup() {
 		diff: 1,
 	};
 	tables.side[453] = { id: 453, type: 'monster', zhen: 343, unitAttrs: [400, 401, 402] };
-	let uid = 0;
 	tb.initFightXls(
 		tables,
-		() => uid++,
 		() => {
 			throw new Error('gradeType must not sample xls.grade');
-		},
-	);
+		});
 	return tables;
 }
 

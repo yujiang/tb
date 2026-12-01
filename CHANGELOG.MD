@@ -144,3 +144,8 @@ xls上述的改法是为了一条数据可以对应不同的对手，比如一�
 1. 招架可以临时改掉fbackskill，实现招架必然反击。
 2. 让测试用到xls的id，都<1000；以便跟正式版区别开来。
 3. 使用 DeepReadonly wrap xls
+
+# 0.2.7
+1. nextBo 下一波敌人也可以
+2. 接入player,team 
+3. 管理fight

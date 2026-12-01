@@ -53,7 +53,7 @@ test('report neigong: prints mitigation and actual damage together', () => {
 	assert.equal(s.target.getHp(), 978);
 	assert.ok(
 		mud.lines.includes(
-			'刀客（#1）气息一沉，运起[护体真气]，卸去46点伤害。刀客受到了22点伤害。',
+			`刀客（#${s.target.uid}）气息一沉，运起[护体真气]，卸去46点伤害。刀客受到了22点伤害。`,
 		),
 	);
 });

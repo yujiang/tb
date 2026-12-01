@@ -1,3 +1,4 @@
+import { normalizeFightUids, normalizeUnitText } from '../fixtures/normalize_fight_uids';
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import {
@@ -227,7 +228,7 @@ test('mud: live loop binding prints a complete story without changing battle sta
 	const baseline = await runReactionReport(() => {});
 	assert.ok(live.report instanceof FightMud);
 	assert.equal(live.client.checkSame(live.fight), true);
-	assert.deepEqual(live.messages, baseline.messages);
+	assert.deepEqual(normalizeFightUids(live.messages), normalizeFightUids(baseline.messages));
 	assert.equal(live.fight.result, baseline.fight.result);
 	assert.equal(live.fight.turn, baseline.fight.turn);
 	assert.equal(live.fight.random(), baseline.fight.random());

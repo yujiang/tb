@@ -18,12 +18,12 @@ test('side contributions: actual damage and healing belong to their source side'
 	fight.resolveAction(() => target.onHurt(actor, 'test', 99999, ctx)); // 实际扣10。
 	actor.onHurt(other, 'test', 30, ctx);
 	actor.onHeal(actor, 'heal', 10, ctx);
-	assert.equal(own.hurt.get(0), 10);
-	assert.equal(own.heal.get(0), 60);
+	assert.equal(own.hurt.get(actor.uid), 10);
+	assert.equal(own.heal.get(actor.uid), 60);
 	assert.equal(enemy.hurt.get(other.uid), 30);
 	assert.equal(enemy.hurt.has(actor.uid), false);
 	assert.equal(enemy.heal.size, 0);
-	assert.equal(own.getContributions()[0].uid, 0);
+	assert.equal(own.getContributions()[0].uid, actor.uid);
 });
 
 // 测试：来源死亡或离场后仍保留战后个人贡献，零贡献成员也展示，导出数据不能反向修改内部记录。

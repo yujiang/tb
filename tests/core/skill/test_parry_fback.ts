@@ -214,12 +214,9 @@ test('parry fback: exported example equips parry and restores default counter af
 	setFightGlobalData(tables.fight_global[371]);
 	const fight = new Fight(361, tables.fight[361], 0);
 	fight.random = () => 0;
-	let uid = 0;
 	initFightXls(
 		tables,
-		() => uid++,
-		() => fight.random(),
-	);
+		() => fight.random());
 	const players = createSideByXls(354);
 	const enemies = createSideByXls(358);
 	fight.createSide(players, enemies);

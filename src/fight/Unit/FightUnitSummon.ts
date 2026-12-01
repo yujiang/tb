@@ -20,7 +20,7 @@ export class FightUnitSummon extends FightUnitCost {
 		return this.fight.processUnit(this, this.getActionInput(turn, initFightContex(this.fight)));
 	}
 
-	/** 主人FightUnit的uid，由宿主创建召唤物时设置，0有效；dismiss通过此字段校验操作者，不配置时不能被指令移除。 */
+	/** 主人FightUnit的战斗uid，组队/召唤时绑定；dismiss通过此字段校验操作者，不配置时不能被指令移除。 */
 	user: number;
 	findUser() {
 		return this.fight?.getUnitById(this.user) as FightUnitUser;

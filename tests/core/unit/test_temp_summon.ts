@@ -52,17 +52,12 @@ function setup(
 		defaultProtectSkill: 199,
 		defaultFBackSkill: 193,
 	});
-	let uid = 0;
 	const fight = new tb.Fight(
 		451,
 		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
-	tb.initFightXls(
-		tables,
-		() => uid++,
-		() => fight.random(),
-	);
+	tb.initFightXls(tables, () => fight.random());
 	let users, enemies;
 	if (reverse) {
 		enemies = tb.createSideByXls(352);
@@ -140,9 +135,12 @@ test('temp summon: target zero is valid and dead targets fall back to random ene
 	const s = setup(t, tb.FightLoopWest, true);
 	const { pet } = s.summon();
 	const a = s.enemies[0];
-	assert.equal(a.uid, 0);
+	assert.equal(a.dataId, 301);
 	s.fight.processUnit(s.owner, { cmd: tb.FightCmdEnum.attack, target: a.uid });
-	assert.equal(pet.getActionInput(s.fight.turn, tb.initFightContex(s.fight)).target, 0);
+	assert.equal(
+		pet.getActionInput(s.fight.turn, tb.initFightContex(s.fight)).target,
+		s.enemies[0].uid,
+	);
 	a.die();
 	const input = pet.getActionInput(s.fight.turn, tb.initFightContex(s.fight));
 	assert.deepEqual(input, { cmd: tb.FightCmdEnum.none });
@@ -370,12 +368,20 @@ test('temp summon: only current valid attacking inputs override memory, includin
 	const s = setup(t, tb.FightLoopWest, true);
 	const { pet } = s.summon();
 	s.owner.lastAttackTarget = s.enemies[1].uid;
-	s.owner.input = { cmd: tb.FightCmdEnum.skill, skill: 101, target: 0, turn: s.fight.turn };
-	assert.equal(pet.getActionInput(s.fight.turn, tb.initFightContex(s.fight)).target, 0);
+	s.owner.input = {
+		cmd: tb.FightCmdEnum.skill,
+		skill: 101,
+		target: s.enemies[0].uid,
+		turn: s.fight.turn,
+	};
+	assert.equal(
+		pet.getActionInput(s.fight.turn, tb.initFightContex(s.fight)).target,
+		s.enemies[0].uid,
+	);
 	for (const input of [
-		{ cmd: tb.FightCmdEnum.skill, skill: otherSkill, target: 0 },
-		{ cmd: tb.FightCmdEnum.defend, target: 0 },
-		{ cmd: tb.FightCmdEnum.attack, target: 0, turn: s.fight.turn - 1 },
+		{ cmd: tb.FightCmdEnum.skill, skill: otherSkill, target: s.enemies[0].uid },
+		{ cmd: tb.FightCmdEnum.defend, target: s.enemies[0].uid },
+		{ cmd: tb.FightCmdEnum.attack, target: s.enemies[0].uid, turn: s.fight.turn - 1 },
 		{ cmd: tb.FightCmdEnum.attack, target: 999 },
 	]) {
 		s.owner.input = input;

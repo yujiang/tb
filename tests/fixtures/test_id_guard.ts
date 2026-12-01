@@ -10,7 +10,7 @@ for (const [file, names] of [
 	['Datas/FightDatas', ['initFights']],
 	['Datas/XlsSideDatas', ['initSides']],
 	['Datas/XlsUnitDatas', ['initMonsters', 'initUsers', 'initSummons', 'initSoldiers']],
-	['ZhenDatas', ['initZhens']],
+	['Datas/ZhenDatas', ['initZhens']],
 ] as const) {
 	const registry = require(`../../src/fight/${file}`);
 	for (const name of names) {

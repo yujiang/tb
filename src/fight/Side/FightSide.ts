@@ -1,14 +1,15 @@
-import { Fight } from './Fight';
-import { BaseAttack, FightAttr, FinalAttack, ZeroBaseAttack, ZeroFinalAttack } from './FightAttr';
-import { FightUnit } from './Unit/FightUnit';
-import { FightUnitMonster } from './Unit/FightUnitMonster';
-import { FightSideEnum } from './struct';
-import { FightUltimate } from './FightUltimate';
+import { Fight } from '../Fight';
+import { BaseAttack, FightAttr, FinalAttack, ZeroBaseAttack, ZeroFinalAttack } from '../FightAttr';
+import { FightUnit } from '../Unit/FightUnit';
+import { FightUnitMonster } from '../Unit/FightUnitMonster';
+import { FightSideEnum } from '../struct';
+import { FightUltimate } from '../FightUltimate';
+import { strict as assert } from 'node:assert';
 
 export interface simpleData {
 	/** 简单示例单位名称。 */
 	name: string;
-	/** 运行单位 uid，不是怪物模板 ID；由宿主保证本场唯一。 */
+	/** 来源数据ID，创建后保存在dataId；战斗uid由FightUnit全局分配。 */
 	id: number;
 	/** 地图平面位置，从0开始，pos=y*nx+x；此辅助函数不校验地图边界。 */
 	pos: number;
@@ -25,7 +26,7 @@ export interface simpleData {
 
 function defaultBaseAttack(): BaseAttack {
 	return {
-		... ZeroBaseAttack(), 
+		...ZeroBaseAttack(),
 		rand: 0.5,
 		hit: 100,
 		critDeep: 1,
@@ -67,6 +68,7 @@ export class FightSide {
 		}));
 	}
 
+	// 只提供给测试用
 	createSimpleMonster(f: Fight, datas: simpleData[]): void {
 		for (const data of datas) {
 			const attr = new FightAttr();
@@ -134,4 +136,15 @@ export class FightSide {
 	}
 
 	onWin(reward: number, recover: number) {}
+
+	allDie(): boolean {
+		return this.units.every((unit) => unit.isDied());
+	}
+
+	/** 下一波标识，XLS阵营使用side表ID；省略或0表示无后续波次。 */
+	nextBo?: number;
+	/** 由具体阵营重载下一波的创建方式；基础阵营不提供建队规则。 */
+	createNextBo(): FightSide {
+		assert.fail('Override createNextBo to create the next wave');
+	}
 }

@@ -7,7 +7,7 @@ import { RuleData } from './RuleDatas';
 import { AIData } from './AIDatas';
 
 export interface MonsterData extends FightDisplayInput {
-	/** 怪物模板 ID，0 有效；不是运行单位 uid；同模板可以重复生成，uid 由宿主分配。 */
+	/** 怪物模板 ID，0 有效；不是运行单位 uid；同模板可以重复生成，战斗uid由FightUnit统一分配，原id保存在dataId及display.dataId。 */
 	id: number;
 
 	/** 完整初始 FightAttr，可来自同结构 JSON；生成时恢复为 FightAttr 并深拷贝，各实例独立。 */

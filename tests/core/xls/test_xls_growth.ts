@@ -134,12 +134,9 @@ test('xls growth: side creation and deferred factories share the captured random
 	tables.monster[301] = { id: 301, grade: [50, 54], diff: [1, 3] };
 	tables.side[352].unitAttrs = [301, 301];
 	const draws = [0, 0, 0.999999, 0.999999];
-	let uid = 0;
 	tb.initFightXls(
 		tables,
-		() => uid++,
-		() => draws.shift(),
-	);
+		() => draws.shift());
 	const side = tb.createSideByXls(352);
 	assert.deepEqual(
 		side.units.map((unit) => [unit.attr.grade, unit.attr.point.hp]),
@@ -162,17 +159,13 @@ test('xls growth: side creation and deferred factories share the captured random
 	pets.summon[322] = { id: 322, grade: [50, 54], diff: 1 };
 	tb.initFightXls(
 		pets,
-		() => uid++,
-		() => 0.5,
-	);
+		() => 0.5);
 	const owner = tb.createSideByXls(354).units[0];
 	tb.initFightXls(
 		pets,
-		() => uid++,
 		() => {
 			throw new Error('wrong context');
-		},
-	);
+		});
 	assert.equal((owner as tb.FightUnitUser).summons.get(322)().attr.grade, 52);
 	assert.equal((owner as tb.FightUnitUser).tempSummons.get(322)().attr.point.hp, 120);
 });

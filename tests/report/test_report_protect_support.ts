@@ -174,12 +174,12 @@ test('report demo: protect and support share a real round with incremental clien
 	assert.deepEqual(
 		messages.filter((msg) => msg[0] === 'hurt').map((msg) => [msg[2], msg[4]]),
 		[
-			[3, 50],
-			[2, 50],
-			[3, 20],
-			[2, 20],
-			[3, 10],
-			[2, 30],
+			[protector.uid, 50],
+			[victim.uid, 50],
+			[protector.uid, 20],
+			[victim.uid, 20],
+			[protector.uid, 10],
+			[victim.uid, 30],
 		],
 	);
 	const death = messages.findIndex((msg) => msg[0] === 'die');

@@ -4,7 +4,7 @@
 
 源码：[CreateSideByXls.ts](../../src/fight/CreateSideByXls.ts)。这些是模拟表格的宿主装配结构，不改变原生 `MonsterData.attr: FightAttr`。
 
-先调用 `initFightXls(tables, allocateUid, random)` 绑定组队表、全局UID分配器和随机源；技能、Buff和被动须先注册，可调用initAllDatas；随后 `createSideByXls(sideId)` 返回新FightSide。宿主加载JSON、设置全局规则和常量后创建双方，最后调用Fight.createSide自动建图。UID分配器须保证整场唯一，0有效；初始化不重置宿主UID计数。随机函数须返回[0,1)，可注册为 `() => fight.random()`，宠物随机落位继续消耗同一战斗的随机状态。
+先调用 `initFightXls(tables, random)` 绑定组队表和随机源；技能、Buff和被动须先注册，可调用initAllDatas；随后 `createSideByXls(sideId)` 返回新FightSide。宿主加载JSON、设置全局规则和常量后创建双方，最后调用Fight.createSide自动建图。单位构造时由FightUnit分配全局战斗UID（1～1,000,000，超出回到1），初始化不重置；原始单位表ID保存在dataId和display.dataId，0仍是有效表ID。随机函数须返回[0,1)，可注册为 `() => fight.random()`，宠物随机落位继续消耗同一战斗的随机状态。
 
 共享初始化覆盖当前组队依赖，不持有地图。创建函数同步捕获当次依赖；后续初始化只影响之后的创建。文件加载、输入循环和战斗中换宠不在此入口内。
 
@@ -44,6 +44,7 @@ XlsUserData移除attackSkill、fbackSkill、supportSkill、ultimateSkill四个�
 | type | 必填user或monster，整队只查询这一类单位表，不支持summon队或混填 |
 | unitAttrs | 必填模板ID数组，允许重复模板，但运行UID必须各自独立 |
 | zhen | 必填阵法ID，读取mapsize和pos；多人玩家/怪物按unitAttrs排序，单人user可被user.zhen覆盖；阵位数量不足报错 |
+| nextBo? | 全灭后生成的下一波side表ID，正整数；省略或0表示末波。沿用原建队的表、战斗随机源与参考等级，新波地图尺寸须与战场一致 |
 | zhenPos? | 多人玩家与怪物队按unitAttrs顺序指定阵法槽位下标，省略为[0,1,2,...]；单人user使用user.zhenPos |
 
 ## ZhenData
@@ -124,4 +125,6 @@ fight、fight_global、fight_const由宿主单独用于Fight构造及全局初�
 
 示例：玩家314配置fightSoldiers=[331,332]、zhen=341；队伍355仅引用314。上场为佣兵队长、佣兵刀客、佣兵术士和灵狼；队伍自身zhen=342，用于演示单人时被玩家阵法覆盖。`npm run fmud -- 361 355 352 --no-color`可试玩，loopType取选用的全局配置。源码还保留从FightUnitUser模块导入FightUnitSummon的兼容入口。
 
-组队代码按职责拆分：createSideByXls只查队伍并分流，内部createSolo处理单人玩家与战士，createParty处理多人玩家及怪物队；createSideContext集中验证地图和预留阵位，createUnit/addUnit分开实例创建与站位入队，addUserSummons统一注册临时/备用工厂并安排出战宠物。辅助函数不新增公共调用入口，延迟工厂继续捕获所属队伍创建时的表格依赖及UID分配器。
+组队代码按职责拆分：createSideByXls只查队伍并分流，内部createSolo处理单人玩家与战士，createParty处理多人玩家及怪物队；createSideContext集中验证地图和预留阵位，createUnit/addUnit分开实例创建与站位入队，addUserSummons统一注册临时/备用工厂并安排出战宠物。辅助函数不新增公共调用入口，延迟工厂继续捕获所属队伍创建时的表格依赖及随机源。
+
+换波在完整动作及其反应链结束后的胜负检查中执行。旧单位永久离场并清理监听及剩余行动，另一方资源、当前回合、阵营贡献和每回合大招限制继续保留。新单位从下一回合行动。循环依次广播 `[nextBo, 下一波side表ID, 阵营0或1]` 和 `[side, 阵营0或1, 新单位完整数据数组]`；客户端复用 `side` 消息替换阵营。`processUnit/executeUnit` 返回的 `ctx.msgs` 也包含创建消息。直接调用 `checkOutcome/resolveAction` 等没有动作上下文返回值的边界时，宿主可用 `takeOutcomeMsgs()` 取走换波消息；使用循环时自动广播。配置不存在、地图不匹配、空波次或UID重复会抛错，循环按结算异常统一收尾。

@@ -106,7 +106,7 @@ export async function runReactionReport(
 		defend = new FightSide();
 	attack.units.push(hero);
 	defend.units.push(guard, archer);
-	for (const u of [hero, guard, archer]) u.setPos(u.uid === 2 ? 1 : 0);
+	for (const u of [hero, guard, archer]) u.setPos(u.dataId === 2 ? 1 : 0);
 	fight.createSide(attack, defend);
 	const loop = new FightLoopWest(fight);
 	const client = new FightClient();

@@ -1,7 +1,7 @@
 import { FightAI, isContributionsType } from './FightAI';
 import type { FightUnit } from '../Unit/FightUnit';
 import type { FightSkill } from '../Skills/FightSkill';
-import { FightBehavior } from '../FightBehavior';
+import { FightBehavior } from '../Rules/FightBehavior';
 
 // 选择方法与使用的技能独立配置；只决定普通行动，技能结算与嘲讽仍走公共流程。
 export class FightAITarget extends FightAI {

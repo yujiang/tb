@@ -1,3 +1,4 @@
+import { normalizeFightUids } from '../../fixtures/normalize_fight_uids';
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import {
@@ -43,8 +44,8 @@ for (const cmd of [FightCmdEnum.none, FightCmdEnum.attack, FightCmdEnum.skill]) 
 			const expected = second.fight.processUnit(second.actor, input);
 			assert.ok(actual?.actionStarted);
 			assert.ok(expected?.actionStarted);
-			assert.equal(actual.defend.uid, expected.defend.uid);
-			assert.deepEqual(actual.msgs, expected.msgs);
+			assert.equal(actual.defend.dataId, expected.defend.dataId);
+			assert.deepEqual(normalizeFightUids(actual.msgs, [first.actor, first.target, first.other]), normalizeFightUids(expected.msgs, [second.actor, second.target, second.other]));
 			assert.deepEqual(targeted, original);
 			if (state !== 'unset') assert.equal(actual.defend.uid, first.other.uid);
 

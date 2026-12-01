@@ -1,13 +1,14 @@
 import type { DeepReadonly } from '../public/DeepReadonly';
+import { removeFight } from './FightManager';
 // 核心的战斗对象
-import { FightMap } from './FightMap';
+import { FightMap } from './Map/FightMap';
 import { FightMimic } from './FightMimic';
-import { FightSide } from './FightSide';
+import { FightSide } from './Side/FightSide';
 import { FightUnit, UnitEventFunc, sortByAttr } from './Unit/FightUnit';
 import { FightUnitUser } from './Unit/FightUnitUser';
 import { FightUnitSummon } from './Unit/FightUnitSummon';
 import { FightUnitTempSummon } from './Unit/FightUnitTempSummon';
-import { selectSummonPos } from './SummonPos';
+import { selectSummonPos } from './Map/SummonPos';
 import { FightUnitEvent } from './Datas/BuffDatas';
 import type { FightUnitEventMap } from './Datas/BuffDatas';
 import {
@@ -27,11 +28,7 @@ import { attackFunc } from './Skills/Funcs/NormalAttack';
 import { getBuffData } from './Datas/BuffDatas';
 import { InsertActionPos } from './struct';
 import type { FightBuff } from './Buffs/FightBuff';
-import {
-	FightSkill,
-	getDefaultAttackSkill,
-	getDefaultProtectSkill,
-} from './Skills/FightSkill';
+import { FightSkill, getDefaultAttackSkill, getDefaultProtectSkill } from './Skills/FightSkill';
 import { FightData } from './Datas/FightDatas';
 import { FightGlobalData, getFightGlobalData } from './Datas/FightGlobalData';
 
@@ -138,7 +135,8 @@ export class Fight {
 	): boolean {
 		return this.actionInserter?.(unit, { ...input }, pos, ctx, speedRate, nextTurn) ?? false;
 	}
-	fid: number;
+	/** 本场运行编号；CreateFight使用独立全局计数器分配1～1,000,000后回到1，与xls.id分开。 */
+	readonly fid: number;
 	// seed为随机数种子
 	seed: number;
 	xls: DeepReadonly<FightData>;
@@ -205,6 +203,7 @@ export class Fight {
 		} else {
 			this.winSide = win;
 		}
+		if (this.isEnd()) removeFight(this.fid, this);
 	}
 
 	checkOutcome() {
@@ -212,7 +211,12 @@ export class Fight {
 			return;
 		}
 
-		const alive = this.AllUnits.map((units) => units.some((u) => !u.isDied()));
+		for (const side of this.Sides) {
+			if (side.allDie() && side.nextBo) {
+				this.nextWave(side);
+			}
+		}
+		const alive = this.Sides.map((side) => !side.allDie());
 		if (!alive[0] && !alive[1]) {
 			this.setWin(FightResultEnum.draw);
 		} else if (!alive[0]) {
@@ -220,6 +224,47 @@ export class Fight {
 		} else if (!alive[1]) {
 			this.setWin(FightResultEnum.attack);
 		}
+	}
+
+	private outcomeMsgs: fightMsg[] = [];
+	/** 取走无动作返回值的边界产生的换波消息，由循环按顺序广播。 */
+	takeOutcomeMsgs(): fightMsg[] {
+		return this.outcomeMsgs.splice(0);
+	}
+	private nextWave(side: FightSide) {
+		const next = side.createNextBo();
+		assert.ok(!next.allDie(), 'Next wave must contain living units');
+		assert.deepEqual(next.mapsize, [this.map.nx, this.map.ny], 'Next wave map size must match');
+		const units = this.getAllUnits();
+		const ids = new Set<number>();
+		for (const unit of next.units) {
+			assert.ok(
+				!ids.has(unit.uid) &&
+					!this.dismissedUids.has(unit.uid) &&
+					!units.some((old) => old.uid === unit.uid),
+				'Next wave UID must be unique',
+			);
+			ids.add(unit.uid);
+		}
+		const index = this.Sides.indexOf(side);
+		for (const unit of side.units) {
+			this.dismissedUids.add(unit.uid);
+			unit.leaveFight();
+		}
+		// 保留阵营对象、建队依赖、贡献和当回合大招限制，只替换波次成员。
+		const id = side.nextBo;
+		side.units = next.units;
+		side.nextBo = next.nextBo;
+		this.AllUnits[index] = side.units;
+		for (const unit of side.units) {
+			unit.setFight(this, index);
+			unit.startFight(this);
+			if (unit.attrDirty) unit.calcAttr();
+		}
+		this.outcomeMsgs.push(
+			['nextBo', id, index],
+			['side', index, side.units.map((unit) => unit.getUnitMsg())],
+		);
 	}
 
 	private actionDepth = 0;
@@ -271,15 +316,25 @@ export class Fight {
 		this.actionEndUnits.add(unit);
 	}
 
-
 	// 接管run的开始和退出
 	resolveAction<T>(run: () => T): T {
 		if (this.actionDepth >= 64)
 			throw new Error('Reaction limit exceeded (64 nested action scopes)');
 		this.actionDepth++;
 		let completed = false;
+		let actionMsgs: fightMsg[] | undefined;
 		try {
 			const result = run();
+			if (
+				typeof result === 'object' &&
+				result !== null &&
+				'fight' in result &&
+				result.fight === this &&
+				'msgs' in result &&
+				Array.isArray(result.msgs)
+			) {
+				actionMsgs = result.msgs;
+			}
 			if (this.actionDepth === 1) {
 				// 保持动作作用域，收尾回调中的死亡及嵌套动作也不能提前判断胜负。
 				let index = 0;
@@ -303,7 +358,11 @@ export class Fight {
 				}
 				// 异常动作不能把待处理效果带进下一次行动。
 				this.afterActionTasks.length = 0;
-				if (completed) this.checkOutcome();
+				if (completed) {
+					this.checkOutcome();
+					// 新波必须先创建，再追加大招等后续动作对新单位产生的消息。
+					if (actionMsgs) actionMsgs.push(...this.takeOutcomeMsgs());
+				}
 				this.finishUltimates(completed);
 			}
 		}
@@ -318,34 +377,39 @@ export class Fight {
 	AllUnits: AllUnitType;
 	private readonly dismissedUids = new Set<number>();
 	createSide(attack: FightSide, des: FightSide) {
-		const mapsize = attack.mapsize ?? des.mapsize;
-		if (mapsize) {
-			if (attack.mapsize && des.mapsize) {
-				assert.deepEqual(attack.mapsize, des.mapsize, 'Side map sizes must match');
+		try {
+			const mapsize = attack.mapsize ?? des.mapsize;
+			if (mapsize) {
+				if (attack.mapsize && des.mapsize) {
+					assert.deepEqual(attack.mapsize, des.mapsize, 'Side map sizes must match');
+				}
+				if (this.map) {
+					assert.deepEqual(
+						[this.map.nx, this.map.ny],
+						[...mapsize],
+						'Fight map size must match formation',
+					);
+				} else {
+					this.createMap(mapsize[0], mapsize[1]);
+				}
 			}
-			if (this.map) {
-				assert.deepEqual(
-					[this.map.nx, this.map.ny],
-					[...mapsize],
-					'Fight map size must match formation',
-				);
-			} else {
-				this.createMap(mapsize[0], mapsize[1]);
+			this.resetMimic();
+			this.dismissedUids.clear();
+			attack.clearContributions();
+			des.clearContributions();
+			this.Sides = [attack, des];
+			this.AllUnits = [attack.units, des.units];
+			this.resetUltimate();
+			//console.log("AllUnits", this.fid, "attack", attack.units.length, "des", des.units.length)
+			for (const u of attack.units) {
+				u.setFight(this, FightSideEnum.attack);
 			}
-		}
-		this.resetMimic();
-		this.dismissedUids.clear();
-		attack.clearContributions();
-		des.clearContributions();
-		this.Sides = [attack, des];
-		this.AllUnits = [attack.units, des.units];
-		this.resetUltimate();
-		//console.log("AllUnits", this.fid, "attack", attack.units.length, "des", des.units.length)
-		for (const u of attack.units) {
-			u.setFight(this, FightSideEnum.attack);
-		}
-		for (const u of des.units) {
-			u.setFight(this, FightSideEnum.defend);
+			for (const u of des.units) {
+				u.setFight(this, FightSideEnum.defend);
+			}
+		} catch (error) {
+			removeFight(this.fid, this);
+			throw error;
 		}
 	}
 
@@ -366,20 +430,32 @@ export class Fight {
 	/** 当前在场宠物，包含死亡尚未移除的宠物；主人UID为0同样有效。 */
 	getFightSummon(user: FightUnit): FightUnitSummon | undefined {
 		return this.getSideUnits(user.side).find(
-			(value) => value instanceof FightUnitSummon && value.isUserSummon() && value.user === user.uid,
+			(value) =>
+				value instanceof FightUnitSummon && value.isUserSummon() && value.user === user.uid,
 		) as FightUnitSummon | undefined;
 	}
 	/** 同一玩家独立的临时宠物槽；包含死亡仍在场的临时宠物。 */
 	getTempSummon(user: FightUnit): FightUnitTempSummon | undefined {
-		return this.getSideUnits(user.side).find(value => value instanceof FightUnitTempSummon && value.user === user.uid) as FightUnitTempSummon | undefined;
+		return this.getSideUnits(user.side).find(
+			(value) => value instanceof FightUnitTempSummon && value.user === user.uid,
+		) as FightUnitTempSummon | undefined;
 	}
 	/** 只检查临时召唤工厂和场地，不分配UID、不抽样；施法状态、费用和CD仍走技能校验。 */
 	canTempSummon(unit: FightUnit, id: number): boolean {
-		if (!(unit instanceof FightUnitUser) || !Number.isSafeInteger(id) || id < 0 || !unit.tempSummons.has(id)) {
+		if (
+			!(unit instanceof FightUnitUser) ||
+			!Number.isSafeInteger(id) ||
+			id < 0 ||
+			!unit.tempSummons.has(id)
+		) {
 			return false;
 		}
 
-		return !!this.map && (!!this.getTempSummon(unit) || this.getSideUnits(unit.side).length < this.map.nx * this.map.ny);
+		return (
+			!!this.map &&
+			(!!this.getTempSummon(unit) ||
+				this.getSideUnits(unit.side).length < this.map.nx * this.map.ny)
+		);
 	}
 	getAllUnits(): FightUnit[] {
 		return this.AllUnits.flat();
@@ -513,9 +589,12 @@ export class Fight {
 	}
 
 	isLegalTargetNormal(unit: FightUnit, target: FightUnit, skill: FightSkill): boolean {
-		return target &&
-				target.side !== unit.side &&
-				!target.isDied() && this.isLegalTarget(unit, target, skill);
+		return (
+			target &&
+			target.side !== unit.side &&
+			!target.isDied() &&
+			this.isLegalTarget(unit, target, skill)
+		);
 	}
 
 	// 目标资格由技能判断，阵营和对位规则由战斗判断。
@@ -840,7 +919,10 @@ export class Fight {
 			}
 
 			if (!skill.getSel()) return false;
-			if (skill.getFunc() === 'tempSummon' && (skill.isMulti() || !this.canTempSummon(unit, skill.getXls().tempSummon))) {
+			if (
+				skill.getFunc() === 'tempSummon' &&
+				(skill.isMulti() || !this.canTempSummon(unit, skill.getXls().tempSummon))
+			) {
 				return false;
 			}
 
@@ -997,17 +1079,37 @@ export class Fight {
 
 		const owner = unit as FightUnitUser;
 		const pet = owner.tempSummons.get(id)();
-		assert.ok(pet instanceof FightUnitTempSummon, 'Temporary summon factory must create a temporary pet');
+		assert.ok(
+			pet instanceof FightUnitTempSummon,
+			'Temporary summon factory must create a temporary pet',
+		);
 		return this.placeSummon(owner, pet, this.getTempSummon(owner), ctx);
 	}
-	private placeSummon(unit: FightUnitUser, pet: FightUnitSummon, old: FightUnitSummon | undefined, ctx?: FightContex): FightContex {
-		const pos = old?.pos ?? selectSummonPos(
-			unit.pos, this.map,
-			new Set(this.getSideUnits(unit.side).map(value => value.pos)),
-			new Set(), () => this.random(),
+	private placeSummon(
+		unit: FightUnitUser,
+		pet: FightUnitSummon,
+		old: FightUnitSummon | undefined,
+		ctx?: FightContex,
+	): FightContex {
+		const pos =
+			old?.pos ??
+			selectSummonPos(
+				unit.pos,
+				this.map,
+				new Set(this.getSideUnits(unit.side).map((value) => value.pos)),
+				new Set(),
+				() => this.random(),
+			);
+		assert.ok(
+			pet instanceof FightUnitSummon && !pet.isDied(),
+			'Summon factory must create a living pet',
 		);
-		assert.ok(pet instanceof FightUnitSummon && !pet.isDied(), 'Summon factory must create a living pet');
-		assert.ok(Number.isSafeInteger(pet.uid) && !this.hasUnit(pet.uid) && !this.dismissedUids.has(pet.uid), 'Summon UID must be unique');
+		assert.ok(
+			Number.isSafeInteger(pet.uid) &&
+				!this.hasUnit(pet.uid) &&
+				!this.dismissedUids.has(pet.uid),
+			'Summon UID must be unique',
+		);
 		assert.ok(!pet.fight, 'Summon factory must create a fresh instance');
 		pet.user = unit.uid;
 		pet.setPos(pos);
@@ -1244,5 +1346,4 @@ export class Fight {
 			this.Sides[side].onWin(this.xls.winReward, this.xls.winRecover);
 		}
 	}
-
 }

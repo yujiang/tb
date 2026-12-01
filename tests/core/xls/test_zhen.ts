@@ -34,12 +34,9 @@ function setup() {
 		zhenLevel: 2,
 		posSkills: [452, 0, 453],
 	};
-	let uid = 0;
 	tb.initFightXls(
 		tables,
-		() => uid++,
-		() => 0,
-	);
+		() => 0);
 	return tables;
 }
 
@@ -57,21 +54,16 @@ test('zhen: exported examples apply slot mapping and real attribute bonuses', ()
 	assert.equal(tables.zhen[344].zhenLevel, 2);
 	assert.deepEqual(tables.user[315].zhenPos, [2, 0, 1]);
 	assert.deepEqual(tables.side[357].zhenPos, [1, 2, 0]);
-	let uid = 0;
 	tb.initFightXls(
 		tables,
-		() => uid++,
-		() => 0,
-	);
+		() => 0);
 	const examples = [tb.createSideByXls(356), tb.createSideByXls(357)];
 	const baseline = structuredClone(tables);
 	delete baseline.zhen[344].zhenSkill;
 	delete baseline.zhen[344].posSkills;
 	tb.initFightXls(
 		baseline,
-		() => uid++,
-		() => 0,
-	);
+		() => 0);
 	for (const [index, id] of [356, 357].entries()) {
 		const side = examples[index];
 		const original = tb.createSideByXls(id);

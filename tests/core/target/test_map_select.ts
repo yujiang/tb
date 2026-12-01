@@ -4,7 +4,7 @@ import { FightSkill, getDefaultAttackSkill } from '../../../src/fight/Skills/Fig
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { Fight } from '../../../src/fight/Fight';
-import { FightSide } from '../../../src/fight/FightSide';
+import { FightSide } from '../../../src/fight/Side/FightSide';
 import { FightUnit } from '../../../src/fight/Unit/FightUnit';
 import { MapShapeEnum, SelectParam, TargetSelectEnum } from '../../../src/fight/struct';
 

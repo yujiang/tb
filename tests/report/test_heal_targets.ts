@@ -13,16 +13,16 @@ test('heal example: one primary at 100 percent and two spread targets at 70 perc
 	assert.deepEqual(
 		s.ctx.msgs.filter((msg) => msg[0] === 'heal').map((msg) => [msg[1], msg[2], msg[4]]),
 		[
-			['heal', 2, 100],
-			['spread', 3, 70],
-			['spread', 4, 70],
+			['heal', s.allies[1].uid, 100],
+			['spread', s.allies[2].uid, 70],
+			['spread', s.allies[3].uid, 70],
 		],
 	);
 	assert.deepEqual(
 		s.ctx.msgs.find((msg) => msg[0] === 'spread'),
-		['spread', [3, 4]],
+		['spread', [s.allies[2].uid, s.allies[3].uid]],
 	);
-	assert.equal(s.ctx.defend.uid, 2);
+	assert.equal(s.ctx.defend.uid, s.allies[1].uid);
 	assert.equal(s.doctor.attr.point.mp, 90);
 	assert.equal(s.ctx.msgs.filter((msg) => msg[0] === 'costMp').length, 1);
 	assert.equal(s.client.checkSame(s.fight), true);
@@ -39,9 +39,9 @@ test('heal example: three friend targets receive full direct healing', () => {
 	assert.deepEqual(
 		s.ctx.msgs.filter((msg) => msg[0] === 'heal').map((msg) => [msg[2], msg[4]]),
 		[
-			[2, 100],
-			[3, 100],
-			[4, 100],
+			[s.allies[1].uid, 100],
+			[s.allies[2].uid, 100],
+			[s.allies[3].uid, 100],
 		],
 	);
 	assert.equal(

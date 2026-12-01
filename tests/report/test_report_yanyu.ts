@@ -1,3 +1,4 @@
+import { normalizeFightUids, normalizeUnitText } from '../fixtures/normalize_fight_uids';
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { FightResultEnum } from '../../src';
@@ -11,20 +12,20 @@ test('report demo: yanyu automatic attacks resume after queued instant skills', 
 	const s = await runYanYuReport();
 	const actors = s.messages.filter((msg) => msg[0] === 'actor').map((msg) => [msg[1], msg[3]]);
 	assert.deepEqual(actors, [
-		[0, undefined],
-		[1, 'skill'],
-		[0, 'skill'],
-		[11, undefined],
-		[1, undefined],
-		[12, undefined],
-		[0, undefined],
-		[1, 'skill'],
-		[0, 'skill'],
+		[s.swordsman.uid, undefined],
+		[s.heroine.uid, 'skill'],
+		[s.swordsman.uid, 'skill'],
+		[s.blade.uid, undefined],
+		[s.heroine.uid, undefined],
+		[s.spear.uid, undefined],
+		[s.swordsman.uid, undefined],
+		[s.heroine.uid, 'skill'],
+		[s.swordsman.uid, 'skill'],
 	]);
 	assert.deepEqual(s.accepted, [true, true, true, true]);
 	assert.deepEqual(s.immediateBars.slice(0, 2), [
-		[11, 1, 12],
-		[11, 1, 12],
+		[s.blade.uid, s.heroine.uid, s.spear.uid],
+		[s.blade.uid, s.heroine.uid, s.spear.uid],
 	]);
 	assert.equal(s.fight.turn, 2);
 	assert.equal(s.result, FightResultEnum.attack);
@@ -37,7 +38,7 @@ test('report demo: yanyu automatic attacks resume after queued instant skills', 
 	assert.equal(s.report.lines.filter((line) => line.includes('施放即时技能')).length, 4);
 	assert.match(
 		s.report.toString(),
-		/女侠（#1） 施放即时技能[\s\S]*寒梅指[\s\S]*剑客（#0） 施放即时技能[\s\S]*破阵掌/,
+		/女侠（#\d+） 施放即时技能[\s\S]*寒梅指[\s\S]*剑客（#\d+） 施放即时技能[\s\S]*破阵掌/,
 	);
 	assert.match(s.report.toString(), /战斗结束：攻击方获胜/);
 	assert.ok(s.checkedBatches >= 12);
@@ -48,6 +49,6 @@ test('report demo: yanyu automatic attacks resume after queued instant skills', 
 test('report demo: yanyu report is deterministic for the same input schedule', async () => {
 	const first = await runYanYuReport(() => {}, false),
 		second = await runYanYuReport(() => {}, false);
-	assert.deepEqual(first.messages, second.messages);
-	assert.equal(first.report.toString(), second.report.toString());
+	assert.deepEqual(normalizeFightUids(first.messages), normalizeFightUids(second.messages));
+	assert.equal(normalizeUnitText(first.report.toString()), normalizeUnitText(second.report.toString()));
 });

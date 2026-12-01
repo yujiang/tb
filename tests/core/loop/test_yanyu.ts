@@ -27,7 +27,11 @@ function attr(speed: number): FightAttr {
 	const base = (attack = 10, rand = 0) => ({
 		attack,
 		rand,
-		hitP: 0, dodgeP: 0, parryAnit: 0, attackP: 0, defendP: 0,
+		hitP: 0,
+		dodgeP: 0,
+		parryAnit: 0,
+		attackP: 0,
+		defendP: 0,
 
 		hit: 100,
 		dodge: 0,
@@ -80,7 +84,9 @@ async function setup(cd?: number) {
 		allShieldBreak: false,
 		maxTurn: 1,
 		waitInputSec: 1,
-		duiwei: true, defaultAttackSkill: true ? 902 : 900, defaultProtectSkill: 901,
+		duiwei: true,
+		defaultAttackSkill: true ? 902 : 900,
+		defaultProtectSkill: 901,
 	});
 	const fight = new Fight(
 		400,
@@ -139,9 +145,12 @@ for (const inserted of [false, true]) {
 	test(`yanyu: dead ${inserted ? 'inserted' : 'automatic'} actor reports why its action is skipped`, async () => {
 		const s = await setup();
 		const hints: string[] = [];
-		s.a.hintClient = msg => hints.push(msg);
+		s.a.hintClient = (msg) => hints.push(msg);
 		if (inserted) {
-			assert.equal(s.loop.insertAction(s.a, { cmd: FightCmdEnum.attack, target: s.c.uid }), true);
+			assert.equal(
+				s.loop.insertAction(s.a, { cmd: FightCmdEnum.attack, target: s.c.uid }),
+				true,
+			);
 		}
 		const ctx = initFightContex(s.fight);
 		s.fight.resolveAction(() => s.a.onHurt(s.c, 'test', 1000, ctx));
@@ -150,7 +159,10 @@ for (const inserted of [false, true]) {
 		s.messages.length = 0;
 		await s.loop.processOneTurn(s.fight.turn);
 		assert.deepEqual(hints, Array(inserted ? 2 : 1).fill('已死亡，行动跳过'));
-		assert.equal(s.messages.some(msg => msg[0] === 'actor' && msg[1] === s.a.uid), false);
+		assert.equal(
+			s.messages.some((msg) => msg[0] === 'actor' && msg[1] === s.a.uid),
+			false,
+		);
 		s.loop.end();
 	});
 }
@@ -297,7 +309,7 @@ test('yanyu: initialize display and prepare input without waiting for player com
 	assert.equal(s.client.fid, s.fight.fid);
 	assert.equal(s.client.turn, 1);
 	assert.equal(s.a.myInputTurn, 1);
-	assert.deepEqual(s.client.sort, [0, 1, 2, 3]);
+	assert.deepEqual(s.client.sort, [s.a.uid, s.b.uid, s.c.uid, s.d.uid]);
 	assert.ok(s.client.checkSame(s.fight));
 });
 
@@ -308,7 +320,7 @@ test('yanyu: an immediate skill executes through the normal validated skill pipe
 	assert.equal(s.c.getHp(), 950);
 	assert.equal(s.a.attr.point.mp, 90);
 	assert.equal(s.a.myInputTurn, 1);
-	assert.deepEqual(s.client.sort, [0, 1, 2, 3]);
+	assert.deepEqual(s.client.sort, [s.a.uid, s.b.uid, s.c.uid, s.d.uid]);
 	assert.match(s.report.toString(), /\[即时技能\]/);
 	assert.ok(s.client.checkSame(s.fight));
 });
@@ -354,15 +366,15 @@ test('yanyu: automatic turns use speed-ordered normal attacks rather than stored
 	await s.loop.processOneTurn(s.fight.turn);
 	assert.deepEqual(
 		s.messages.filter((msg) => msg[0] === 'actor').map((msg) => msg[1]),
-		[0, 1, 2, 3],
+		[s.a.uid, s.b.uid, s.c.uid, s.d.uid],
 	);
 	assert.deepEqual(
 		s.messages.filter((msg) => msg[0] === 'skill').map((msg) => [msg[1], msg[2], msg[3]]),
 		[
-			[902, 0, 2],
-			[902, 1, 3],
-			[902, 2, 0],
-			[902, 3, 1],
+			[902, s.a.uid, s.c.uid],
+			[902, s.b.uid, s.d.uid],
+			[902, s.c.uid, s.a.uid],
+			[902, s.d.uid, s.b.uid],
 		],
 	);
 	for (const unit of [s.a, s.b, s.c, s.d]) assert.equal(unit.getHp(), 990);
@@ -411,17 +423,17 @@ test('yanyu: animation serializes FIFO skills before remaining attacks without c
 	assert.deepEqual(
 		s.messages.filter((msg) => msg[0] === 'actor').map((msg) => [msg[1], msg[3]]),
 		[
-			[0, undefined],
-			[1, 'skill'],
-			[0, 'skill'],
-			[1, undefined],
-			[2, undefined],
-			[3, undefined],
+			[s.a.uid, undefined],
+			[s.b.uid, 'skill'],
+			[s.a.uid, 'skill'],
+			[s.b.uid, undefined],
+			[s.c.uid, undefined],
+			[s.d.uid, undefined],
 		],
 	);
 	assert.deepEqual(snapshots, [
-		[1, 2, 3],
-		[1, 2, 3],
+		[s.b.uid, s.c.uid, s.d.uid],
+		[s.b.uid, s.c.uid, s.d.uid],
 	]);
 	assert.equal(s.c.getHp(), 890);
 	assert.equal(s.a.myInputTurn, 1);
@@ -608,7 +620,7 @@ test('yanyu: speed changes reorder only the remaining automatic attacks', async 
 	await s.loop.processOneTurn(1);
 	assert.deepEqual(
 		s.messages.filter((msg) => msg[0] === 'actor').map((msg) => msg[1]),
-		[0, 3, 1, 2],
+		[s.a.uid, s.d.uid, s.b.uid, s.c.uid],
 	);
 });
 
@@ -684,7 +696,7 @@ test('yanyu: skill target zero is preserved', async () => {
 		},
 	]);
 	s.b.addSkill(401, 1);
-	assert.equal(await s.input(s.b.uid, { skill: 401, target: 0 }), true);
+	assert.equal(await s.input(s.b.uid, { skill: 401, target: s.a.uid }), true);
 	assert.equal(s.a.getHp(), 1000);
 });
 
@@ -701,7 +713,7 @@ test('yanyu: reentrant message input is serialized by the same drain', async () 
 	assert.equal(await queued, true);
 	assert.deepEqual(
 		s.messages.filter((msg) => msg[0] === 'actor').map((msg) => msg[1]),
-		[0, 1],
+		[s.a.uid, s.b.uid],
 	);
 });
 
@@ -753,9 +765,15 @@ test('yanyu autoUse: enabled instance casts after an action without consuming or
 	const s = await setup(2);
 	s.a.findSkill(skillId).autoUse = true;
 	await s.loop.processOneTurn(1);
-	const actors = s.messages.filter(msg => msg[0] === 'actor');
-	assert.deepEqual(actors.slice(0, 2).map(msg => [msg[1], msg[3]]), [[s.a.uid, undefined], [s.a.uid, 'skill']]);
-	assert.equal(actors.filter(msg => msg[3] !== 'skill').length, 4);
+	const actors = s.messages.filter((msg) => msg[0] === 'actor');
+	assert.deepEqual(
+		actors.slice(0, 2).map((msg) => [msg[1], msg[3]]),
+		[
+			[s.a.uid, undefined],
+			[s.a.uid, 'skill'],
+		],
+	);
+	assert.equal(actors.filter((msg) => msg[3] !== 'skill').length, 4);
 	assert.equal(s.a.getSkillUseCount(skillId), 1);
 	assert.equal(s.a.attr.point.mp, 90);
 	assert.equal(s.b.getSkillUseCount(skillId), 0);
@@ -768,7 +786,7 @@ test('yanyu autoUse: a later action making resources available triggers a fresh 
 	const s = await setup(2);
 	const cost = s.a.attr.point.mp;
 	const spent = initFightContex(s.fight);
-	s.a.costSkill({mp: cost}, spent);
+	s.a.costSkill({ mp: cost }, spent);
 	s.loop.bcMsg(spent.msgs);
 	s.a.findSkill(skillId).autoUse = true;
 	let restored = false;
@@ -783,8 +801,11 @@ test('yanyu autoUse: a later action making resources available triggers a fresh 
 	await s.loop.processOneTurn(1);
 	assert.equal(restored, true);
 	assert.equal(s.a.getSkillUseCount(skillId), 1);
-	const actors = s.messages.filter(msg => msg[0] === 'actor');
-	assert.ok(actors.findIndex(msg => msg[1] === s.b.uid && msg[3] !== 'skill') < actors.findIndex(msg => msg[1] === s.a.uid && msg[3] === 'skill'));
+	const actors = s.messages.filter((msg) => msg[0] === 'actor');
+	assert.ok(
+		actors.findIndex((msg) => msg[1] === s.b.uid && msg[3] !== 'skill') <
+			actors.findIndex((msg) => msg[1] === s.a.uid && msg[3] === 'skill'),
+	);
 	assert.ok(s.client.checkSame(s.fight));
 	s.loop.end();
 });
@@ -811,7 +832,10 @@ test('yanyu autoUse: excludes the monster side and queues player skills once', a
 	const s = await setup(2);
 	for (const unit of [s.a, s.b, s.c]) unit.findSkill(skillId).autoUse = true;
 	await s.loop.processOneTurn(1);
-	assert.deepEqual(s.messages.filter(msg => msg[0] === 'actor' && msg[3] === 'skill').map(msg => msg[1]), [s.a.uid, s.b.uid]);
+	assert.deepEqual(
+		s.messages.filter((msg) => msg[0] === 'actor' && msg[3] === 'skill').map((msg) => msg[1]),
+		[s.a.uid, s.b.uid],
+	);
 	assert.equal(s.c.getSkillUseCount(skillId), 0);
 	assert.equal(s.c.getSkillCd(skillId), 0);
 	s.loop.end();
@@ -822,7 +846,10 @@ test('yanyu autoUse: a manual skill triggers automatic checking too', async () =
 	const s = await setup(2);
 	s.b.findSkill(skillId).autoUse = true;
 	await s.input();
-	assert.deepEqual(s.messages.filter(msg => msg[0] === 'actor' && msg[3] === 'skill').map(msg => msg[1]), [s.a.uid, s.b.uid]);
+	assert.deepEqual(
+		s.messages.filter((msg) => msg[0] === 'actor' && msg[3] === 'skill').map((msg) => msg[1]),
+		[s.a.uid, s.b.uid],
+	);
 	assert.equal(s.loop.actions.length, 4);
 	assert.equal(s.b.getSkillUseCount(skillId), 1);
 	s.loop.end();
@@ -832,7 +859,7 @@ test('yanyu autoUse: a manual skill triggers automatic checking too', async () =
 test('yanyu autoUse: an automatic action can enable another automatic action', async () => {
 	const s = await setup(2);
 	const spent = initFightContex(s.fight);
-	s.b.costSkill({mp: 100}, spent);
+	s.b.costSkill({ mp: 100 }, spent);
 	s.loop.bcMsg(spent.msgs);
 	s.a.findSkill(skillId).autoUse = true;
 	s.b.findSkill(skillId).autoUse = true;
@@ -840,7 +867,10 @@ test('yanyu autoUse: an automatic action can enable another automatic action', a
 		if (skill.getId() === skillId) s.b.addMp(10, ctx);
 	});
 	await s.loop.processOneTurn(1);
-	assert.deepEqual(s.messages.filter(msg => msg[0] === 'actor' && msg[3] === 'skill').map(msg => msg[1]), [s.a.uid, s.b.uid]);
+	assert.deepEqual(
+		s.messages.filter((msg) => msg[0] === 'actor' && msg[3] === 'skill').map((msg) => msg[1]),
+		[s.a.uid, s.b.uid],
+	);
 	assert.equal(s.b.attr.point.mp, 0);
 	assert.ok(s.client.checkSame(s.fight));
 	s.loop.end();
@@ -862,14 +892,17 @@ test('yanyu autoUse: runtime settings persist and cooldown recovery re-enables c
 	}
 	assert.equal(s.a.findSkill(skillId).isAutoUse(), true);
 	assert.equal(s.b.findSkill(skillId).isAutoUse(), false);
-	assert.equal(Object.prototype.hasOwnProperty.call(s.a.findSkill(skillId).getXls(), 'autoUse'), false);
+	assert.equal(
+		Object.prototype.hasOwnProperty.call(s.a.findSkill(skillId).getXls(), 'autoUse'),
+		false,
+	);
 	s.loop.end();
 });
 
 // 自动施法范围按玩家阵营判断，玩家一方的临时宠物也可设置autoUse，不能误按needInput排除。
 test('yanyu autoUse: includes temporary pets on the player side', async () => {
 	const s = await setup(2);
-	const pet = new FightUnitTempSummon(4, attr(20), {name: '临时宠物'});
+	const pet = new FightUnitTempSummon(4, attr(20), { name: '临时宠物' });
 	pet.user = s.a.uid;
 	pet.setPos(2);
 	pet.setFight(s.fight, s.a.side);
@@ -893,7 +926,7 @@ for (const reason of ['dead', 'sealed', 'cost', 'ultimate'] as const) {
 		s.a.findSkill(skillId).autoUse = true;
 		if (reason === 'dead') {
 			const ctx = initFightContex(s.fight);
-			s.a.onHurt(s.c, 'test', s.a.getHp(), ctx, {source: 'buff'});
+			s.a.onHurt(s.c, 'test', s.a.getHp(), ctx, { source: 'buff' });
 			s.loop.bcMsg(ctx.msgs);
 		}
 		if (reason === 'sealed') {
@@ -901,7 +934,7 @@ for (const reason of ['dead', 'sealed', 'cost', 'ultimate'] as const) {
 		}
 		if (reason === 'cost') {
 			const ctx = initFightContex(s.fight);
-			s.a.costSkill({mp: 100}, ctx);
+			s.a.costSkill({ mp: 100 }, ctx);
 			s.loop.bcMsg(ctx.msgs);
 		}
 		if (reason === 'ultimate') s.a.ultimateSkill = skillId;

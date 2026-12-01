@@ -44,6 +44,9 @@ test('package entry exports the current Fight implementation and has declaration
 	const pkg = require(path.join(root, 'package.json'));
 	const api = require(root);
 	assert.equal(typeof api.Fight, 'function');
+	assert.equal(typeof api.CreateFight, 'function');
+	assert.equal(typeof api.getFight, 'function');
+	assert.equal(typeof api.removeFight, 'function');
 	assert.equal(typeof api.getRunwayRate, 'function');
 	assert.equal(typeof api.Fight.prototype.getResult, 'function');
 	assert.equal(typeof api.Fight.prototype.getWinSide, 'function');
@@ -105,6 +108,10 @@ test('package entry exports the current Fight implementation and has declaration
 	assert.equal(typeof api.FightSide.prototype.getContributions, 'function');
 	assert.equal(typeof api.createAI, 'function');
 	assert.ok(api.MonsterSide.prototype instanceof api.FightSide);
+	assert.ok(api.PlayerSide.prototype instanceof api.FightSide);
+	assert.ok(api.TeamSide.prototype instanceof api.FightSide);
+	assert.equal(typeof api.CreatePlayerSide, 'function');
+	assert.equal(typeof api.CreateTeamSide, 'function');
 	for (const name of [
 		'CreateMonsterSide',
 		'initMonsters',

@@ -4,7 +4,7 @@ import { BuffTurnEnum } from '../../../src/fight/Datas/BuffDatas';
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { Fight } from '../../../src/fight/Fight';
-import { FightSide } from '../../../src/fight/FightSide';
+import { FightSide } from '../../../src/fight/Side/FightSide';
 import { FightLoopWest } from '../../../src/fight/Loop/FightLoopWest';
 import { FightClient } from '../../../src/fight/Client/FightClient';
 import { FightReport } from '../../../src/fight/Client/FightReport';
@@ -300,20 +300,21 @@ test('client: passive-granted dieNotRemove buff stays synchronized through death
 // 测试：动作消息更新资源和行动顺序，新战斗清空上一场的客户端状态。
 test('client: action messages update resources and order, and start resets previous battle', () => {
 	const { fight, loop, client, unit } = setup();
+	const enemy = fight.getSideUnits(1)[0];
 	loop.start();
 	client.onMsg(['turn', 3]);
 	client.onMsg([
-		['sort', [0, 1]],
-		['actor', 0, 100],
-		['hurt', 'test', 0, 1, 50, 50, []],
-		['heal', 'test', 0, 0, 200, 50, []],
-		['costHp', 0, 10, 90],
-		['costMp', 0, 20, 80],
+		['sort', [unit.uid, enemy.uid]],
+		['actor', unit.uid, 100],
+		['hurt', 'test', unit.uid, enemy.uid, 50, 50, []],
+		['heal', 'test', unit.uid, unit.uid, 200, 50, []],
+		['costHp', unit.uid, 10, 90],
+		['costMp', unit.uid, 20, 80],
 	]);
 	assert.equal(client.turn, 3);
-	assert.equal(client.actor, 0);
-	assert.deepEqual(client.sort, [1]);
-	assert.deepEqual(client.getUnitById(0)?.point, {
+	assert.equal(client.actor, unit.uid);
+	assert.deepEqual(client.sort, [enemy.uid]);
+	assert.deepEqual(client.getUnitById(unit.uid)?.point, {
 		hp: 90,
 		hpMax: 100,
 		mp: 80,
@@ -322,7 +323,7 @@ test('client: action messages update resources and order, and start resets previ
 		spMax: 0,
 	});
 	// 本地直连也不能共享引用。
-	client.getUnitById(0)!.display.name = 'client only';
+	client.getUnitById(unit.uid)!.display.name = 'client only';
 	assert.equal(unit.display.name, 'A');
 	assert.equal(client.checkSame(fight), false);
 	client.onMsg(['end', 2]);
@@ -333,7 +334,7 @@ test('client: action messages update resources and order, and start resets previ
 	assert.equal(client.fid, 7);
 	assert.equal(client.turn, 0);
 	assert.equal(client.result, -1);
-	assert.equal(client.getUnitById(0), undefined);
+	assert.equal(client.getUnitById(unit.uid), undefined);
 	client.onMsg([]);
 });
 

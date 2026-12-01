@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { FightReport } from '../../src/fight/Client/FightReport';
 import { FightClient } from '../../src/fight/Client/FightClient';
 import { Fight } from '../../src/fight/Fight';
-import { FightSide } from '../../src/fight/FightSide';
+import { FightSide } from '../../src/fight/Side/FightSide';
 import { FightLoopWest } from '../../src/fight/Loop/FightLoopWest';
 import { fightMsg } from '../../src/fight/struct';
 import { BuffData, initBuffs, OverlapEnum } from '../../src/fight/Datas/BuffDatas';

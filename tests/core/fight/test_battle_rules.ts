@@ -71,7 +71,7 @@ function setup(
 	const sides: [tb.FightSide, tb.FightSide] = [new tb.FightSide(), new tb.FightSide()];
 	sides[0].units.push(actor);
 	sides[1].units.push(monster, ally);
-	for (const unit of [actor, monster, ally]) unit.setPos(unit.uid);
+	for (const unit of [actor, monster, ally]) unit.setPos(unit.dataId);
 	fight.createMap(5, 1);
 	fight.createSide(...sides);
 	const loop = new Loop(fight);
@@ -109,7 +109,7 @@ for (const dieStay of [undefined, false, true]) {
 		s.fight.resolveAction(() => s.monster.onHurt(s.actor, 'test', 1000, ctx));
 		s.loop.bcMsg(ctx.msgs);
 		assert.equal(s.monster.isDied(), true);
-		assert.equal(s.fight.getUnitById(1), dieStay ? s.monster : undefined);
+		assert.equal(s.fight.getUnitById(s.monster.uid), dieStay ? s.monster : undefined);
 		assert.equal(ctx.msgs.filter((m) => m[0] === 'dismiss').length, dieStay ? 0 : 1);
 		if (!dieStay) {
 			assert.ok(
@@ -146,11 +146,11 @@ test('monster death: dismissal preserves reactions, action target and mutual-dea
 		},
 	]);
 	s.actor.addSkill(id, 0);
-	const ctx = s.fight.processUnit(s.actor, { cmd: tb.FightCmdEnum.skill, skill: id, target: 1 });
+	const ctx = s.fight.processUnit(s.actor, { cmd: tb.FightCmdEnum.skill, skill: id, target: s.monster.uid });
 	assert.equal(ctx.defend, s.monster);
 	assert.ok(ctx.msgs.some((m) => m[0] === 'hurt' && m[1] === 'dback'));
-	assert.equal(s.fight.getUnitById(1), undefined);
-	assert.equal(s.fight.getUnitById(0), s.actor);
+	assert.equal(s.fight.getUnitById(s.monster.uid), undefined);
+	assert.equal(s.fight.getUnitById(s.actor.uid), s.actor);
 	assert.equal(s.actor.getHp(), 0);
 	assert.equal(s.fight.result, tb.FightResultEnum.draw);
 	s.loop.bcMsg(ctx.msgs);
@@ -163,12 +163,9 @@ test('monster data: dieStay is exported and reaches instantiated monsters', () =
 		path.resolve(__dirname, '../../../../resource/assets/json'),
 	) as XlsTestTables;
 	for (const row of Object.values(tables.monster)) assert.equal(typeof row.dieStay, 'boolean');
-	let uid = 471;
 	tb.initFightXls(
 		tables,
-		() => uid++,
-		() => 0.5,
-	);
+		() => 0.5);
 	const row = tables.side[352];
 	const first = tb.createSideByXls(row.id);
 	assert.ok(first.units.every((unit) => unit.dieStay === false));

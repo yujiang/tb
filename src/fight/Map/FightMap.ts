@@ -1,10 +1,10 @@
 // 战斗地图,负责占位
 
-import { removeArray } from '../public/Array';
-import { Fight } from './Fight';
-import { FightSkill } from './Skills/FightSkill';
-import { FightUnit } from './Unit/FightUnit';
-import { EnemySide, MapShapeEnum } from './struct';
+import { removeArray } from '../../public/Array';
+import { Fight } from '../Fight';
+import { FightSkill } from '../Skills/FightSkill';
+import { FightUnit } from '../Unit/FightUnit';
+import { EnemySide, MapShapeEnum } from '../struct';
 import { strict as assert } from 'node:assert';
 
 export class FightMap {

@@ -96,10 +96,10 @@ for (const pos of [InsertActionPos.first, InsertActionPos.last, InsertActionPos.
 		assert.ok(extra.every((action) => action.input.cmd === FightCmdEnum.skill));
 		const expected =
 			pos === InsertActionPos.first
-				? [1, 1, 0, 1, 2]
+				? [s.target.uid, s.target.uid, s.actor.uid, s.target.uid, s.other.uid]
 				: pos === InsertActionPos.last
-					? [0, 1, 2, 1, 1]
-					: [0, 1, 1, 1, 2];
+					? [s.actor.uid, s.target.uid, s.other.uid, s.target.uid, s.target.uid]
+					: [s.actor.uid, s.target.uid, s.target.uid, s.target.uid, s.other.uid];
 		assert.deepEqual(
 			entries.map((action) => action.unit.uid),
 			expected,
@@ -127,13 +127,13 @@ test('actions: the client removes only the selected occurrence of a repeated uni
 	);
 	const extra = s.loop.actions[0];
 	s.client.onMsg(['actor', s.target.uid, s.target.getSpeed(), 'insert', extra.id]);
-	assert.deepEqual(s.client.sort, [0, 1, 2]);
+	assert.deepEqual(s.client.sort, [s.actor.uid, s.target.uid, s.other.uid]);
 	assert.equal(
 		s.client.actions.some((action) => action.id === extra.id),
 		false,
 	);
 	s.client.onMsg(['actor', s.target.uid, s.target.getSpeed()]);
-	assert.deepEqual(s.client.sort, [0, 2]);
+	assert.deepEqual(s.client.sort, [s.actor.uid, s.other.uid]);
 });
 
 // 随机插入用战斗随机源选择剩余队列间隙，相同随机序列产生相同位置。
@@ -150,7 +150,7 @@ test('actions: random insertion uses the fight random source', () => {
 		InsertActionPos.random,
 	);
 	assert.equal(samples, 1);
-	assert.deepEqual(s.client.sort, [0, 1, 1, 2]);
+	assert.deepEqual(s.client.sort, [s.actor.uid, s.target.uid, s.target.uid, s.other.uid]);
 	assert.equal(s.loop.actions[2].inserted, true);
 });
 
@@ -164,7 +164,7 @@ test('actions: speed changes retain after-self anchors', () => {
 	);
 	s.target.attr.speed = 999;
 	s.loop.onChangeSpeed(s.target);
-	assert.deepEqual(s.client.sort, [1, 1, 0, 2]);
+	assert.deepEqual(s.client.sort, [s.target.uid, s.target.uid, s.actor.uid, s.other.uid]);
 	assert.equal(s.loop.actions[0].inserted, false);
 	assert.equal(s.loop.actions[1].inserted, true);
 });
@@ -176,7 +176,7 @@ test('actions: cancellation and round boundaries remove only inserted records', 
 	const extra = s.loop.actions[0];
 	assert.equal(s.loop.cancelAction(s.loop.actions[1].id), false);
 	assert.equal(s.loop.cancelAction(extra.id), true);
-	assert.deepEqual(s.client.sort, [0, 1, 2]);
+	assert.deepEqual(s.client.sort, [s.actor.uid, s.target.uid, s.other.uid]);
 	s.loop.insertAction(s.target, { cmd: FightCmdEnum.skill, skill: chainIds.first });
 	s.loop.nextTurn();
 	assert.equal(
@@ -402,10 +402,10 @@ test('rule turn speed: inserts by effective speed and follows speed changes', ()
 	assert.deepEqual(
 		s.loop.actions.map((action) => [action.unit.uid, action.inserted]),
 		[
-			[1, false],
-			[0, false],
-			[1, true],
-			[2, false],
+			[s.target.uid, false],
+			[s.actor.uid, false],
+			[s.target.uid, true],
+			[s.other.uid, false],
 		],
 	);
 	assert.equal(s.client.actions.find((action) => action.id === extra.id).speedRate, 0.5);
@@ -414,10 +414,10 @@ test('rule turn speed: inserts by effective speed and follows speed changes', ()
 	assert.deepEqual(
 		s.loop.actions.map((action) => [action.unit.uid, action.inserted]),
 		[
-			[0, false],
-			[1, false],
-			[2, false],
-			[1, true],
+			[s.actor.uid, false],
+			[s.target.uid, false],
+			[s.other.uid, false],
+			[s.target.uid, true],
 		],
 	);
 	assert.deepEqual(
@@ -449,8 +449,7 @@ test('rule turn speed: zero and default rates are respected', () => {
 test('rule turn speed: invalid effective rates are rejected', () => {
 	for (const speedRate of [-1, NaN, Infinity]) {
 		assert.throws(
-			() =>
-				checkRuleData({ type: 'turn', everyTurn: 1, skill: chainIds.first, speedRate }),
+			() => checkRuleData({ type: 'turn', everyTurn: 1, skill: chainIds.first, speedRate }),
 			/speedRate/,
 		);
 	}

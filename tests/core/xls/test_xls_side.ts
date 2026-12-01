@@ -9,14 +9,9 @@ function tables() {
 	) as XlsTestTables;
 }
 function create(data: XlsTestTables, id = 351, map?: { nx: number; ny: number }) {
-	let uid = 0;
 	const fight = new tb.Fight(1, {} as tb.FightData, 0);
 	if (map) data.zhen[data.side[id].zhen].mapsize = [map.nx, map.ny];
-	tb.initFightXls(
-		data,
-		() => uid++,
-		() => fight.random(),
-	);
+	tb.initFightXls(data, () => fight.random());
 	return tb.createSideByXls(id);
 }
 
@@ -95,7 +90,7 @@ test('unit display: native and xls templates preserve character zero and weapon 
 	};
 	tb.initMonsters([template]);
 	tb.initZhens([{ id: 401, pos: [0] }]);
-	const native = tb.CreateMonsterSide([template.id], 401, () => 0).units[0];
+	const native = tb.CreateMonsterSide([template.id], 401).units[0];
 	assert.equal(native.display.character, 0);
 	assert.deepEqual(
 		[native.display.wugong, native.display.neigong, native.display.qinggong],
@@ -111,13 +106,8 @@ test('xls side: one argument creation uses global dependencies and formation map
 	for (const zhen of Object.values(data.zhen)) zhen.mapsize = [5, 5];
 	data.zhen[341].pos = [10, 11, 12];
 	data.zhen[343].pos = [1, 7, 13];
-	let uid = 0;
 	const fight = new tb.Fight(1, {} as tb.FightData, 0);
-	tb.initFightXls(
-		data,
-		() => uid++,
-		() => fight.random(),
-	);
+	tb.initFightXls(data, () => fight.random());
 	const players = tb.createSideByXls(351);
 	const monsters = tb.createSideByXls(352);
 	assert.deepEqual(players.mapsize, [5, 5]);
@@ -181,12 +171,7 @@ test('xls side: surrounded pets choose a seeded random empty tile', () => {
 		const expected = [0, 2, 6, 8][Math.floor(fight.random() * 4)];
 		const actual = new tb.Fight(1, {} as tb.FightData, seed);
 		actual.createMap(3, 3);
-		let uid = 0;
-		tb.initFightXls(
-			data,
-			() => uid++,
-			() => actual.random(),
-		);
+		tb.initFightXls(data, () => actual.random());
 		const side = tb.createSideByXls(351);
 		const pet = side.units.find((unit) => unit.type === tb.UnitType.summon);
 		assert.equal(pet.pos, expected);
@@ -272,7 +257,7 @@ test('xls side: active pets spawn ahead of owners and reserves stay out', () => 
 			data.summon[data.user[data.side[351].unitAttrs[index]].fightSummon].name,
 		);
 	}
-	assert.equal((pets[0] as tb.FightUnitSummon).user, 0);
+	assert.equal((pets[0] as tb.FightUnitSummon).user, users[0].uid);
 	const again = create(data);
 	assert.notStrictEqual(side.units[0].attr.point, again.units[0].attr.point);
 	assert.notStrictEqual(
@@ -319,19 +304,15 @@ test('xls side: pet positions respect map width and reject invalid formations', 
 		),
 	);
 	data.user[311].fightSummon = 321;
-	tb.initFightXls(
-		data,
-		() => 0,
-		() => 0,
-	);
-	assert.throws(() => tb.createSideByXls(351), /repeated UID/);
+	tb.initFightXls(data, () => 0);
+	const generated = tb.createSideByXls(351).units;
+	assert.equal(new Set(generated.map((unit) => unit.uid)).size, generated.length);
 });
 
 // monster队只查询怪物表，重复模板也创建独立AI与规则；创建的双方可以直接绑定战斗。
 test('xls side: homogeneous monster sides instantiate independent behavior', () => {
 	const data = tables();
 	data.side[352].unitAttrs = [301, 301];
-	let uid = 0;
 	const fight = new tb.Fight(1, {
 		runaway: false,
 		runawayGrade: 0,
@@ -339,11 +320,7 @@ test('xls side: homogeneous monster sides instantiate independent behavior', () 
 		winRecover: 0,
 		winReward: 0,
 	} as tb.FightData);
-	tb.initFightXls(
-		data,
-		() => uid++,
-		() => fight.random(),
-	);
+	tb.initFightXls(data, () => fight.random());
 	const players = tb.createSideByXls(351);
 	const monsters = tb.createSideByXls(352);
 	assert.ok(monsters.units.every((unit) => unit instanceof tb.FightUnitMonster));
@@ -355,33 +332,23 @@ test('xls side: homogeneous monster sides instantiate independent behavior', () 
 	assert.throws(() => create(data, 352), /Unknown monster/);
 });
 
-// 重初始化表格依赖后，已有队伍的宠物和战士工厂仍使用创建该队伍时的模板及UID分配器。
+// 重初始化表格依赖后，已有队伍的宠物和战士工厂仍使用创建该队伍时的模板与随机源。
 test('xls side: deferred companion factories keep their original creation context', () => {
 	const original = tables();
-	let uid = 10;
-	tb.initFightXls(
-		original,
-		() => uid++,
-		() => 0.5,
-	);
+	tb.initFightXls(original, () => 0.5);
 	const side = tb.createSideByXls(355);
 	const owner = side.units.find((unit) => unit.isUser());
 	const replacement = tables();
 	replacement.summon[322].name = '另一组模板';
 	replacement.soldier[331].name = '另一组战士';
-	tb.initFightXls(
-		replacement,
-		() => {
-			throw new Error('不应使用后来的UID分配器');
-		},
-		() => 0.5,
-	);
+	tb.initFightXls(replacement, () => 0.5);
 	const temp = (owner as tb.FightUnitUser).tempSummons.get(322)();
 	const reserve = (owner as tb.FightUnitUser).summons.get(322)();
 	const soldier = (owner as tb.FightUnitUser).soldiers.get(331)();
 	assert.equal(temp.getName(), original.summon[322].name);
 	assert.equal(reserve.getName(), original.summon[322].name);
 	assert.equal(soldier.getName(), original.soldier[331].name);
-	assert.deepEqual([temp.uid, reserve.uid, soldier.uid], [14, 15, 16]);
+	assert.equal(new Set([temp.uid, reserve.uid, soldier.uid]).size, 3);
+	assert.ok(temp.uid < reserve.uid && reserve.uid < soldier.uid);
 	assert.ok([temp, reserve, soldier].every((unit) => unit.fight === undefined));
 });

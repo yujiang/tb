@@ -1,4 +1,4 @@
-import type { DeepReadonly } from '../public/DeepReadonly';
+import type { DeepReadonly } from '../../public/DeepReadonly';
 import { strict as assert } from 'node:assert';
 
 // 阵型定义站位与被动；XLS入口同时使用站位和被动，旧MonsterSide入口仍只消费pos。

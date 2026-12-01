@@ -112,13 +112,13 @@ test('targets: splash child selects two sorted secondary targets independently',
 	assert.equal(other.getHp(), 1000);
 	assert.deepEqual(
 		ctx.msgs.find((msg) => msg[0] === 'spread'),
-		['spread', [3, 4]],
+		['spread', fight.getSideUnits(other.side).filter(unit => unit.dataId === 3 || unit.dataId === 4).map(unit => unit.uid)],
 	);
 	assert.deepEqual(
 		fight.getSideUnits(other.side).map((unit) => unit.uid),
 		before,
 	);
-	assert.deepEqual([fight.getUnitById(3).getHp(), fight.getUnitById(4).getHp()], [430, 530]);
+	assert.deepEqual([fight.getAllUnits().find(unit => unit.dataId === 3).getHp(), fight.getAllUnits().find(unit => unit.dataId === 4).getHp()], [430, 530]);
 });
 
 // 测试：群体选择先遵守阵营和 canTarget，再应用人数上限，保持原阵营次序。

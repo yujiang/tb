@@ -63,6 +63,8 @@ export interface FightDisplay {
 	/** 轻功表现对应的passive表ID；0未配置，只选择闪避文案。 */
 	qinggong: number;
 
+	/** 原始数据或模板ID，FightUnit构造时填入，0有效；与战斗uid不同，随完整单位数据同步客户端。 */
+	dataId?: number;
 	/** 单位显示名称，由宿主提供，初始化时传给客户端。 */
 	name: string;
 }
@@ -116,7 +118,7 @@ export interface FightInput {
 	skill?: number;
 	/** cmd=summon时必填的本人备用宠物配置ID（不是运行UID），0有效；占普通行动，换下或移除后本场不能再召出，新宠下一回合行动。 */
 	summon?: number;
-	/** 明确目标的运行uid，0有效；dismiss必填；普攻/技能执行时未指定、已离场或死亡且不符合技能条件的目标统一按未指定处理，复活技能保留合法尸体；提交时非法明确目标仍拒绝。 */
+	/** 明确目标的战斗uid，由FightUnit分配为1～1,000,000；dismiss必填；普攻/技能执行时未指定、已离场或死亡且不符合技能条件的目标统一按未指定处理，复活技能保留合法尸体；提交时非法明确目标仍拒绝。 */
 	target?: number;
 	/** 内部自动大招执行标记，默认false；普通输入入口拒绝true，宿主不可用此字段申请机会。 */
 	ultimate?: boolean;

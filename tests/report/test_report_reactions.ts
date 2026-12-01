@@ -8,7 +8,7 @@ test('report: deterministic combo, pursuit, counterattack, lifesteal and reflect
 	const { fight, client, report, messages, checkedBatches } = await runReactionReport(() => {});
 	assert.equal(fight.result, FightResultEnum.attack);
 	assert.equal(fight.turn, 2);
-	assert.equal(fight.getUnitById(0).getHp(), 101);
+	assert.equal(fight.getAllUnits().find(unit => unit.dataId === 0).getHp(), 101);
 	assert.equal(client.checkSame(fight), true);
 	assert.ok(checkedBatches > 5);
 	assert.ok(messages.every((msg) => msg[0] !== 'sync'));
@@ -19,7 +19,7 @@ test('report: deterministic combo, pursuit, counterattack, lifesteal and reflect
 	assert.equal(messages.filter((msg) => msg[4] === 'fback').length, 2);
 	assert.equal(
 		messages.filter(
-			(msg) => msg[0] === 'hurt' && msg[2] === 0 && msg[3] === 1 && msg[1] !== 'dback',
+			(msg) => msg[0] === 'hurt' && msg[2] === fight.getAllUnits().find(unit => unit.dataId === 0).uid && msg[3] === fight.getAllUnits().find(unit => unit.dataId === 1).uid && msg[1] !== 'dback',
 		).length,
 		1,
 	);

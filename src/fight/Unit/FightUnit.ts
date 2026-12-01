@@ -1,4 +1,5 @@
 import type { DeepReadonly } from '../../public/DeepReadonly';
+import { allocateFightUnitUid } from './FightUnitUid';
 import { Fight, FightContex } from '../Fight';
 import { FightAttr, getAttackMul, PropEnum, WeaponEnum } from '../FightAttr';
 import {
@@ -115,8 +116,10 @@ export abstract class FightUnit {
 		this.ai =
 			value instanceof FightAI ? value : value === undefined ? undefined : createAI(value);
 	}
-	// 约定这个uid按照序号递增，绝不重复
-	uid: number;
+	/** 全部单位共用的战斗UID，范围1～1,000,000，到上限后回到1；新建战斗或切换波次不重置。 */
+	readonly uid: number;
+	/** 宿主数据或模板ID，允许多个战斗单位相同；战斗目标与单位关系必须使用uid。 */
+	readonly dataId: number;
 	private _attr: FightAttr;
 	/** 属性来源变化后置为 true；读取 attr 或循环行动结束时重算，默认需要首次计算。 */
 	attrDirty = true;
@@ -141,14 +144,15 @@ export abstract class FightUnit {
 		passiveSkills: IdLevelArray = [],
 	) {
 		const g = getFightGlobalData()
-		this.uid = id;
+		this.uid = allocateFightUnitUid();
+		this.dataId = id;
 		this.attrOri = attr;
 		// 兼容直接传入普通对象的宿主数据；在首次绑定单位时补齐公共默认值。
 		this.attrOri.jpAdd ??= g.jpAdd;
 		this.attrOri.damageLimit ??= 0;
 		this.attrOri.spHurtRate ??= g.spHurtRate;
 		this.attrOri.spOutputRate ??= g.spOutputRate;
-		this.display = createUnitDisplay(display);
+		this.display = createUnitDisplay({ ...display, dataId: id });
 		this.dieStay = display.dieStay ?? false;
 		this.setPassiveSkills(passiveSkills);
 		this.calcAttr();
@@ -492,6 +496,7 @@ export abstract class FightUnit {
 	dump() {
 		return {
 			uid: this.uid,
+			dataId: this.dataId,
 			name: this.getName(),
 			side: this.side,
 			pos: this.pos,
@@ -1292,6 +1297,7 @@ export abstract class FightUnit {
 			.filter((b) => b);
 		return {
 			uid: this.uid,
+			dataId: this.dataId,
 			pos: this.pos,
 			dead: this.dead,
 			display: structuredClone(this.display),

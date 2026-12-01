@@ -5,7 +5,7 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { Fight } from '../../../src/fight/Fight';
 import { BaseAttack, FightAttr } from '../../../src/fight/FightAttr';
-import { FightSide } from '../../../src/fight/FightSide';
+import { FightSide } from '../../../src/fight/Side/FightSide';
 import { FightLoopWest } from '../../../src/fight/Loop/FightLoopWest';
 import { FightUnitMonster } from '../../../src/fight/Unit/FightUnitMonster';
 import { FightUnitSummon, FightUnitUser } from '../../../src/fight/Unit/FightUnitUser';
@@ -61,7 +61,8 @@ function base(extra: Partial<BaseAttack> = {}): BaseAttack {
 		attack: 20,
 		defend: 0,
 		hurt: 0,
-		hurtP: 0,		critP: 0,
+		hurtP: 0,
+		critP: 0,
 		critPAnit: 0,
 		critDeep: 0,
 		critDeepAnit: 0,
@@ -277,7 +278,7 @@ test('regression: skill qualification selects living attack targets and dead rev
 	const { f, u, v } = pair(false, true);
 	v.die();
 	f.random = () => 0;
-	assert.equal(f.selectMainTarget(u, getDefaultAttackSkill()).uid, 3);
+	assert.equal(f.selectMainTarget(u, getDefaultAttackSkill()).dataId, 3);
 	assert.equal(f.selectMainTarget(u, new FightSkill(skill(422, { func: 'relife' }), 1)), v);
 });
 
@@ -458,16 +459,15 @@ test('regression: fresh contexts cannot bypass the reaction recursion limit', ()
 	);
 });
 
-// 测试：显式目标编号为零时不回退到随机选择。
-test('regression: explicit target ID zero does not fall back to random selection', () => {
+// 测试：显式目标编号不回退到随机选择。
+test('regression: explicit target ID does not fall back to random selection', () => {
 	const { f, u, v } = pair();
-	u.uid = 0;
 	let draws = 0;
 	f.random = () => {
 		draws++;
 		return 0.5;
 	};
-	f.processUnit(v, { cmd: FightCmdEnum.attack, target: 0 });
+	f.processUnit(v, { cmd: FightCmdEnum.attack, target: u.uid });
 	assert.equal(u.getHp(), 80);
 	assert.equal(draws, 0);
 });
@@ -608,7 +608,7 @@ test('regression: corpse guarding locks a dead enemy and attacks it if revived b
 	loop.onInput(u.uid, { turn: f.turn, cmd: FightCmdEnum.attack, target: v.uid });
 	await waiting;
 	assert.equal(u.input?.target, v.uid);
-	const healer = f.getUnitById(3);
+	const healer = f.getAllUnits().find(unit => unit.dataId === 3);
 	initSkills([
 		skill(442, { func: 'relife',  sel: { target: TargetSelectEnum.friend } , relifeP: 0.5}),
 	]);
@@ -632,8 +632,8 @@ test('regression: corpse guarding retargets a still-dead enemy as if no target w
 		return 0.5;
 	};
 	assert.equal(u.onInput({ cmd: FightCmdEnum.attack, target: v.uid }), true);
-	assert.equal(u.processOneTurn(u.fight.turn)?.defend.uid, 3);
+	assert.equal(u.processOneTurn(u.fight.turn)?.defend.dataId, 3);
 	assert.equal(v.getHp(), 0);
-	assert.equal(f.getUnitById(3).getHp(), 80);
+	assert.equal(f.getAllUnits().find(unit => unit.dataId === 3).getHp(), 80);
 	assert.equal(draws, 0);
 });

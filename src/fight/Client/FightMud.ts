@@ -79,6 +79,7 @@ export class FightMud extends FightReport {
 		const unit = this.createRenderUnit(
 			data ?? {
 				uid,
+				dataId: undefined,
 				pos: 0,
 				dead: false,
 				display: { name: '', wugong: 0, neigong: 0, qinggong: 0 },

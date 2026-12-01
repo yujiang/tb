@@ -1,9 +1,9 @@
 import '../fixtures/default_skills';
 import { setFightGlobalData } from '../../src/fight/Datas/FightGlobalData';
-import { Fight } from '../../src/fight/Fight';
-import { FightSide } from '../../src/fight/FightSide';
+import { CreateFight } from '../../src/fight/FightManager';
+import { FightSide } from '../../src/fight/Side/FightSide';
 
-export function createFightAndSide(fid: number) {
+export function createFightAndSide(dataId: number) {
 	setFightGlobalData({
 		protectBuff: undefined,
 		allShieldBreak: false,
@@ -11,8 +11,9 @@ export function createFightAndSide(fid: number) {
 		waitInputSec: 1,
 		duiwei: false,
 	});
-	const fight = new Fight(fid, {
-		id: 1, runaway: false,
+	const fight = CreateFight({
+		id: dataId,
+		runaway: false,
 		runawayGrade: 0,
 		deathPenalty: 0,
 		winRecover: 0,

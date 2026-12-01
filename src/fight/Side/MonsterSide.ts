@@ -1,14 +1,14 @@
-import type { DeepReadonly } from '../public/DeepReadonly';
+// 现在仅仅用于test
+
+import type { DeepReadonly } from '../../public/DeepReadonly';
 import { strict as assert } from 'node:assert';
 import { FightSide } from './FightSide';
-import { FightAttr } from './FightAttr';
-import { FightUnitMonster } from './Unit/FightUnitMonster';
-import { MonsterData, getMonsterData } from './Datas/MonsterDatas';
-import { applyUnitTemplate } from './Unit/ApplyUnitTemplate';
-import { getZhenPos } from './ZhenDatas';
-import { clone } from '../public/Utilts';
-
-export type AllocateMonsterUid = () => number;
+import { FightAttr } from '../FightAttr';
+import { FightUnitMonster } from '../Unit/FightUnitMonster';
+import { MonsterData, getMonsterData } from '../Datas/MonsterDatas';
+import { applyUnitTemplate } from '../Unit/ApplyUnitTemplate';
+import { getZhenPos } from '../Datas/ZhenDatas';
+import { clone } from '../../public/Utilts';
 
 export class MonsterSide extends FightSide {
 	override units: FightUnitMonster[] = [];
@@ -17,7 +17,6 @@ export class MonsterSide extends FightSide {
 	constructor(
 		unitAttrs: readonly number[],
 		readonly zhen: number,
-		allocateUid: AllocateMonsterUid,
 	) {
 		super();
 		const positions = getZhenPos(zhen).slice(0, unitAttrs.length);
@@ -35,19 +34,13 @@ export class MonsterSide extends FightSide {
 			assert.ok(data, `Unknown monster: ${id}`);
 			return data;
 		});
-		assert.equal(typeof allocateUid, 'function', 'A monster UID allocator is required');
-		const uids = datas.map(() => allocateUid());
-		assert.ok(uids.every(Number.isSafeInteger), 'Monster UIDs must be safe integers');
-		assert.ok(new Set(uids).size === uids.length, 'Monster UIDs must not repeat');
 		this.unitAttrs = [...unitAttrs];
-		this.units = datas.map((data, index) =>
-			this.createUnit(data, uids[index], positions[index]),
-		);
+		this.units = datas.map((data, index) => this.createUnit(data, positions[index]));
 	}
 
-	private createUnit(data: DeepReadonly<MonsterData>, uid: number, pos: number): FightUnitMonster {
+	private createUnit(data: DeepReadonly<MonsterData>, pos: number): FightUnitMonster {
 		const attr = Object.assign(new FightAttr(), clone(data.attr));
-		const unit = new FightUnitMonster(uid, attr, data);
+		const unit = new FightUnitMonster(data.id, attr, data);
 		unit.monsterId = data.id;
 		unit.setPos(pos);
 		// 先学习再运行被动，最后以模板显式装配覆盖被动；省略时保留被动装配，0 可卸下。
@@ -61,10 +54,6 @@ export class MonsterSide extends FightSide {
 	}
 }
 
-export function CreateMonsterSide(
-	unitAttrs: readonly number[],
-	zhen: number,
-	allocateUid: AllocateMonsterUid,
-): MonsterSide {
-	return new MonsterSide(unitAttrs, zhen, allocateUid);
+export function CreateMonsterSide(unitAttrs: readonly number[], zhen: number): MonsterSide {
+	return new MonsterSide(unitAttrs, zhen);
 }

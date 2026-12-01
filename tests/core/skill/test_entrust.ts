@@ -135,7 +135,7 @@ test('entrust: replaces the current PC slot and waits for B twice', async () => 
 	assert.equal(s.b.findBuff(tick), undefined);
 	assert.equal(s.actor.attr.point.mp, 90);
 	assert.equal(s.actor.getSkillCd(entrust), 2);
-	assert.ok(s.messages.some((m) => m[0] === 'sort' && m[1].join(',') === '3,1,3,2'));
+	assert.ok(s.messages.some((m) => m[0] === 'sort' && m[1].join(',') === [s.b.uid, s.target.uid, s.b.uid, s.other.uid].join(',')));
 	assert.ok(s.client.checkSame(s.fight));
 	s.loop.end();
 });
@@ -175,7 +175,7 @@ test('entrust: chained transfers preserve the slot and accept uid zero', async (
 		}
 	});
 	await s.loop.processOneTurn(1);
-	assert.deepEqual(inputs, [0, 3, 0, 3]);
+	assert.deepEqual(inputs, [s.actor.uid, s.b.uid, s.actor.uid, s.b.uid]);
 	assert.equal(s.actor.myInputTurn, 2);
 	assert.equal(s.b.myInputTurn, 2);
 	assert.equal(s.actor.attr.point.jp, 4);

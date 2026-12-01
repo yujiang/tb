@@ -12,6 +12,9 @@ export interface XlsSideData {
 	zhenPos?: number[];
 	/** zhen表ID，按unitAttrs顺序分配玩家/怪物的位置；单人user可被user.zhen覆盖，首位放玩家、后续放fightSoldiers；宠物避开保留阵位，按前、左、右、后再随机选空位。 */
 	zhen: number;
+
+	/** 全灭后生成的下一波side表ID，正整数；省略或0表示末波。沿用建队依赖与参考等级，新单位下一回合行动。 */
+	nextBo?: number;
 }
 
 const sides = new Map<number, DeepReadonly<XlsSideData>>();

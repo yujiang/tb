@@ -63,14 +63,14 @@ export function setCounterChance(unit: FightUnit, rand: number, magic = false) {
 		return;
 	}
 
-	// UID不受测试配置编号范围限制，按出现顺序分配，保留不同单位的独立技能ID。
-	if (!counterSkillIds.has(unit.uid)) {
+	// 同来源数据复用测试反击配置编号，各单位仍持有独立技能实例，避免战斗UID改变配置编号。
+	if (!counterSkillIds.has(unit.dataId)) {
 		const id = 940 + counterSkillIds.size;
 		if (id >= 998) throw new Error('测试反击技能ID已用尽');
 
-		counterSkillIds.set(unit.uid, id);
+		counterSkillIds.set(unit.dataId, id);
 	}
-	const id = counterSkillIds.get(unit.uid)!;
+	const id = counterSkillIds.get(unit.dataId)!;
 	const data = {
 		id,
 		name: '测试反击',

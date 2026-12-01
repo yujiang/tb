@@ -18,12 +18,9 @@ function data() {
 	return tables;
 }
 function side(tables: XlsTestTables, id = 354) {
-	let uid = 0;
 	tb.initFightXls(
 		tables,
-		() => uid++,
-		() => 0.5,
-	);
+		() => 0.5);
 	return tb.createSideByXls(id);
 }
 
@@ -103,13 +100,10 @@ function battle(t: import('node:test').TestContext, type: 'pc' | 'west' | 'yanyu
 	const tables = data();
 	tables.zhen[400] = { ...tables.zhen[400], mapsize: [5, 5], pos: [10, 11, 12] };
 	tb.setFightGlobalData({ ...tables.fight_global[371], loopType: type, allShieldBreak: false });
-	let uid = 0;
 	const fight = new tb.Fight(451, tables.fight[361], 0);
 	tb.initFightXls(
 		tables,
-		() => uid++,
-		() => fight.random(),
-	);
+		() => fight.random());
 	fight.createSide(tb.createSideByXls(354), tb.createSideByXls(352));
 	const owner = fight.getSideUnits(0).find((u) => u.isUser());
 	const soldiers = fight.getSideUnits(0).filter((u) => u.isSoldier());

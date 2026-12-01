@@ -6,7 +6,7 @@ import { BuffTurnEnum } from '../../../src/fight/Datas/BuffDatas';
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { Fight } from '../../../src/fight/Fight';
-import { FightSide } from '../../../src/fight/FightSide';
+import { FightSide } from '../../../src/fight/Side/FightSide';
 import { OverlapEnum, BuffData, initBuffs } from '../../../src/fight/Datas/BuffDatas';
 import { FightBuff, MAX_POWER } from '../../../src/fight/Buffs/FightBuff';
 import { PassiveData } from '../../../src/fight/Datas/PassiveDatas';
@@ -105,7 +105,8 @@ function skillData(id: number, func: string, extra: Partial<SkillData> = {}): Sk
 			attack: 0,
 			defend: 0,
 			hurt: 0,
-			hurtP: 0,			critP: 0,
+			hurtP: 0,
+			critP: 0,
 			critDeep: 0,
 			critPAnit: 0,
 			critDeepAnit: 0,

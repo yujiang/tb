@@ -4,6 +4,7 @@ import type { FightDisplay, FightDisplayInput } from '../struct';
 export function createUnitDisplay(data: FightDisplayInput): FightDisplay {
 	return {
 		name: data.name,
+		...(data.dataId !== undefined ? { dataId: data.dataId } : {}),
 		wugong: data.wugong ?? 0,
 		neigong: data.neigong ?? 0,
 		qinggong: data.qinggong ?? 0,

@@ -125,11 +125,11 @@ test('dismiss: monsters remove monsters with target ID zero', () => {
 	left.units.push(operator);
 	right.units.push(target);
 	fight.createSide(left, right);
-	const input = { cmd: FightCmdEnum.dismiss, target: 0 };
+	const input = { cmd: FightCmdEnum.dismiss, target: target.uid };
 	assert.equal(fight.checkPC(operator, input), true);
 	const ctx = fight.processUnit(operator, input);
 	assert.ok(ctx);
-	assert.equal(fight.getUnitById(0), undefined);
+	assert.equal(fight.getUnitById(target.uid), undefined);
 	assert.equal(fight.getUnitById(operator.uid), operator);
 	assert.equal(fight.isEnd(), true);
 	s.loop.end();

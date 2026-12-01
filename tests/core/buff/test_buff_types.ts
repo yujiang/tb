@@ -5,7 +5,7 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { Fight } from '../../../src/fight/Fight';
 import { BaseAttack, FightAttr } from '../../../src/fight/FightAttr';
-import { FightSide } from '../../../src/fight/FightSide';
+import { FightSide } from '../../../src/fight/Side/FightSide';
 import { BuffData, initBuffs, OverlapEnum } from '../../../src/fight/Datas/BuffDatas';
 import { MAX_POWER } from '../../../src/fight/Buffs/FightBuff';
 import { initFightContex } from '../../../src/fight/Fight';
@@ -26,7 +26,8 @@ function attackData(attack = 0): BaseAttack {
 		attack,
 		defend: 0,
 		hurt: 0,
-		hurtP: 0,		critP: 0,
+		hurtP: 0,
+		critP: 0,
 		critPAnit: 0,
 		critDeep: 0,
 		critDeepAnit: 0,

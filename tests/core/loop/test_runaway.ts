@@ -1,3 +1,4 @@
+import { normalizeFightUids } from '../../fixtures/normalize_fight_uids';
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import {
@@ -238,7 +239,7 @@ test('runaway: equal seeds reproduce retreat results and subsequent random sampl
 	const b = second.fight.processUnit(second.actor, { cmd: FightCmdEnum.runaway });
 	assert.ok(a);
 	assert.ok(b);
-	assert.deepEqual(a.msgs, b.msgs);
+	assert.deepEqual(normalizeFightUids(a.msgs), normalizeFightUids(b.msgs));
 	assert.equal(first.fight.random(), second.fight.random());
 });
 

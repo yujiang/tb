@@ -1,3 +1,4 @@
+import { normalizeFightUids } from '../../fixtures/normalize_fight_uids';
 import { setCounterChance } from '../../fixtures/default_skills';
 import { strict as assert } from 'node:assert';
 import { test, TestContext } from 'node:test';
@@ -179,13 +180,15 @@ for (const group of [false, true]) {
 						combo: undefined,
 						next: chainIds.second,
 
-					attack: { hurtP: 0 }});
+						attack: { hurtP: 0 },
+					});
 					Object.assign(skills[1], {
 						combo: undefined,
 						rand: 0,
 
 						sel: { ...skills[1].sel, sortAttr: 'hp', num: group ? 99 : 1 },
-					attack: { hurtP: 0 }});
+						attack: { hurtP: 0 },
+					});
 				},
 			},
 		);
@@ -224,8 +227,9 @@ test('fight debug: spread forces an existing zero-probability spread skill', (t)
 					combo: undefined,
 					spread: chainIds.second,
 
-				attack: { hurtP: 0 }});
-				Object.assign(skills[1], { combo: undefined, rand: 0, attack: { hurtP: 0 }});
+					attack: { hurtP: 0 },
+				});
+				Object.assign(skills[1], { combo: undefined, rand: 0, attack: { hurtP: 0 } });
 			},
 		},
 	);
@@ -246,8 +250,9 @@ test('fight debug: kill forces a configured pursuit after a real kill', (t) => {
 					combo: undefined,
 					kill: chainIds.second,
 
-				attack: { hurtP: 0 }});
-				Object.assign(skills[1], { combo: undefined, rand: 0, attack: { hurtP: 0 }});
+					attack: { hurtP: 0 },
+				});
+				Object.assign(skills[1], { combo: undefined, rand: 0, attack: { hurtP: 0 } });
 			},
 		},
 	);
@@ -280,7 +285,8 @@ test('fight debug: support forces zero probability while preserving its round qu
 			combo: undefined,
 
 			nosupport: true,
-		attack: { hurtP: 0 }},
+			attack: { hurtP: 0 },
+		},
 	]);
 	const attr = Object.assign(new FightAttr(), structuredClone(s.actor.attrOri));
 	const supporter = new FightUnitUser(401, attr, { name: '协战调试' });
@@ -319,7 +325,10 @@ test('fight debug: clearing flags restores deterministic normal behavior', (t) =
 				skills[0].combo = undefined;
 			},
 		});
-		return { msgs: s.cast().msgs, random: s.fight.random() };
+		return {
+			msgs: normalizeFightUids(s.cast().msgs, [s.actor, s.target, s.other]),
+			random: s.fight.random(),
+		};
 	};
 	setFightDebug(flags());
 	const baseline = run();

@@ -79,7 +79,7 @@ NPC 可配置 `FightAttr.shield` 开启弱点盾，`undefined` 不启用，`0` �
 
 `FightClient` 接收 `fightMsg` 或消息数组，独立保存 `fid/turn/win`、两方单位 `sides`、剩余行动顺序 `sort` 和当前行动者 `actor`，可通过 `getUnitById(id)` 查询单位。本地调试调用 `client.bindFightLoop(loop)`，会订阅循环消息，并在回合及结束消息处理后检查一致性，发现差异时抛出断言；第二个参数传 `false` 可关闭自动检查。
 
-网络接入使用 `loop.onMsg(msgs => transport.send(msgs))`，客户端收到后调用 `client.onMsg(msgs)`。`start/side` 仅用于初始化；单位展示数据包含 `uid/pos/dead/display/point/buffs`，客户端保存独立副本，Buff 列表仅包含可见 Buff，名称从客户端本地配置查询。初始化后通过伤害、治疗、费用、Buff 增删、死亡和复活消息逐步更新，不发送 `sync` 或按动作覆盖完整单位数据；空消息也不修正差异。
+网络接入使用 `loop.onMsg(msgs => transport.send(msgs))`，客户端收到后调用 `client.onMsg(msgs)`。`start/side` 仅用于初始化；单位展示数据包含 `uid/dataId/pos/dead/display/point/buffs`，其中display.dataId也同步来源ID，客户端保存独立副本，Buff 列表仅包含可见 Buff，名称从客户端本地配置查询。初始化后通过伤害、治疗、费用、Buff 增删、死亡和复活消息逐步更新，不发送 `sync` 或按动作覆盖完整单位数据；空消息也不修正差异。
 
 `addBuff` 格式为 `["addBuff", why, unitId, attackerId, buffId, level, timing]`，可见实例的 `timing` 为 `[start, lastTurn]`，隐藏实例为 `null`；不重复发送名称、Buff ID 或等级。同编号新增消息替换旧实例，初始 `buffs` 仍使用 `[id, level, start, lastTurn]`。死亡清理逐个发送 `removeBuff`，只移除实际清除的 Buff，格式为 `["removeBuff", why, unitId, attackerId, buffId]`，不重复发送 Buff 名称；复活发送 `["relife", uid]`，随后治疗消息更新血量。`FightClient` 不重新判定保留规则或运行结算；`FightReport` 可从客户端本地配置查询 Buff 名称。`checkSame(fight)` 只比较双方单位展示状态，不修复差异。直接改写服务端站位、display 或资源等字段而未发送相应消息时，客户端不会自动获知，检查应失败。
 
@@ -345,7 +345,7 @@ Buff 配置 `class: "buqu"` 创建 `BuffBuqu`，省略 `class` 仍创建普通 `
 
 补齐配置子技能链后，子技能的选目标及后续反应配置会实际生效，相同旧配置/种子的结果可能因此改变；未配置新字段的普通攻击内置次数规则保持原状。
 
-`FightLoopPC` 已支持按速度逐单位输入，主动技能支持全局回合冷却；多波、剧情暂停、快照恢复、录像与通用数据校验尚未实现。当前使用 Node 的事件、断言和定时器 API；浏览器接入仍需适配。
+`FightLoopPC` 已支持按速度逐单位输入，主动技能支持全局回合冷却；XLS队伍已支持通过nextBo全灭后换波；剧情暂停、快照恢复、录像与通用数据校验尚未实现。当前使用 Node 的事件、断言和定时器 API；浏览器接入仍需适配。
 
 后续功能沿着当前代码架构逐步扩展，以实际玩法和测试验证设计取舍。
 
@@ -400,7 +400,7 @@ const accepted = await loop.onInput(unitId, {
 
 `start/side/turn/sort/end`、周期 Buff、延迟复活及动作结束后胜负检查都沿用公共流程；达到回合上限前仍会执行完整一轮。`tests/core/loop/test_yanyu.ts` 覆盖初始化、自动对位、FIFO 插队、费用与目标复验、行动条、速度重排、重入输入、动画异常及胜负截止。
 
-查看完整两回合烟雨简报：运行 `npm run test:build`，再执行 `node --test .test-build/tests/report/test_report_yanyu.js`。示例中剑客装配 `[流云剑]` 自动普攻；动画间隙先后提交低速女侠的 `[寒梅指]` 和剑客的 `[破阵掌]`，两个即时技能先于后续普攻执行，且不消耗女侠的普攻机会。第二回合即时技能击杀双方敌人后停止队列，逐批验证客户端一致性，并验证相同种子与输入安排的协议、简报均可复现。
+查看完整两回合烟雨简报：运行 `npm run test:build`，再执行 `node --test .test-build/tests/report/test_report_yanyu.js`。示例中剑客装配 `[流云剑]` 自动普攻；动画间隙先后提交低速女侠的 `[寒梅指]` 和剑客的 `[破阵掌]`，两个即时技能先于后续普攻执行，且不消耗女侠的普攻机会。第二回合即时技能击杀双方敌人后停止队列，逐批验证客户端一致性，并按单位对应关系规范化战斗UID后，验证相同种子与输入安排的协议、简报均可复现。
 
 ## 怪物 AI 与规则
 
@@ -481,14 +481,12 @@ initMonsters([{
     ],
 }]);
 initZhens([{ id: 1, pos: [4, 2, 0] }]);
-let nextUid = 100;
-const allocateUid = () => nextUid++;
-const monsters = CreateMonsterSide([101, 101], 1, allocateUid);
+const monsters = CreateMonsterSide([101, 101], 1);
 fight.createSide(playerSide, monsters);
-// 两只同模板怪物 uid 为 100、101，站位为 4、2，各自拥有独立 AI、属性与 Buff。
+// 两只怪物dataId均为101，战斗uid由全局分配，站位为4、2，各自拥有独立AI、属性与Buff。
 ```
 
-`MonsterSide` 继承 FightSide，可以直接交给 `Fight.createSide()`。`CreateMonsterSide(unitAttrs, zhen, allocateUid)` 也可写成 `new MonsterSide(...)`；UID 分配由宿主负责，两方共享分配器可避免冲突，0 是有效模板 ID、UID、阵型 ID 和位置。阵型可多留位置，取前 N 个；位置不足、已用位置重复或为负数、未知模板/阵型、重复或非安全整数 UID 均报错。位置的地图上界由宿主按地图配置保证，生成过程不消耗战斗随机数。属性、显示、被动 Buff、技能及 AI 运行实例互相独立，不改动模板。测试见 `tests/core/unit/test_monster_side.ts`。
+`MonsterSide` 继承 FightSide，可以直接交给 `Fight.createSide()`。`CreateMonsterSide(unitAttrs, zhen)` 也可写成 `new MonsterSide(...)`；所有单位在FightUnit构造时共用进程内全局计数器分配战斗UID，从1开始，分配到1,000,000后下一个回到1；不用传分配器，新建战斗与换波不重置。0仍是有效数据ID、阵型ID和位置。阵型可多留位置，取前 N 个；位置不足、已用位置重复或为负数、未知模板/阵型均报错。位置的地图上界由宿主按地图配置保证，生成过程不消耗战斗随机数。属性、显示、被动 Buff、技能及 AI 运行实例互相独立，不改动模板。测试见 `tests/core/unit/test_monster_side.ts`。
 
 ## 全体破盾大招
 
@@ -549,14 +547,16 @@ const result = await loop.run();
 宿主启动时调用一次 `setFightGlobalData` 设置公共规则，`getFightGlobalData()` 查询当前值。`FightGlobalData` 包含 `maxTurn/waitInputSec/duiwei/jiqi/attackDie/protectBuff/allShieldBreak`；默认分别为 0（不限回合）、30 秒、false、false、true、未配置、false。支持按字段更新，省略字段保留原值，配置合法性由宿主保证，库不做运行时校验；所有战斗共享，更新时会同时影响已有场次。`getYanyuGlobalData()` 返回独立的 `{ duiwei: true, jiqi: true, attackDie: false }` 预设，需显式传给 `setFightGlobalData` 才生效。`jiqi` 默认关闭：不计算行动集气，`addJp` 返回 0，JP 费用不校验、不扣除；初始化不发送 `jp/jpMax`，也不发送集气增减消息。开启后按原规则计算并同步；关闭不会清空内部集气，HP/MP/SP 照常处理。
 
 ```ts
-import { Fight, setFightGlobalData } from '@mosnpm/tb';
+import { CreateFight, setFightGlobalData } from '@mosnpm/tb';
 
 setFightGlobalData({ maxTurn: 100, waitInputSec: 30, duiwei: false });
 
 // row由宿主从XLS/JSON表读取，当前FightData包含逃跑开关、等级基准与宿主奖惩配置。
-const row = { runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 };
-const fight = new Fight(1, row, 123);
+const row = { id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 };
+const fight = CreateFight(row, 123);
 ```
+
+`CreateFight(data, seed = 0)` 创建独立战斗，使用进程内全局fid计数器，从1开始，分配到1,000,000后回到1并跳过仍在Map中的fid；不传分配器，不因新战斗重置。fid与单位uid分别计数，也与表格行ID（fight.xls.id）分开。创建后仍需设置阵营并启动循环。战斗由FightManager中的Map<fid, Fight>登记，使用getFight(fid)查询；确定胜负、循环停止或createSide内部初始化抛错时自动移除，回调异常也会清理，建队异常原样抛出。removeFight(fid)可显式解除登记。原有 `new Fight(id, data, seed)` 保留显式指定编号的入口，不自动登记到管理表。
 
 `fight.xls` 只保存表格行，公共规则通过 `fight.globalData` 读取。旧构造参数里的五个公共字段迁到启动配置；PC/西游已支持普通行动位逃跑，烟雨不接受逃跑输入。完整字段字典见[战斗与输入](document/wiki/战斗与输入.md)。
 
@@ -607,7 +607,7 @@ loop.onInput(unitId, {
 ```ts
 // Buff 表：{ id: 98710, name: "保护", class: "protect", turnType: BuffTurnEnum.afterTurn, lastTurn: 1, overlap: OverlapEnum.REPLACE, ... }
 setFightGlobalData({ maxTurn: 100, waitInputSec: 30, duiwei: false, protectBuff: 98710 });
-const fight = new Fight(1, { runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 });
+const fight = CreateFight({ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 });
 // 收指令窗口开启后：
 loop.onInput(A.uid, { turn: fight.turn, cmd: FightCmdEnum.protect, target: B.uid });
 ```
@@ -767,7 +767,7 @@ MUD出招文案支持多句轮换，按明确的兵器资料区分刀剑拳掌�
 
 `resource/assets/xls` 另有整套配置示例：skill、buff、passive、ai、rule、attr、monster、user、summon、zhen、side、fight、fight_global、fight_const。技能56条、Buff 27条、属性9条、队伍4条，其余每表3条。第3行Desc说明字段和默认值。单位优先使用显式attr ID，否则按type+grade+diff查属性；玩家带fightSummon与summons，side用type+unitAttrs区分玩家队和怪物队。
 
-先用 `initFightXls(tables, allocateUid, random)` 绑定组队表、全局UID分配器和随机源（技能、Buff、被动需先注册，可通过initAllDatas完成），例如传 `() => fight.random()`；随后只需 `createSideByXls(sideId)`。阵法表的mapsize=[宽,高]决定地图大小，当前示例均为[5,5]。`fight.createSide`自动建图并校验双方尺寸；已有地图须一致。旧的手动FightSide未配置mapsize时仍沿用宿主地图。出战宠物优先前、左、右、后，再从全图空格随机；预留主人阵位，替补不入场。此入口不改全局规则；全局规则与单场FightData仍分开。完整接入示例见 [示例表说明](resource/assets/xls/README.md) 和 [XLS组队字典](document/wiki/XLS组队.md)。
+先用 `initFightXls(tables, random)` 绑定组队表和随机源（技能、Buff、被动需先注册，可通过initAllDatas完成），例如传 `() => fight.random()`；随后只需 `createSideByXls(sideId)`。阵法表的mapsize=[宽,高]决定地图大小，当前示例均为[5,5]。`fight.createSide`自动建图并校验双方尺寸；已有地图须一致。旧的手动FightSide未配置mapsize时仍沿用宿主地图。出战宠物优先前、左、右、后，再从全图空格随机；预留主人阵位，替补不入场。此入口不改全局规则；全局规则与单场FightData仍分开。完整接入示例见 [示例表说明](resource/assets/xls/README.md) 和 [XLS组队字典](document/wiki/XLS组队.md)。
 
 被动表`action`用于武学表现：`display.qinggong`选择闪避轻功，`wugong`选择招架武功，`neigong`选择所有减伤/免伤内功，均为passive表ID；构造输入可省略，运行时补0。对应事件按character专属文本 → 被动action → 通用表达回退。配置仅选择文案，不自动学习被动或附加属性。实际减伤用`mitigate`消息同步并调用`unit.mitigate(amount, ctx)`；防御、格挡、弱点盾等均触发，残血截断不触发。详见[武学被动与减伤表现](document/wiki/客户端与表现.md#武学被动与减伤表现)。
 
@@ -775,7 +775,7 @@ XLS队伍成员字段统一为`unitAttrs`（含side工作簿及JSON），`Monste
 
 fmud先创建A方，仅用玩家等级统计向下取整的平均值和最高值。B方为monster且A方有玩家时，调用`createMonsterByGrade(sideId,{avg,max})`；monster模板的`gradeType='avg'/'max'`替代grade，显式attr仍优先；未配置gradeType沿用原等级。A方没有玩家时维持普通建队。
 
-`fmud fightId [aside] [dside] [seed]` 中，省略的阵营使用 fight 表的 `aSide`、`dSide`；命令行传入的阵营优先。未提供且表中未配置时会报错。种子默认为 0。宿主可用 `initAllDatas(JSON目录)` 读取并注册表数据，返回表集合；全局规则仍由宿主选取并设置，组队前须调用 `initFightXls` 提供 UID 分配器和随机源。
+`fmud fightId [aside] [dside] [seed]` 中，省略的阵营使用 fight 表的 `aSide`、`dSide`；命令行传入的阵营优先。未提供且表中未配置时会报错。种子默认为 0。宿主可用 `initAllDatas(JSON目录)` 读取并注册表数据，返回表集合；全局规则仍由宿主选取并设置，组队前须调用 `initFightXls` 提供随机源。
 
 默认普攻、保护和反击通过技能表注册，由`FightGlobalData.defaultAttackSkill/defaultProtectSkill/defaultFBackSkill`配置；未注册时使用会报错。默认技能的目标、属性与子技能复用完整技能管线；对位普攻需配置`sel.target=duiwei`，无需另一套技能实现。示例表提供198普通攻击、197对位普攻和199保护。
 
@@ -802,3 +802,9 @@ fmud 战况面板（含 `show` 查询）同时渲染本回合与下回合行动�
 
 
 单人战士队：user表可配置`fightSoldiers: [331, 332]`及`zhen`。仅单人user队伍展开战士，玩家占首个阵位，战士依次占后续阵位，宠物再找邻位；多人队伍保持side.zhen及原成员。新增`soldier.xlsx/soldier_xls.json`（运行类型及属性type为soldier），示例队伍355可用`npm run fmud -- 361 355 352 --no-color`试玩。战士在pc逐单位接受指令，yanyu可提交即时技能，west由表格AI自动行动，均由FightGlobalData.loopType控制；模板、属性和AI实例独立，dieStay决定死亡留尸。详见[单人玩家与战士](document/wiki/XLS组队.md#单人玩家与战士)。
+
+### 从玩家运行数据建队
+
+`CreatePlayerSide(playerData, () => fight.random())` 创建玩家、自己的出战战士和出战宠物。`playerData.attr` 使用 `PlayerUnitData`（继承 `MonsterData`），其中 `attr` 是完整 `FightAttr`，`id` 是宿主原数据UID，保存在unit.dataId和display.dataId，战斗uid由FightUnit另行分配；不查询XLS单位模板。
+
+`CreateTeamSide({ players, zhen, zhenPos }, () => fight.random())` 使用整队独立的阵法，每人仅带自己的出战宠物，保留备用宠物，忽略各人的单人战士配置。两种入口复制宿主快照，复用单位装配、阵法和宠物选位规则，并通过现有战斗循环同步客户端。不同玩家或类型可以有相同来源ID，同一玩家的单个宠物/战士库存中数据ID不能重复。字段及默认值见[玩家与团队组队](document/wiki/玩家组队.md)。

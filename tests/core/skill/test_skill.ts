@@ -4,7 +4,7 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { Fight } from '../../../src/fight/Fight';
 import { BaseAttack, FinalAttack, FightAttr, FightTypeAttr } from '../../../src/fight/FightAttr';
-import { FightSide } from '../../../src/fight/FightSide';
+import { FightSide } from '../../../src/fight/Side/FightSide';
 import { FightStatic } from '../../../src/fight/Passives/FightStatic';
 import {
 	calcAttr,
@@ -35,7 +35,8 @@ function baseAttack(overrides: Partial<BaseAttack> = {}): BaseAttack {
 		critPAnit: 0,
 		critDeepAnit: 0,
 		hurt: 0,
-		hurtP: 0,		...overrides,
+		hurtP: 0,
+		...overrides,
 	};
 }
 

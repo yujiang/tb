@@ -5,7 +5,7 @@ import { parseEnv } from 'node:util';
 import { Readable, Writable } from 'node:stream';
 import { ConsoleLineRenderer } from './ConsoleLineRenderer';
 import {
-	Fight,
+	CreateFight,
 	FightLoopPC, FightLoopWest, FightLoopYanYu, createFightLoop, FightMud, FightClient, FightUnit, FightUnitUser, FightInput, FightCmdEnum, fightMsg,
 	initFightXls, initAllDatas, createSideByXls, createMonsterByGrade, setFightGlobalData, getBuffData,
 } from '../index';
@@ -187,9 +187,8 @@ export async function runFmud(args: string[], input: Readable = process.stdin, o
 
 	setFightGlobalData(tables.fight_global[globalId]);
 	// initFightConsts(tables.fight_const[constId]);
-	const fight = new Fight(options.fightId, tables.fight[options.fightId], options.seed);
-	let nextUid = 0;
-	initFightXls(tables, () => nextUid++, () => fight.random());
+	const fight = CreateFight(tables.fight[options.fightId], options.seed);
+	initFightXls(tables, () => fight.random());
 	const aside = createSideByXls(side1Id);
 	const grades = aside.units.filter(unit => unit.isUser()).map(unit => unit.attr.grade);
 	const bside = sides[1].type === 'monster' && grades.length > 0
