@@ -1,9 +1,8 @@
 import { strict as assert } from 'node:assert';
 import type { DeepReadonly } from '../../public/DeepReadonly';
+import { XlsData } from '../struct';
 // 单位唯一决策 AI；选择方法与技能独立配置，怪物固定行为组合放在 RuleData 中。
-export type AIData = {
-	/** AI表ID，非负安全整数；直接创建内置配置可填0，不自动注册到AI表。 */
-	id: number;
+export interface AIData extends XlsData {
 	/** 必填AI类型；target按条件、贡献或职业站位选择，ownerAttack跟随宠物主人的本轮攻击输入、其次上次攻击目标；无目标由单位退回none，走普通战斗选人。未知类型报错。 */
 	type: string;
 	/** 已学技能ID，正安全整数；省略时使用装配普攻或默认普攻；不自动学习，不使用独立大招槽。 */

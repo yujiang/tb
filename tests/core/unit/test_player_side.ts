@@ -53,7 +53,7 @@ function player(id = 0) {
 	};
 }
 function setup() {
-	initZhens([{ id: 610, mapsize: [3, 4], pos: [4, 7, 10] }]);
+	initZhens([{ name: '测试配置', id: 610, mapsize: [3, 4], pos: [4, 7, 10] }]);
 }
 
 // 单人队从玩家数据创建本人、战士及宠物，保持当前资源和上限，并为宠物绑定主人。
@@ -200,7 +200,7 @@ test('player side: learns snapshot skills and applies formation passives only to
 			attr: { speed: 10 },
 		},
 	]);
-	initZhens([{ id: 610, mapsize: [3, 4], pos: [4, 7], zhenSkill: 621 }]);
+	initZhens([{ name: '测试配置', id: 610, mapsize: [3, 4], pos: [4, 7], zhenSkill: 621 }]);
 	const input: PlayerData = player();
 	input.attr.skills = [[620, 2]];
 	input.attr.attackSkill = 620;
@@ -248,7 +248,7 @@ test('player side: reserve pets work through combat summon and client messages',
 
 // 四邻被主阵位占满时只抽样一次并使用传入战斗随机源，非正方地图之外也覆盖方形兜底路径。
 test('team side: surrounded pets use provided deterministic random source', () => {
-	initZhens([{ id: 611, mapsize: [3, 3], pos: [4, 1, 3, 5, 7] }]);
+	initZhens([{ name: '测试配置', id: 611, mapsize: [3, 3], pos: [4, 1, 3, 5, 7] }]);
 	const inputs: TeamData = {
 		players: Array.from({ length: 5 }, (_, id) => ({ attr: attr(id) })),
 		zhen: 611,

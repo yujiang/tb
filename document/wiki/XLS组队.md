@@ -10,6 +10,8 @@
 
 ## XlsUnitData / XlsUserData
 
+所有表格行均继承[XlsData公共字段](./配置总览.md)：id/name必填，desc/tags可省略，工作簿前四列固定为id/name/desc/tags。
+
 继承MonsterData中的id、展示、学习、装配及extraAction字段，详见[怪物与行为](./怪物与行为.md)。AI应用于怪物与战士，规则、固定输入与extraAction仍只由怪物入口展开；玩家、战士与宠物共用技能、被动及装配流程。
 
 XlsUserData移除attackSkill、fbackSkill、supportSkill、ultimateSkill四个直接装配字段，user表中也不提供这些列，仍允许被动装配。summon保留这些可选字段，当前示例填0；monster维持模板装配。
@@ -40,7 +42,7 @@ XlsUserData移除attackSkill、fbackSkill、supportSkill、ultimateSkill四个�
 | 字段 | 含义、范围与默认 |
 | --- | --- |
 | id | 队伍模板整数ID，0有效，不是阵营编号0/1 |
-| name? | 编辑用说明，不参与战斗 |
+| name | 必填编辑名称，可为空字符串，不参与战斗 |
 | type | 必填user或monster，整队只查询这一类单位表，不支持summon队或混填 |
 | unitAttrs | 必填模板ID数组，允许重复模板，但运行UID必须各自独立 |
 | zhen | 必填阵法ID，读取mapsize和pos；多人玩家/怪物按unitAttrs排序，单人user可被user.zhen覆盖；阵位数量不足报错 |
@@ -73,7 +75,7 @@ XlsUserData移除attackSkill、fbackSkill、supportSkill、ultimateSkill四个�
 | 字段 | 含义、单位与展开 |
 | --- | --- |
 | id | 属性表整数ID，0有效，用于显式引用 |
-| name? | 编辑用名称 |
+| name | 必填编辑名称，可为空字符串 |
 | type | 必填user/summon/monster/soldier，显式引用也校验类型；soldier用于soldier表 |
 | grade | 非负整数基准等级，组合键之一；非显式attr时FightAttr.grade为单位实际抽出的目标等级 |
 | diff | 整数1～5，组合键之一；同type/grade/diff必须唯一 |
@@ -128,3 +130,18 @@ fight、fight_global、fight_const由宿主单独用于Fight构造及全局初�
 组队代码按职责拆分：createSideByXls只查队伍并分流，内部createSolo处理单人玩家与战士，createParty处理多人玩家及怪物队；createSideContext集中验证地图和预留阵位，createUnit/addUnit分开实例创建与站位入队，addUserSummons统一注册临时/备用工厂并安排出战宠物。辅助函数不新增公共调用入口，延迟工厂继续捕获所属队伍创建时的表格依赖及随机源。
 
 换波在完整动作及其反应链结束后的胜负检查中执行。旧单位永久离场并清理监听及剩余行动，另一方资源、当前回合、阵营贡献和每回合大招限制继续保留。新单位从下一回合行动。循环依次广播 `[nextBo, 下一波side表ID, 阵营0或1]` 和 `[side, 阵营0或1, 新单位完整数据数组]`；客户端复用 `side` 消息替换阵营。`processUnit/executeUnit` 返回的 `ctx.msgs` 也包含创建消息。直接调用 `checkOutcome/resolveAction` 等没有动作上下文返回值的边界时，宿主可用 `takeOutcomeMsgs()` 取走换波消息；使用循环时自动广播。配置不存在、地图不匹配、空波次或UID重复会抛错，循环按结算异常统一收尾。
+
+## FormTypeData
+
+`formation.xlsx`导出`form_type`，其行继承`XlsData`。它保留宿主阵法资料，与战斗用`ZhenData`分别配置；本库不会根据本表自动装配被动、解锁阵法或创建地图。除公共字段外，下列字段均可省略，不设置统一默认值。
+
+| 字段 | 含义与入口差异 |
+| --- | --- |
+| Icon | 宿主图标资源编号，不参与结算 |
+| Pskills | 宿主公共被动编号数组；仅保留，不按passive表自动校验或装配 |
+| Pos | 站位编号1～9到被动编号数组的分组对象；不是地图坐标 |
+| Replace | 可替换的旧form_type行编号，升级关系由宿主解释 |
+| Places | 宿主站位编号排列，不自动创建FightMap |
+| canUse | 允许使用的宿主站位编号数组，不等同ZhenData.pos |
+| MaxFight | 宿主最大上阵人数；战斗位置仍由ZhenData提供 |
+| unlockGrade | 宿主解锁等级，本库不执行解锁判断 |

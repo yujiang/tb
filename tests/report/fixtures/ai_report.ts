@@ -97,20 +97,22 @@ export async function runAIReport(
 			attackSkill: bossAttack,
 			rules: [
 				{
+						id: 0,
+						name: 'hp测试配置',
 					type: 'hp',
 					lines: [
 						{ hp: 0.7, buff: hpBuff(0.16) },
 						{ hp: 0.4, buff: hpBuff(0.4) },
 					],
 				},
-				{ type: 'turn', everyTurn: 3, skill: bossSkill },
-				{ type: 'hurt', everyHurt: 2 },
+				{ id: 0, name: 'turn测试配置', type: 'turn', everyTurn: 3, skill: bossSkill },
+				{ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 2 },
 			],
 		},
 	]);
 	initZhens([
-		{ id: heroZhen, pos: [0] },
-		{ id: bossZhen, pos: [4] },
+		{ name: '测试配置', id: heroZhen, pos: [0] },
+		{ name: '测试配置', id: bossZhen, pos: [4] },
 	]);
 	const left = CreateMonsterSide([heroId], heroZhen);
 	const right = CreateMonsterSide([bossId], bossZhen);
@@ -123,7 +125,7 @@ export async function runAIReport(
 	});
 	const fight = new Fight(
 		807,
-		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
+		{ name: '测试战斗', id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
 	fight.createSide(left, right);

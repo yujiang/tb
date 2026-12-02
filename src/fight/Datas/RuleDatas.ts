@@ -1,7 +1,7 @@
 import type { DeepReadonly } from '../../public/DeepReadonly';
 import { strict as assert } from 'node:assert';
 import { InsertActionPos } from '../struct';
-import type { IdLevel } from '../struct';
+import type { IdLevel, XlsData } from '../struct';
 
 export interface HpAxisLine {
 	/** 血线比例，有限数(0,1]；当前hp/hpMax <= 此值时触发，包括初始生命已在血线以下；配置必须按hp严格递减；一次跨多条血线直接进入最深阶段，跳过中间阶段，回血不回退。 */
@@ -11,7 +11,7 @@ export interface HpAxisLine {
 }
 
 // 模板只放配置，每次生成怪物都创建新规则实例，不共享计数、阶段或监听。
-export type RuleData = {
+export interface RuleData extends XlsData {
 	/** 规则类型，必填字符串；内置hp血轴、turn回合轴、hurt受伤轴、shieldAdd破盾后增加回满层数；未知类型工厂报错，字段统一平铺便于XLS配置。 */
 	type: string;
 	/** 规则执行顺序，有限数，缺省0；小的先执行，同级按添加顺序；不是事件监听器的 prior。 */

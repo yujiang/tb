@@ -5,7 +5,7 @@ import { createAI, createRule, AIData, RuleData, FightRule, InsertActionPos } fr
 
 // 测试：工厂必须把完整xls交给AI，getXls能读取完整配置。
 test('AI xls: factory-created instances can read their condData configuration', () => {
-	const xls = { id: 1, type: 'target', career: '医生', pos: 'back', condData: { stage: 'phase-one' } };
+	const xls = { name: 'target测试配置', id: 1, type: 'target', career: '医生', pos: 'back', condData: { stage: 'phase-one' } };
 	const ai = createAI(xls);
 	assert.equal(ai.getXls(), xls);
 	assert.equal(ai.getXls().condData, xls.condData);
@@ -47,5 +47,5 @@ for (const xls of [
 // 测试：自定义AI的条件参数默认省略，Rule无参构造时保留默认类型。
 test('xls: programmatic base classes have safe default configuration', () => {
 	assert.equal(new EmptyAI().getXls().condData, undefined);
-	assert.deepEqual(new FightRule().getXls(), { type: 'custom' });
+	assert.deepEqual(new FightRule().getXls(), { id: 0, name: '自定义规则', type: 'custom' });
 });

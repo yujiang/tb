@@ -55,7 +55,7 @@ test('passive render: character overrides passive and missing actions use generi
 	const messages = setup();
 	const tables: FightMudTables = {
 		xlsCharacter: {
-			1: { id: 1, 未命中文本: '$N专属闪避，{未命中}。', 格挡文本: '$N专属格挡。' },
+			1: { name: '测试人物', id: 1, 未命中文本: '$N专属闪避，{未命中}。', 格挡文本: '$N专属格挡。' },
 		},
 	};
 	const before = structuredClone(messages);

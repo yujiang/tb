@@ -27,6 +27,7 @@ function createFightPair(random = () => 0) {
 		duiwei: false,
 	});
 	const fight = new Fight(1, {
+		name: '测试战斗',
 		id: 1, runaway: false,
 		runawayGrade: 0,
 		deathPenalty: 0,

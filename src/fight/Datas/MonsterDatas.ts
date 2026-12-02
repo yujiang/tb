@@ -2,11 +2,11 @@ import { checkAIData } from './AIDatas';
 import { checkRules } from './RuleDatas';
 import type { DeepReadonly } from '../../public/DeepReadonly';
 import { FightAttr } from '../FightAttr';
-import { FightDisplayInput, IdLevelArray, SpeedSkill } from '../struct';
+import { FightDisplayInput, IdLevelArray, SpeedSkill, XlsData } from '../struct';
 import { RuleData } from './RuleDatas';
 import { AIData } from './AIDatas';
 
-export interface MonsterData extends FightDisplayInput {
+export interface MonsterData extends XlsData, FightDisplayInput {
 	/** 怪物模板 ID，0 有效；不是运行单位 uid；同模板可以重复生成，战斗uid由FightUnit统一分配，原id保存在dataId及display.dataId。 */
 	id: number;
 

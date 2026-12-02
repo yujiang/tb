@@ -53,7 +53,7 @@ test('unit uid: all unit types allocate distinct runtime identities for the same
 
 // 玩家、宠物、战士及队友的数据ID相同仍可组队，归属绑定实际主人UID，备用宠物每次创建分配新UID。
 test('unit uid: repeated player data ids do not collide across owners or companion types', () => {
-	tb.initZhens([{ id: 422, mapsize: [4, 3], pos: [5, 6, 9] }]);
+	tb.initZhens([{ name: '测试配置', id: 422, mapsize: [4, 3], pos: [5, 6, 9] }]);
 	const input: tb.PlayerData = {
 		attr: data(),
 		zhen: 422,
@@ -82,7 +82,7 @@ test('unit uid: xls and native monster creation share the player allocator', () 
 	tb.initFightXls(tables, () => fight.random());
 	const xls = tb.createSideByXls(358);
 	tb.initMonsters([data()]);
-	tb.initZhens([{ id: 422, pos: [0] }]);
+	tb.initZhens([{ name: '测试配置', id: 422, pos: [0] }]);
 	const native = tb.CreateMonsterSide([421], 422);
 	const player = new tb.FightUnitUser(421, attr(), data());
 	const units = [...xls.units, ...native.units, player];

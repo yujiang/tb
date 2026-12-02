@@ -54,7 +54,7 @@ function setup(
 	});
 	const fight = new tb.Fight(
 		451,
-		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
+		{ name: '测试战斗', id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
 	tb.initFightXls(tables, () => fight.random());
@@ -506,7 +506,7 @@ test('temp summon AI: default ownerAttack AI owns the targeting decision', (t) =
 		s.enemies[1].uid,
 	);
 	assert.equal(Object.hasOwn(tb.FightUnitTempSummon.prototype, 'getActionInput'), false);
-	const ai = tb.createAI({ id: 0, type: 'ownerAttack' });
+	const ai = tb.createAI({ name: 'ownerAttack测试配置', id: 0, type: 'ownerAttack' });
 	assert.ok(ai instanceof tb.FightAIOwnerAttack);
 	assert.notEqual(ai, pet.ai);
 });
@@ -518,7 +518,7 @@ test('temp summon AI: replacement and dismissal unbind AI listeners', (t) => {
 	let calls = 0;
 	class ListeningAI extends tb.FightAI {
 		constructor() {
-			super({ id: 0, type: 'test' });
+			super({ name: 'test测试配置', id: 0, type: 'test' });
 		}
 		override onAdded(unit: tb.FightUnit) {
 			this.listen(unit, 'hurt', () => {
@@ -533,7 +533,7 @@ test('temp summon AI: replacement and dismissal unbind AI listeners', (t) => {
 	pet.setAI(ai);
 	pet.emitContext('hurt', tb.initFightContex(s.fight), s.enemies[0], 1, undefined);
 	assert.equal(calls, 1);
-	pet.setAI({ id: 0, type: 'ownerAttack' });
+	pet.setAI({ name: 'ownerAttack测试配置', id: 0, type: 'ownerAttack' });
 	pet.emitContext('hurt', tb.initFightContex(s.fight), s.enemies[0], 1, undefined);
 	assert.equal(calls, 1);
 	pet.setAI(ai);

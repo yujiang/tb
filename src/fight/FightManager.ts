@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { Fight } from './Fight';
 import type { FightData } from './Datas/FightDatas';
+import type { DeepReadonly } from '../public/DeepReadonly';
 
 const fights = new Map<number, Fight>();
 const maxFid = 1_000_000;
@@ -19,7 +20,7 @@ export function allocateFightFid(): number {
 }
 
 /** 创建并登记战斗，seed默认0；配置表ID保存在xls.id，不自动创建阵营或启动循环。 */
-export function CreateFight(data: FightData, seed = 0): Fight {
+export function CreateFight(data: DeepReadonly<FightData>, seed = 0): Fight {
 	const fight = new Fight(allocateFightFid(), data, seed);
 	fights.set(fight.fid, fight);
 	return fight;

@@ -1,3 +1,5 @@
+import type { XlsData } from '../struct';
+
 /** 单句或候选数组；跳过空白，按同一人物、技能、事件的展示次数轮换，不消耗战斗随机数。 */
 export type MudText = string | readonly string[];
 
@@ -30,11 +32,9 @@ export interface MudTexts {
 }
 
 /** character表的一行；每个人物编号独立配置，不按年龄、门派或性别组合匹配。 */
-export interface CharacterData extends MudTexts {
+export interface CharacterData extends XlsData, MudTexts {
 	/** 人物描述编号，对应display.character；非负安全整数，0有效。 */
 	id: number;
-	/** 表格编辑用名称，可省略，不覆盖单位display.name。 */
-	name?: string;
 }
 
 /** 客户端MUD资料，只读取一张character表；技能出招另由SkillData.action提供。 */

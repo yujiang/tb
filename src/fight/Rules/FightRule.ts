@@ -6,7 +6,7 @@ import type { FightContex } from '../Fight';
 
 // 一个单位可绑定多条固定规则，彼此不抢占AI的普通行动决策。
 export class FightRule extends FightBehavior<RuleData> {
-	constructor(xls: DeepReadonly<RuleData> = { type: 'custom' }) {
+	constructor(xls: DeepReadonly<RuleData> = { id: 0, name: '自定义规则', type: 'custom' }) {
 		super(xls);
 	}
 	override startFight(unit: FightUnit, ctx?: FightContex) {}

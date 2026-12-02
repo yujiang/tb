@@ -28,7 +28,7 @@ test('mud action: skill action expands N n w l from client display', () => {
 	]);
 	const mud = new FightMud(() => {}, false, {
 		...scene.tables,
-		xlsCharacter: { 0: { id: 0, 出手文本: '不应使用此回退' } },
+		xlsCharacter: { 0: { name: '测试人物', id: 0, 出手文本: '不应使用此回退' } },
 	});
 	mud.onMsg([...scene.messages.slice(0, 3), ['skill', 401, 0, 3]]);
 	assert.match(
@@ -148,6 +148,7 @@ test('mud wuxia: template arrays cycle, skip blanks, preserve fallback and reset
 		...scene.tables,
 		xlsCharacter: {
 			0: {
+				name: '测试人物',
 				id: 0,
 				出手文本: [' ', '{施放者}第一式{技能}。', '{施放者}第二式{技能}。'],
 				未命中文本: '人物专属：{未命中}',

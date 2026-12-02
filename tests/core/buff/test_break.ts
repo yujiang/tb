@@ -157,7 +157,7 @@ test('break: buff reactions cannot erase the last-shield-break event', () => {
 // Boss每次破盾只增加下次回满层数，回盾时客户端同步从3层成长到6层、9层。
 test('break: shieldAdd syncs the new maximum at each break and refills next turn', () => {
 	const s = setup(3);
-	s.target.setRules([{ type: 'shieldAdd', shieldAdd: 3 }]);
+	s.target.setRules([{ id: 0, name: 'shieldAdd测试配置', type: 'shieldAdd', shieldAdd: 3 }]);
 	const hit = () => {
 		const ctx = initFightContex(s.fight);
 		s.fight.resolveAction(() => s.target.onHurt(s.actor, 'test', 2, ctx, { weakPoint: true }));

@@ -99,7 +99,7 @@ function battle(t: import('node:test').TestContext, type: 'pc' | 'west' | 'yanyu
 	t.after(() => tb.setFightGlobalData(original));
 	const tables = data();
 	tables.zhen[400] = { ...tables.zhen[400], mapsize: [5, 5], pos: [10, 11, 12] };
-	tb.setFightGlobalData({ ...tables.fight_global[371], loopType: type, allShieldBreak: false });
+	tb.setFightGlobalData({ ...tables.fight_global[1], loopType: type, allShieldBreak: false });
 	const fight = new tb.Fight(451, tables.fight[361], 0);
 	tb.initFightXls(
 		tables,
@@ -233,8 +233,8 @@ test('soldier: legacy summon import remains compatible with the public package',
 });
 
 for (const [globalId, type] of [
-	['371', 'pc'],
-	['372', 'west'],
+	['1', 'pc'],
+	['2', 'west'],
 ]) {
 	// fmud正式读取示例表后可完整自动运行佣兵队，战况显示战士且不会出现未识别消息。
 	test(`soldier: fmud ${type} renders and runs the demo army`, async (t) => {

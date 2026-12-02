@@ -51,7 +51,7 @@ test('simple monsters: default critical chances are fractional and do not force 
 	});
 	const fight = new Fight(
 		400,
-		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
+		{ name: '测试战斗', id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
 	fight.random = () => 0.5;
@@ -83,7 +83,7 @@ test('simple monsters: explicit zero critical chances stay zero', () => {
 	});
 	const fight = new Fight(
 		401,
-		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
+		{ name: '测试战斗', id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
 	const side = new FightSide();
@@ -132,6 +132,7 @@ function createFightPair() {
 		duiwei: false,
 	});
 	const fight = new Fight(1, {
+		name: '测试战斗',
 		id: 1, runaway: false,
 		runawayGrade: 0,
 		deathPenalty: 0,
@@ -314,6 +315,7 @@ test('simple monsters have finite attributes for skill damage, healing, and pois
 		duiwei: false,
 	});
 	const fight = new Fight(2, {
+		name: '测试战斗',
 		id: 1, runaway: false,
 		runawayGrade: 0,
 		deathPenalty: 0,
@@ -497,6 +499,7 @@ test('fight units clone nested attributes while preserving FightAttr methods', (
 		duiwei: false,
 	});
 	const fight = new Fight(3, {
+		name: '测试战斗',
 		id: 1, runaway: false,
 		runawayGrade: 0,
 		deathPenalty: 0,

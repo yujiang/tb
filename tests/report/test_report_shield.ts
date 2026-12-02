@@ -107,7 +107,7 @@ test('report demo: weakness shield breaks, stuns and refills before the next rou
 	});
 	const fight = new Fight(
 		400,
-		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
+		{ name: '测试战斗', id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
 	for (const unit of [...allies, boss]) unit.setPos(unit.uid);

@@ -1,10 +1,11 @@
 import type { DeepReadonly } from '../../public/DeepReadonly';
 import { strict as assert } from 'node:assert/strict';
 import { FightLoopType } from '../Loop/FightLoop';
+import { XlsData } from '../struct';
 
 // 宿主启动时统一设置，所有战斗共用。
 
-export interface FightGlobalData {
+export interface FightGlobalData extends XlsData {
 	/** 所有战斗共用的全局回合上限，默认0不设上限；非负安全整数，正数允许完整执行该轮，轮末仍未分胜负则防守方胜。 */
 	maxTurn: number;
 	/** 西游整轮输入等待秒数，默认30；非负有限数、可用小数，显式0运行时仍回退30秒；PC不限时、烟雨不等待收齐。 */
@@ -40,7 +41,9 @@ export interface FightGlobalData {
 	jpAdd?: number;
 }
 
-let gData: FightGlobalData = {
+let gData: DeepReadonly<FightGlobalData> = {
+	id: 100,
+	name: 'init',
 	maxTurn: 0,
 	waitInputSec: 30,
 	duiwei: false,
@@ -75,7 +78,7 @@ export function getFightGlobalData(): DeepReadonly<FightGlobalData> {
 }
 /** 启动时按字段设置公共配置，省略字段保留当前值；loopType校验枚举，其余配置合法性由宿主保证。 */
 
-export function setFightGlobalData(data: Partial<FightGlobalData>) {
+export function setFightGlobalData(data: DeepReadonly<Partial<FightGlobalData>>) {
 	const next = { ...gData, ...data };
 	const loopType = next.loopType ?? 'pc';
 	assert.ok(
@@ -83,5 +86,5 @@ export function setFightGlobalData(data: Partial<FightGlobalData>) {
 		'loopType must be pc, yanyu or west'
 	);
 
-	gData = next as any;
+	gData = next;
 }

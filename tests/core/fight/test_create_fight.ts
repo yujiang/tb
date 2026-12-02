@@ -5,6 +5,7 @@ import { test, afterEach } from 'node:test';
 import * as tb from '../../../src';
 
 const data: tb.FightData = {
+	name: '测试战斗',
 	id: 441,
 	runaway: false,
 	runawayGrade: 0,

@@ -16,6 +16,7 @@ setFightGlobalData({
 	duiwei: false,
 });
 const fight = new Fight(100, {
+	name: '测试战斗',
 	id: 1, runaway: false,
 	runawayGrade: 0,
 	deathPenalty: 0,

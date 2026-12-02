@@ -126,7 +126,7 @@ export function runHealExample(
 	});
 	const fight = new Fight(
 		810,
-		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
+		{ name: '测试战斗', id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
 	const doctor = new FightUnitUser(0, attributes(900), { name: '医师' });

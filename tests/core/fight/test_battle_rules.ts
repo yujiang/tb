@@ -59,7 +59,7 @@ function setup(
 	});
 	const fight = new tb.Fight(
 		401,
-		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
+		{ name: '测试战斗', id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
 	const actor = new tb.FightUnitUser(0, attr(), { name: '玩家' });
@@ -492,6 +492,8 @@ test('turn rule: nextTurn schedules one extra skill in the selected round', (t) 
 	s.monster.addSkill(400, 0);
 	s.loop.nextTurn();
 	const rule = new tb.FightRuleTurn({
+		id: 0,
+		name: 'turn测试配置',
 		type: 'turn',
 		everyTurn: 1,
 		skill: 400,

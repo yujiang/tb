@@ -1,13 +1,7 @@
 import { BaseAttack, FinalAttack, CommonAttr } from '../FightAttr';
+import { XlsData } from '../struct';
 
-export interface StaticData {
-	/** Buff/被动表 ID；对应查询以 0 表示无配置，请使用非零 ID。 */
-	id: number;
-	/** 名称，用于宿主展示及客户端本地文案。 */
-	name: string;
-	/** 说明文本，类型必填，可填空字符串，不参与数值结算。 */
-	desc: string;
-
+export interface StaticData extends XlsData {
 	/** 状态列表，必填，可用 []；如封印、沉默、禁疗、休息；休息通过action限制跳过主动行动，支持Buff和被动；自身行动和受作用的禁止关系由 FightStatus 分别配置。 */
 	status: string[];
 	// tags一般作为数据的逻辑，而不要作为程序的逻辑。

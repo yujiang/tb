@@ -1,17 +1,11 @@
 import { strict as assert } from 'node:assert';
 import type { DeepReadonly } from '../../public/DeepReadonly';
 import { BaseAttack, FinalAttack, PropEnum } from '../FightAttr';
-import { IdLevelRand, IdRand, SelectParam, SkillCost } from '../struct';
+import { IdLevelRand, IdRand, SelectParam, SkillCost, XlsData } from '../struct';
 import { warnSkillConfigs } from './SkillCheck';
 
 //表格化数据
-export interface SkillData {
-	/** 主动技能表 ID；技能查询以 0 表示无技能，请使用非零 ID。 */
-	id: number;
-	/** 技能名称；简报/MUD 从客户端本地技能表读取，不随每次攻击重复发送。 */
-	name: string;
-	/** 可选说明文本，供宿主展示，不参与结算。 */
-	desc?: string;
+export interface SkillData extends XlsData {
 	/** MUD出招描写，省略/空白回退通用文案；字符串或候选字符串数组，数组按展示次数轮换。支持$N施放者、$n目标、$w施放者display.weaponName（缺省兵器）、$l表现部位，以及现有{技能}等占位符；只写攻势，不影响命中、伤害或战斗随机数，优先于客户端出手文本。 */
 	action?: string | readonly string[];
 

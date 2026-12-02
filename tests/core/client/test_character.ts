@@ -24,11 +24,12 @@ test('character: ready prose uses its own field and falls back when blank', () =
 	const tables = {
 		xlsCharacter: {
 			0: {
+				name: '测试人物',
 				id: 0,
 				出场文本: '$N初次入场。',
 				准备文本: ['$N握紧$w，静候破绽。', '$N目光一凝，蓄势待发。'],
 			},
-			9: { id: 9, 准备文本: '   ' },
+			9: { name: '测试人物', id: 9, 准备文本: '   ' },
 		},
 	};
 	const mud = new FightMud(() => {}, false, tables);
@@ -44,8 +45,9 @@ test('character: ready prose uses its own field and falls back when blank', () =
 test('character: direct character prose introduces units and narrates the affected unit', () => {
 	const tables = {
 		xlsCharacter: {
-			0: { id: 0, 出场文本: '$N手弹$w，低吟一声：来吧！' },
+			0: { name: '测试人物', id: 0, 出场文本: '$N手弹$w，低吟一声：来吧！' },
 			9: {
+				name: '测试人物',
 				id: 9,
 				受伤文本: '$N受了伤，呜呜低吼，受到{伤害}点伤害。',
 				死亡文本: '$N不甘地倒了下去。',
@@ -64,6 +66,7 @@ test('character: miss block and buff messages use the defender character and fal
 	const tables = {
 		xlsCharacter: {
 			9: {
+				name: '测试人物',
 				id: 9,
 				未命中文本: '$N腰身一缩，避开$n，{未命中}。',
 				格挡文本: '$N架住了$n的攻势。',
@@ -89,7 +92,7 @@ test('character: miss block and buff messages use the defender character and fal
 // 召唤入场也显示新宠专属出场文本，纯展示消息不改变初始协议及输入数据。
 test('character: summoned units use the same entry description', () => {
 	const tables = {
-		xlsCharacter: { 9: { id: 9, 出场文本: '$N抖抖皮毛，伏低身子。' } },
+		xlsCharacter: { 9: { name: '测试人物', id: 9, 出场文本: '$N抖抖皮毛，伏低身子。' } },
 	} satisfies FightMudTables;
 	const messages = initial();
 	const pet = { ...messages[2][2][0], uid: 3 };

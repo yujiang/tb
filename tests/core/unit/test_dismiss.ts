@@ -176,7 +176,7 @@ test('dismiss: dead summons can leave without another death event', () => {
 // 怪物离场必须解绑规则监听，不能由保留引用继续登记反应行动。
 test('dismiss: leaving monsters unbind behavior listeners', () => {
 	const s = setup();
-	s.target.addRule(new FightRuleHurt({ type: 'hurt', everyHurt: 1 }));
+	s.target.addRule(new FightRuleHurt({ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 1 }));
 	assert.equal(s.target.contextEmitter.listenerCount('hurt'), 1);
 	assert.ok(s.fight.processUnit(s.other, { cmd: FightCmdEnum.dismiss, target: s.target.uid }));
 	assert.equal(s.target.contextEmitter.listenerCount('hurt'), 0);

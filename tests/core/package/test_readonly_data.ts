@@ -65,11 +65,14 @@ function checkReadonly(
 	zhen.mapsize[0] = 9;
 	// @ts-expect-error 玩家宠物列表只读。
 	user.summons.splice(0, 1);
+	// @ts-expect-error 公共基类继承的分类标签同样只读。
+	user.tags.push('修改');
 }
 
 // 查询只增加类型约束，仍返回原配置及其嵌套引用，不复制或冻结运行时数据。
 test('readonly data: queries preserve configuration identity and nested references', () => {
 	const fight: api.FightData = {
+		name: '测试战斗',
 		id: 450,
 		runaway: false,
 		runawayGrade: 0,

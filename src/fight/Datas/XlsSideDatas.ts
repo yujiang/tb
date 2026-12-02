@@ -1,9 +1,6 @@
 import type { DeepReadonly } from '../../public/DeepReadonly';
-export interface XlsSideData {
-	/** 队伍模板ID，不是实际阵营0/1，0有效。 */
-	id: number;
-	/** 编辑用名称，不参与战斗。 */
-	name?: string;
+import { XlsData } from '../struct';
+export interface XlsSideData extends XlsData {
 	/** 队伍类型，user的unitAttrs只查user表，monster的unitAttrs只查monster表。 */
 	type: 'user' | 'monster';
 	/** 对应类型的模板ID列表，可重复；每次生成分配独立运行UID。 */

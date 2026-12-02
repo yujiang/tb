@@ -85,7 +85,7 @@ export async function runReactionReport(
 	});
 	const fight = new Fight(
 		820,
-		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
+		{ name: '测试战斗', id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
 	const heroAttr = attr(80, 25, 200);

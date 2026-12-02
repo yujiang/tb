@@ -5,6 +5,8 @@ import { Fight, getFightGlobalData, getYanyuGlobalData, setFightGlobalData } fro
 // 测试：全局设置提供完整默认值，每场表格数据仅保存自己的逃跑开关。
 test('fight global data: complete defaults are separate from table rows', () => {
 	assert.deepEqual(getFightGlobalData(), {
+		id: 100,
+		name: 'init',
 		maxTurn: 0,
 		waitInputSec: 30,
 		duiwei: false,
@@ -21,6 +23,7 @@ test('fight global data: complete defaults are separate from table rows', () => 
 		defaultFBackSkill: 0,
 	});
 	const fight = new Fight(400, {
+		name: '测试战斗',
 		id: 1, runaway: false,
 		runawayGrade: 0,
 		deathPenalty: 0,
@@ -28,6 +31,7 @@ test('fight global data: complete defaults are separate from table rows', () => 
 		winReward: 0,
 	});
 	assert.deepEqual(fight.xls, {
+		name: '测试战斗',
 		id: 1, runaway: false,
 		runawayGrade: 0,
 		deathPenalty: 0,
@@ -50,6 +54,7 @@ test('fight global data: one setup applies to multiple battles with independent 
 			allShieldBreak: true,
 		});
 		const first = new Fight(401, {
+			name: '测试战斗',
 			id: 1, runaway: false,
 			runawayGrade: 0,
 			deathPenalty: 0,
@@ -57,6 +62,7 @@ test('fight global data: one setup applies to multiple battles with independent 
 			winReward: 0,
 		});
 		const row = {
+			name: '测试战斗',
 			id: 1, runaway: true,
 			runawayGrade: 0,
 			deathPenalty: 0,
@@ -92,6 +98,7 @@ test('fight global data: partial updates preserve omissions and accept explicit 
 			allShieldBreak: true,
 		});
 		const fight = new Fight(403, {
+			name: '测试战斗',
 			id: 1, runaway: false,
 			runawayGrade: 0,
 			deathPenalty: 0,
@@ -107,6 +114,8 @@ test('fight global data: partial updates preserve omissions and accept explicit 
 		});
 		setFightGlobalData({ maxTurn: 10 });
 		assert.deepEqual(fight.globalData, {
+			id: 100,
+			name: 'init',
 			maxTurn: 10,
 			waitInputSec: 0,
 			duiwei: false,
@@ -136,6 +145,7 @@ test('fight global data: jiqi supports updates, omissions and explicit false', (
 		setFightGlobalData({ maxTurn: 5 });
 		assert.equal(getFightGlobalData().jiqi, true);
 		const fight = new Fight(404, {
+			name: '测试战斗',
 			id: 1, runaway: false,
 			runawayGrade: 0,
 			deathPenalty: 0,

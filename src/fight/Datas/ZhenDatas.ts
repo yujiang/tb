@@ -1,8 +1,9 @@
 import type { DeepReadonly } from '../../public/DeepReadonly';
 import { strict as assert } from 'node:assert';
+import { XlsData } from '../struct';
 
 // 阵型定义站位与被动；XLS入口同时使用站位和被动，旧MonsterSide入口仍只消费pos。
-export interface ZhenData {
+export interface ZhenData extends XlsData {
 	/** 阵型 ID，0 有效；由宿主预定义，生成阵营时通过此 ID 查位置。 */
 	id: number;
 	/** 地图尺寸[宽,高]，均为正整数，如[5,5]；XLS组队必填，旧MonsterSide入口可省略。 */

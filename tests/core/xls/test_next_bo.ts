@@ -8,7 +8,7 @@ function setup() {
 	const data = tb.initAllDatas(
 		path.join(__dirname, '../../../../resource/assets/json'),
 	) as XlsTestTables;
-	tb.setFightGlobalData({ ...data.fight_global[371], allShieldBreak: false });
+	tb.setFightGlobalData({ ...data.fight_global[1], allShieldBreak: false });
 	data.side[352].nextBo = 400;
 	data.side[400] = { ...data.side[352], id: 400, nextBo: 401 };
 	data.side[401] = { ...data.side[352], id: 401, nextBo: 0 };

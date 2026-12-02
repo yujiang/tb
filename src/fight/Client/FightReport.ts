@@ -16,6 +16,7 @@ import { FightResultEnum } from '../struct';
 import { getBuffData } from '../Datas/BuffDatas';
 import { getSkillData } from '../Datas/SkillDatas';
 import { FightPreParse, FightSupportGroup } from './FightPreParse';
+import { formatFightResource } from './FormatFightResource';
 
 const colors = {
 	red: '\x1b[31m',
@@ -342,7 +343,7 @@ export class FightReport {
 						costJp: '集气',
 					}[msg[0]];
 					this.write(
-						`${name(msg[1])} 消耗 ${msg[2]} 点${resource}，剩余${resource} ${msg[3]}`,
+						`${name(msg[1])} 消耗 ${formatFightResource(msg[2])} 点${resource}，剩余${resource} ${formatFightResource(msg[3])}`,
 					);
 					break;
 				}
@@ -351,7 +352,7 @@ export class FightReport {
 						msg[2] as 'mp' | 'sp' | 'jp'
 					];
 					this.write(
-						`${name(msg[1])} 增加 ${msg[3]} 点${resource}，当前${resource} ${msg[4]}`,
+						`${name(msg[1])} 增加 ${formatFightResource(msg[3])} 点${resource}，当前${resource} ${formatFightResource(msg[4])}`,
 					);
 					break;
 				}

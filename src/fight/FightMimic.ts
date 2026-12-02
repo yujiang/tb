@@ -1,3 +1,4 @@
+// 模仿
 import type { Fight, FightContex } from './Fight';
 import type { FightUnit } from './Unit/FightUnit';
 import { FightCmdEnum, FightInput, SkillCost } from './struct';

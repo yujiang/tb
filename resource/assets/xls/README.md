@@ -1,8 +1,10 @@
 # 战斗配置示例表
 
-当前15张战斗示例表共163条数据，另保留旧formation表19条：技能68条、Buff 27条、属性12条、队伍8条、人物描写11条、被动6条。第 1 行为中文列名，第 2 行为导出字段，第 3 行 `Desc` 说明字段用途、默认值和单位，第 4 行起是数据。冻结了前 3 行和前 2 列。
+所有工作簿（含formation.xlsx）的前四列固定为`id、name、desc、tags`，统一继承`XlsData`。id/name必填，desc可空白；tags列的Format填`|`，数据填写`增益|特殊`，无标签留空，导出为字符串数组或`[]`。formation表原有`Id/Name/Desc`已统一为小写，其他业务字段和分组保持原名。
 
-运行仓库根目录的 `watch_xls.bat` 监听保存；运行 `watch_xls.bat --once` 单次导出。JSON 按工作表名生成到 `../json/<表名>_xls.json`，以首列 ID 为键。对象和数组填写 JSON；布尔开关使用 Excel 的 TRUE/FALSE，不要填字符串。
+当前15张战斗示例表共163条数据，另保留旧formation表19条：技能68条、Buff 27条、属性12条、队伍8条、人物描写11条、被动6条。第 1 行为中文列名，第 2 行为导出字段，`Desc` 行说明字段用途、默认值和单位。属性表和旧阵法表另有Group等控制行，数据从控制行之后开始。冻结位置随新增公共字段移动，原有行高、业务字段样式及分组保持对应关系。
+
+运行仓库根目录的 `watch_xls.bat` 监听保存；运行 `watch_xls.bat --once` 单次导出。JSON 按工作表名生成到 `../json/<表名>_xls.json`，以首列 ID 为键。每张表都有Format行，承接转换及校验规则，Desc只放说明；对象和普通数组填写JSON5，标签使用竖线分隔。布尔开关使用 Excel 的TRUE/FALSE，不要填字符串。
 
 ## 表清单
 
@@ -101,7 +103,7 @@ side成员字段统一为`unitAttrs`，仍填写同类型模板ID数组。monste
 
 ```ts
 const tables = initAllDatas('resource/assets/json');
-setFightGlobalData(tables.fight_global[371]);
+setFightGlobalData(tables.fight_global[1]);
 const fight = new Fight(361, tables.fight[361], 0);
 initFightXls(tables, () => fight.random());
 const attack = createSideByXls(351);
@@ -147,7 +149,7 @@ fight.createSide(attack, defend);
 
 fmud最多允许一边user队；两边monster自动打完，不等待输入或绘制。此限制只属于试玩宿主，不改变底层库允许双方玩家控制的能力。共享fight_global和常量预设由.env配置。
 
-4个阵法均使用mapsize=[5,5]，无需手动createMap。fight_global的loopType区分循环：371=pc、372=west、373=yanyu。宿主调用createFightLoop(fight)创建对应FightLoop，fmud已接入；.env的FMUD_GLOBAL_ID选择这套共享配置，不把循环类型放入单场fight行。常量预设默认381。全体破盾开关示例只展示配置，本套单位没有配盾和大招，不会自动触发大招。
+4个阵法均使用mapsize=[5,5]，无需手动createMap。fight_global的loopType区分循环：1=pc、2=west、3=yanyu。宿主调用createFightLoop(fight)创建对应FightLoop，fmud已接入；.env的FMUD_GLOBAL_ID选择这套共享配置，不把循环类型放入单场fight行。常量预设默认381。全体破盾开关示例只展示配置，本套单位没有配盾和大招，不会自动触发大招。
 
 单场 `FightData` 不包含队伍、地图、循环类型和共享全局字段。奖惩数字的含义由宿主定义，库不会把示例奖励数值自动当作金币。
 

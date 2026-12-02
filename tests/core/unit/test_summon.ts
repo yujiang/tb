@@ -12,7 +12,7 @@ function setup(
 	configure(tables);
 	const fight = new tb.Fight(
 		1,
-		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
+		{ name: '测试战斗', id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		0,
 	);
 	tb.initFightXls(tables, () => fight.random());

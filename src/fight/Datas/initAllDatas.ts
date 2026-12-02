@@ -14,6 +14,7 @@ import { initMonsters, initUsers, initSummons, initSoldiers } from './XlsUnitDat
 import { initZhens } from './ZhenDatas';
 import { XlsAttrData, xlsFightTypeAttr } from './XlsAttrDatas';
 import { mergeTable } from '../Skills/Calc';
+import type { FormTypeData } from './FormTypeDatas';
 
 /** JSON表格集合；全局规则由宿主选择并设置。 */
 export type AllDatas = FightXlsTables & {
@@ -21,7 +22,7 @@ export type AllDatas = FightXlsTables & {
 	fight_global: Record<number, FightGlobalData>;
 	character: Record<number, CharacterData>;
 	/** 阵法表现类型表，供宿主使用。 */
-	//form_type: Record<number, unknown>;
+	form_type: Record<number, FormTypeData>;
 };
 
 // 表格进一步格式化数据

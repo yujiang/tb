@@ -1,4 +1,5 @@
 import { BaseAttack, FinalAttack } from '../FightAttr';
+import { XlsData } from '../struct';
 
 /** 属性预设分类；显式属性引用和组合查找均按单位类型校验。 */
 export type XlsUnitType = 'user' | 'summon' | 'monster' | 'soldier';
@@ -22,11 +23,7 @@ export interface xlsFightTypeAttr {
 }
 
 /** 属性表预设；可省略的数值与攻击属性默认0，非零值须显式配置。 */
-export interface AttrDataBase {
-	/** 本表唯一整数ID，0有效；供单位attr字段显式引用。 */
-	id: number;
-	/** 编辑用名称，不参与战斗。 */
-	name?: string;
+export interface AttrDataBase extends XlsData {
 	/** side传入string是调用。 */
 	sideName?: string; 
 	/** 初始生命及上限，正数，单位为点。 */

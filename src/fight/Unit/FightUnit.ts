@@ -112,7 +112,7 @@ export abstract class FightUnit {
 		this.decisionAI = value;
 		this.attrDirty = true;
 	}
-	setAI(value?: FightAI | AIData) {
+	setAI(value?: FightAI | DeepReadonly<AIData>) {
 		this.ai =
 			value instanceof FightAI ? value : value === undefined ? undefined : createAI(value);
 	}

@@ -121,6 +121,7 @@ test('Rule HP: thresholds replace phase buffs once and do not retrigger after he
 	const s = setup();
 	s.target.addRule(
 		new FightRuleHp({
+			id: 0, name: 'hp测试配置',
 			type: 'hp',
 			lines: [
 				{ hp: 0.7, buff: hpBuff(0.2) },
@@ -148,6 +149,7 @@ test('Rule HP: large hits and attribute recalculation preserve only the latest p
 	const s = setup();
 	s.target.addRule(
 		new FightRuleHp({
+			id: 0, name: 'hp测试配置',
 			type: 'hp',
 			lines: [
 				{ hp: 0.8, buff: hpBuff(0.2) },
@@ -187,7 +189,7 @@ test('Rule HP: large hits and attribute recalculation preserve only the latest p
 // 测试：保护分担扣血也触发血轴，但仍不发普通 hurt 反应事件。
 test('Rule HP: shared damage changes health phases without ordinary hurt reactions', () => {
 	const s = setup();
-	s.target.addRule(new FightRuleHp({ type: 'hp', lines: [{ hp: 0.7, buff: hpBuff(0.5) }] }));
+	s.target.addRule(new FightRuleHp({ id: 0, name: 'hp测试配置', type: 'hp', lines: [{ hp: 0.7, buff: hpBuff(0.5) }] }));
 	let hurts = 0;
 	s.target.onContex('hurt', () => {
 		hurts++;
@@ -200,7 +202,7 @@ test('Rule HP: shared damage changes health phases without ordinary hurt reactio
 // 测试：死亡复活不刷新血轴阶段，新战斗重置阶段且不重复注册监听，结束后解绑。
 test('Rule HP: revival preserves phases while a new fight resets and rebinds once', () => {
 	const s = setup();
-	s.target.addRule(new FightRuleHp({ type: 'hp', lines: [{ hp: 0.7, buff: hpBuff(0.5) }] }));
+	s.target.addRule(new FightRuleHp({ id: 0, name: 'hp测试配置', type: 'hp', lines: [{ hp: 0.7, buff: hpBuff(0.5) }] }));
 	s.hurt(1000);
 	const ctx = initFightContex(s.fight);
 	s.target.onRelife(s.actor, 'test', ctx);
@@ -219,7 +221,7 @@ test('Rule HP: revival preserves phases while a new fight resets and rebinds onc
 // 测试：周期按全局回合 N、2N 插入大招，普通输入不被替换，同一回合不重复插入。
 test('rule turn: periodic skills insert once without replacing ordinary input', () => {
 	const s = setup();
-	s.target.addRule(new FightRuleTurn({ type: 'turn', everyTurn: 3, skill: cycle }));
+	s.target.addRule(new FightRuleTurn({ id: 0, name: 'turn测试配置', type: 'turn', everyTurn: 3, skill: cycle }));
 	s.fight.turn = 0;
 	for (let turn = 1; turn <= 6; turn++) {
 		s.loop.nextTurn();
@@ -256,7 +258,7 @@ test('rule turn: periodic skills insert once without replacing ordinary input', 
 test('rule turn: cooldown and skill prohibition prevent insertion', () => {
 	const s = setup();
 	s.skillDatas[1].cd = 2;
-	s.target.addRule(new FightRuleTurn({ type: 'turn', everyTurn: 1, skill: cycle }));
+	s.target.addRule(new FightRuleTurn({ id: 0, name: 'turn测试配置', type: 'turn', everyTurn: 1, skill: cycle }));
 	s.flush(
 		s.fight.processUnit(s.target, {
 			cmd: FightCmdEnum.skill,
@@ -285,7 +287,7 @@ test('rule turn: cooldown and skill prohibition prevent insertion', () => {
 // 测试：每两次直接攻击扣血后发动新攻击，使用普通攻击属性、不受 nofback 限制、不改变行动条。
 test('Rule hurt: every N hits trigger a new normal attack without changing the action bar', () => {
 	const s = setup();
-	s.target.addRule(new FightRuleHurt({ type: 'hurt', everyHurt: 2, skill: counter }));
+	s.target.addRule(new FightRuleHurt({ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 2, skill: counter }));
 	s.cast();
 	assert.equal(s.actor.getHp(), 1000);
 	const bar = [...s.client.sort],
@@ -309,7 +311,7 @@ test('Rule hurt: every N hits trigger a new normal attack without changing the a
 // 测试：Buff、反伤、反射、分担和零伤害不累计直接攻击次数。
 test('Rule hurt: nonattack sources and zero damage do not count', () => {
 	const s = setup();
-	s.target.addRule(new FightRuleHurt({ type: 'hurt', everyHurt: 2, skill: counter }));
+	s.target.addRule(new FightRuleHurt({ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 2, skill: counter }));
 	for (const source of ['buff', 'dback', 'reflect', 'share'] as const) s.hurt(1, { source });
 	s.hurt(0);
 	s.cast();
@@ -321,7 +323,7 @@ test('Rule hurt: nonattack sources and zero damage do not count', () => {
 // 测试：三段连招的受伤计次新攻击在整条 action 结束后执行，不插到连招中间。
 test('Rule hurt: the new attack runs only after the complete combo action', () => {
 	const s = setup();
-	s.target.addRule(new FightRuleHurt({ type: 'hurt', everyHurt: 2, skill: counter }));
+	s.target.addRule(new FightRuleHurt({ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 2, skill: counter }));
 	s.skills[0].combo = chainIds.second;
 	const during: number[] = [];
 	s.target.onContex('hurt', () => during.push(s.actor.getHp()));
@@ -338,7 +340,7 @@ test('Rule hurt: the new attack runs only after the complete combo action', () =
 // 测试：禁止攻击时不出手，解除后按有效受伤计次出手，致死伤害不产生死者攻击。
 test('Rule hurt: attack prohibition and death prevent the deferred new attack', () => {
 	const s = setup();
-	s.target.addRule(new FightRuleHurt({ type: 'hurt', everyHurt: 2, skill: counter }));
+	s.target.addRule(new FightRuleHurt({ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 2, skill: counter }));
 	s.target.isForbid = (action) => action === 'attack';
 	s.cast();
 	s.cast();
@@ -356,9 +358,9 @@ test('Rule hurt: attack prohibition and death prevent the deferred new attack', 
 // 测试：AI 新攻击仍属于直接攻击，可以累计对方受伤轴，任一方死亡后停止后续攻击。
 test('Rule hurt: new attacks can trigger the opposing axis and stop when a unit dies', () => {
 	const s = setup();
-	s.target.addRule(new FightRuleHurt({ type: 'hurt', everyHurt: 1, skill: counter }));
+	s.target.addRule(new FightRuleHurt({ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 1, skill: counter }));
 	s.actor.addSkill(counter, 1);
-	const otherAI = new FightRuleHurt({ type: 'hurt', everyHurt: 1, skill: counter });
+	const otherAI = new FightRuleHurt({ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 1, skill: counter });
 	otherAI.bind(s.actor);
 	const ctx = s.cast();
 	assert.equal(ctx.msgs.filter((msg) => msg[0] === 'aiAttack').length, 18);
@@ -371,7 +373,7 @@ test('Rule hurt: new attacks can trigger the opposing axis and stop when a unit 
 // 测试：移除规则会解绑监听并取消旧规则已登记的新攻击，不在动作结束后继续执行旧行为。
 test('Rule: removing a rule cancels its listeners and deferred reactions', () => {
 	const s = setup();
-	s.target.addRule(new FightRuleHurt({ type: 'hurt', everyHurt: 1, skill: counter }));
+	s.target.addRule(new FightRuleHurt({ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 1, skill: counter }));
 	s.target.onContex(
 		'hurt',
 		() => {
@@ -391,7 +393,7 @@ for (const Loop of [FightLoopPC, FightLoopWest, FightLoopYanYu]) {
 		const s = setup(),
 			loop = new Loop(s.fight),
 			messages: fightMsg[] = [];
-		s.target.addRule(new FightRuleTurn({ type: 'turn', everyTurn: 1, skill: cycle }));
+		s.target.addRule(new FightRuleTurn({ id: 0, name: 'turn测试配置', type: 'turn', everyTurn: 1, skill: cycle }));
 		loop.onMsg((msgs) => {
 			const batch = typeof msgs[0] === 'string' ? [msgs as fightMsg] : (msgs as fightMsg[]);
 			messages.push(...batch);
@@ -426,7 +428,7 @@ for (const Loop of [FightLoopPC, FightLoopWest, FightLoopYanYu]) {
 // 测试：禁止 attack 期间受伤完全不累计，解除后的第 N 次有效受伤才发动新攻击。
 test('Rule hurt: damage received while attack is forbidden does not advance the axis', () => {
 	const s = setup();
-	s.target.addRule(new FightRuleHurt({ type: 'hurt', everyHurt: 3, skill: counter }));
+	s.target.addRule(new FightRuleHurt({ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 3, skill: counter }));
 	s.target.isForbid = (action) => action === 'attack';
 	s.hurt(1);
 	s.hurt(1);
@@ -442,7 +444,7 @@ test('Rule hurt: damage received while attack is forbidden does not advance the 
 test('Rule hurt: default response uses the equipped normal attack rather than counter attributes', () => {
 	const s = setup();
 	s.target.setAttackSkill(cycle);
-	s.target.addRule(new FightRuleHurt({ type: 'hurt', everyHurt: 1 }));
+	s.target.addRule(new FightRuleHurt({ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 1 }));
 	s.target.isForbid = (action) => action === 'fback';
 	const ctx = s.cast();
 	assert.equal(s.actor.getHp(), 800);
@@ -480,9 +482,9 @@ test('Rule hurt: repeated new attacks share the existing reaction limit', () => 
 		unit.calcAttr();
 	}
 	s.loop.start();
-	s.target.addRule(new FightRuleHurt({ type: 'hurt', everyHurt: 1, skill: counter }));
+	s.target.addRule(new FightRuleHurt({ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 1, skill: counter }));
 	s.actor.addSkill(counter, 1);
-	const attackerAI = new FightRuleHurt({ type: 'hurt', everyHurt: 1, skill: counter });
+	const attackerAI = new FightRuleHurt({ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 1, skill: counter });
 	attackerAI.bind(s.actor);
 	assert.throws(() => s.cast(), /Reaction limit/);
 	attackerAI.unbind(s.actor);
@@ -492,9 +494,9 @@ test('Rule hurt: repeated new attacks share the existing reaction limit', () => 
 // 测试：血轴、回合轴和受伤轴同时存在，周期规则插入独立行动，其他事件和属性修正仍然生效。
 test('Rule coexistence: all three axes contribute without replacing each other', () => {
 	const s = setup(),
-		hp = new FightRuleHp({ type: 'hp', lines: [{ hp: 0.7, buff: hpBuff(0.5) }] }),
-		turn = new FightRuleTurn({ type: 'turn', everyTurn: 3, skill: cycle }),
-		hurt = new FightRuleHurt({ type: 'hurt', everyHurt: 2, skill: counter });
+		hp = new FightRuleHp({ id: 0, name: 'hp测试配置', type: 'hp', lines: [{ hp: 0.7, buff: hpBuff(0.5) }] }),
+		turn = new FightRuleTurn({ id: 0, name: 'turn测试配置', type: 'turn', everyTurn: 3, skill: cycle }),
+		hurt = new FightRuleHurt({ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 2, skill: counter });
 	s.target.addRule(hp, 10);
 	s.target.addRule(hurt, 5);
 	s.target.addRule(turn);
@@ -555,7 +557,7 @@ test('AI: only the currently assigned decision maker provides input', () => {
 // 测试：只有规则时回退普攻；全部移除后恢复无 AI、无规则时的旧技能选择。
 test('Rules: removing all rules restores legacy input', () => {
 	const s = setup(),
-		hp = new FightRuleHp({ type: 'hp', lines: [{ hp: 0.5, buff: hpBuff(0.2) }] });
+		hp = new FightRuleHp({ id: 0, name: 'hp测试配置', type: 'hp', lines: [{ hp: 0.5, buff: hpBuff(0.2) }] });
 	s.target.inputSkill = cycle;
 	s.target.addRule(hp);
 	assert.equal(s.target.addRule(hp), false);
@@ -574,8 +576,8 @@ test('Rules: removing all rules restores legacy input', () => {
 // 测试：切换或清空唯一 AI 不影响共存规则，错误复用其他单位的 AI 时保留原实例。
 test('AI: replacing the single AI preserves independent rules', () => {
 	const s = setup(),
-		hp = new FightRuleHp({ type: 'hp', lines: [{ hp: 0.7, buff: hpBuff(0.5) }] }),
-		hurt = new FightRuleHurt({ type: 'hurt', everyHurt: 2 });
+		hp = new FightRuleHp({ id: 0, name: 'hp测试配置', type: 'hp', lines: [{ hp: 0.7, buff: hpBuff(0.5) }] }),
+		hurt = new FightRuleHurt({ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 2 });
 	s.target.addRule(hp);
 	s.target.addRule(hurt);
 	const first = new EmptyAI();
@@ -597,10 +599,10 @@ test('AI: replacing the single AI preserves independent rules', () => {
 // 受伤阈值和指定技能必须为正安全整数，避免取模静默失效。
 test('Rule hurt: invalid thresholds and skill ids are rejected', () => {
 	for (const everyHurt of [undefined, 0, -1, 1.5, NaN]) {
-		assert.throws(() => checkRuleData({ type: 'hurt', everyHurt }), /positive/);
+		assert.throws(() => checkRuleData({ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt }), /positive/);
 	}
 	for (const skill of [0, -1, 1.5, NaN]) {
-		assert.throws(() => checkRuleData({ type: 'hurt', everyHurt: 1, skill }), /positive/);
+		assert.throws(() => checkRuleData({ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 1, skill }), /positive/);
 	}
 });
 
@@ -608,7 +610,7 @@ test('Rule hurt: invalid thresholds and skill ids are rejected', () => {
 test('Rule hurt: configured skill uses normal cooldown and shared messages', () => {
 	const s = setup();
 	s.skillDatas[0].cd = 2;
-	s.target.addRule(new FightRuleHurt({ type: 'hurt', everyHurt: 1, skill: counter }));
+	s.target.addRule(new FightRuleHurt({ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 1, skill: counter }));
 	const first = s.cast();
 	assert.equal(s.actor.getHp(), 900);
 	assert.ok(first.msgs.some((msg) => msg[0] === 'aiAttack'));
@@ -627,7 +629,7 @@ test('Rule hurt: configured skill pays normal costs in the original context', ()
 	const data = s.skillDatas[0];
 	data.cost = { mp: 3 };
 	data.cd = 2;
-	const rule = new FightRuleHurt({ type: 'hurt', everyHurt: 1, skill: counter });
+	const rule = new FightRuleHurt({ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 1, skill: counter });
 	rule.bind(s.actor);
 	const hurt = () => {
 		const ctx = initFightContex(s.fight);

@@ -63,7 +63,7 @@ function defaultAttackBattle(
 		path.resolve(__dirname, '../../../../resource/assets/json'),
 	) as XlsTestTables;
 	tb.setFightGlobalData({
-		...tables.fight_global[371],
+		...tables.fight_global[1],
 		defaultAttackSkill: id,
 		allShieldBreak: false,
 	});

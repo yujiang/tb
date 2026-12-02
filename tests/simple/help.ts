@@ -12,6 +12,7 @@ export function createFightAndSide(dataId: number) {
 		duiwei: false,
 	});
 	const fight = CreateFight({
+		name: '测试战斗',
 		id: dataId,
 		runaway: false,
 		runawayGrade: 0,

@@ -39,7 +39,7 @@ function tables(): { xlsCharacter: Record<number, CharacterData> } {
 			sel: { target: TargetSelectEnum.enemy },
 		})),
 	);
-	return { xlsCharacter: { 100: { id: 100 }, 200: { id: 200 } } };
+	return { xlsCharacter: { 100: { name: '测试人物', id: 100 }, 200: { name: '测试人物', id: 200 } } };
 }
 
 // 每个事件只按人物编号直接取文案，未知编号或空白字段不借用其他人物配置。
@@ -112,7 +112,7 @@ test('mud templates: skill action and victim character have separate responsibil
 // 按display.character查找而非运行uid，零编号有效，未配置技能action时可用人物出手文本。
 test('mud templates: character zero is independent from unit UID', () => {
 	const data = tables();
-	data.xlsCharacter[0] = { id: 0, 出手文本: '零号人物：$N出手。' };
+	data.xlsCharacter[0] = { id: 0, name: '零号人物', 出手文本: '零号人物：$N出手。' };
 	const mud = new FightMud(() => {}, false, data);
 	mud.onMsg([...initial(0), ['skill', skillId, 0, 1]]);
 	assert.match(mud.toString(), /零号人物：张三丰/);

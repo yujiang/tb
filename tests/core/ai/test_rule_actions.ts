@@ -33,7 +33,7 @@ test('rules: two turn axes both insert actions without replacing normal input', 
 	initSkills(ids.map((id) => ({ ...s.skills[0], id, name: `周期${id}`, cost: { mp: 0 } })));
 	ids.forEach((id) => {
 		s.target.addSkill(id, 1);
-		s.target.addRule(new FightRuleTurn({ type: 'turn', everyTurn: 1, skill: id }));
+		s.target.addRule(new FightRuleTurn({ id: 0, name: 'turn测试配置', type: 'turn', everyTurn: 1, skill: id }));
 	});
 	s.target.setAttackSkill(chainIds.first);
 	s.target.addSkill(chainIds.first, 1);
@@ -212,8 +212,8 @@ test('rules: a single AI coexists with independent rules', () => {
 		}
 	}
 	s.target.ai = new DefendAI();
-	s.target.addRule(new FightRuleHp({ type: 'hp', lines: [{ hp: 0.5, buff: hpBuff(0.2) }] }));
-	s.target.addRule(new FightRuleTurn({ type: 'turn', everyTurn: 1, skill: chainIds.first }));
+	s.target.addRule(new FightRuleHp({ id: 0, name: 'hp测试配置', type: 'hp', lines: [{ hp: 0.5, buff: hpBuff(0.2) }] }));
+	s.target.addRule(new FightRuleTurn({ id: 0, name: 'turn测试配置', type: 'turn', everyTurn: 1, skill: chainIds.first }));
 	const before = initFightContex(s.fight);
 	s.loop.processBeforeTurn(1, before);
 	s.flush(before);
@@ -234,6 +234,7 @@ for (const Loop of [FightLoopPC, FightLoopWest, FightLoopYanYu]) {
 		s.target.setAttackSkill(chainIds.first);
 		s.target.addRule(
 			new FightRuleTurn({
+				id: 0, name: 'turn测试配置',
 				type: 'turn',
 				everyTurn: 1,
 				skill: chainIds.first,
@@ -386,7 +387,7 @@ function speedRuleSetup(data: { pos?: InsertActionPos; speedRate?: number }) {
 	for (const unit of s.fight.getAllUnits()) unit.calcAttr();
 	s.loop.processUnits = [s.target, s.actor, s.other];
 	s.target.addRule(
-		new FightRuleTurn({ type: 'turn', everyTurn: 1, skill: chainIds.first, ...data }),
+		new FightRuleTurn({ id: 0, name: 'turn测试配置', type: 'turn', everyTurn: 1, skill: chainIds.first, ...data }),
 	);
 	const ctx = initFightContex(s.fight);
 	s.loop.processBeforeTurn(1, ctx);
@@ -449,7 +450,7 @@ test('rule turn speed: zero and default rates are respected', () => {
 test('rule turn speed: invalid effective rates are rejected', () => {
 	for (const speedRate of [-1, NaN, Infinity]) {
 		assert.throws(
-			() => checkRuleData({ type: 'turn', everyTurn: 1, skill: chainIds.first, speedRate }),
+			() => checkRuleData({ id: 0, name: 'turn测试配置', type: 'turn', everyTurn: 1, skill: chainIds.first, speedRate }),
 			/speedRate/,
 		);
 	}
@@ -471,6 +472,7 @@ for (const Loop of [FightLoopPC, FightLoopWest, FightLoopYanYu]) {
 		for (const unit of s.fight.getAllUnits()) unit.calcAttr();
 		s.target.addRule(
 			new FightRuleTurn({
+				id: 0, name: 'turn测试配置',
 				type: 'turn',
 				everyTurn: 1,
 				skill: chainIds.first,

@@ -89,7 +89,7 @@ test('unit display: native and xls templates preserve character zero and weapon 
 		rules: undefined,
 	};
 	tb.initMonsters([template]);
-	tb.initZhens([{ id: 401, pos: [0] }]);
+	tb.initZhens([{ name: '测试配置', id: 401, pos: [0] }]);
 	const native = tb.CreateMonsterSide([template.id], 401).units[0];
 	assert.equal(native.display.character, 0);
 	assert.deepEqual(

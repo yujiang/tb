@@ -1,7 +1,15 @@
 {
 	"name": "@mosnpm/tb",
-	"version": "0.1.0",
-	"private": true,
+	"version": "0.2.8",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/yujiang/tb.git"
+	},
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org/"
+	},
 	"description": "Deterministic turn-based battle logic without rendering or transport",
 	"engines": {
 		"node": ">=22"
@@ -16,6 +24,8 @@
 		"format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\" \"*.json\" \".vscode/*.json\"",
 		"format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\" \"*.json\" \".vscode/*.json\"",
 		"build": "tsc -p tsconfig.json",
+		"prepack": "npm run build",
+		"prepublishOnly": "npm test",
 		"fmud": "npm run build && node bin-debug/tools/fmud.js",
 		"test": "npm run build && npm run test:build && node --require ./.test-build/tests/fixtures/test_id_guard.js --test .test-build/tests/core/*/*.js .test-build/tests/report/*.js",
 		"test:build": "node -e \"require('node:fs').rmSync('.test-build', { recursive: true, force: true })\" && tsc -p tsconfig.test.json",

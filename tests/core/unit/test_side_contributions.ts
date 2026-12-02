@@ -64,6 +64,7 @@ test('side contributions: resetting or binding a new battle clears prior records
 		duiwei: false,
 	});
 	const next = new Fight(400, {
+		name: '测试战斗',
 		id: 1, runaway: false,
 		runawayGrade: 0,
 		deathPenalty: 0,

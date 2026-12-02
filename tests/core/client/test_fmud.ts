@@ -11,10 +11,47 @@ const root = path.resolve(__dirname, '../../../..');
 const cli = path.join(root, 'bin-debug/tools/fmud.js');
 // 自动化用例关闭真实延迟；默认200ms节奏由独立回归场景验证。
 process.env.FMUD_LINE_MS = '0';
-process.env.FMUD_GLOBAL_ID = '371';
+process.env.FMUD_GLOBAL_ID = '1';
 process.env.FMUD_CONST_ID = '381';
 process.env.FMUD_DATA_DIR = path.join(root, 'resource/assets/json');
 const childEnv = { ...process.env };
+
+for (const jp of [undefined, 3.9]) {
+	// 测试：战况中的四种资源及上限只显示整数，未启用集气时不输出缺失值，且不改写原始资源。
+	test(`fmud: resource display uses integers with optional JP (${jp})`, async (t) => {
+		const createSide = tb.Fight.prototype.createSide;
+		const points: tb.FightAttr['point'][] = [];
+		t.mock.method(tb.Fight.prototype, 'createSide', function (this: tb.Fight, ...args: Parameters<typeof createSide>) {
+			createSide.apply(this, args);
+			tb.setFightGlobalData({ jiqi: jp !== undefined });
+			for (const unit of this.getAllUnits()) {
+				const values = { hp: 79.9, hpMax: 320.8, mp: 49.9, mpMax: 50.8, sp: 12.769999999999998, spMax: 100.8, jp: jp ?? 0, jpMax: 100.8 };
+				Object.assign(unit.attrOri.point, values);
+				Object.assign(unit.attr.point, values);
+				points.push(unit.attr.point);
+			}
+		});
+		let text = '';
+		const output = new Writable({
+			write(chunk, _encoding, done) {
+				text += chunk.toString();
+				if (chunk.toString().includes('战况 第')) {
+					assert.ok(points.every(point => point.sp === 12.769999999999998));
+				}
+				done();
+			},
+		});
+		assert.equal(await runFmud(['361', '351', '352', '--no-color'], Readable.from(['quit\n']), output), 0);
+		const lines = text.split('\n').filter(line => line.startsWith('#'));
+		assert.ok(lines.length > 0);
+		for (const line of lines) {
+			assert.match(line, /HP 79\/320 MP 49\/50 SP 12\/100/);
+			assert.doesNotMatch(line, /undefined|NaN|\d+\.\d+/);
+			if (jp === undefined) assert.doesNotMatch(line, /JP/);
+			else assert.match(line, /JP 3\/100/);
+		}
+	});
+}
 
 // B方怪物按A方玩家等级生成，平均等级向下取整，排除宠物与战士；复用原建队顺序。
 test('fmud: defender monsters use only attacker player average and maximum grades', async (t) => {
@@ -109,8 +146,8 @@ test('fmud: character table supplies entry and wolf injury prose', async () => {
 });
 
 for (const [globalId, mode] of [
-	['371', 'pc'],
-	['372', 'west'],
+	['1', 'pc'],
+	['2', 'west'],
 ]) {
 	// 主人可查看备用列表并召唤，初始宠物不重复列出，新宠次回合能够接收玩家指令。
 	test(`fmud: ${mode} summons a reserve pet and accepts its next turn input`, async () => {
@@ -140,7 +177,7 @@ for (const [globalId, mode] of [
 			assert.match(text, /灵狐 #\d+ 指令 >/);
 			assert.doesNotMatch(text, /指令未通过|未识别消息/);
 		} finally {
-			process.env.FMUD_GLOBAL_ID = '371';
+			process.env.FMUD_GLOBAL_ID = '1';
 			input.destroy();
 		}
 	});
@@ -176,7 +213,7 @@ for (const [globalId, mode] of [
 			assert.equal((text.match(/刀客（#\d+）[^\n]*采取防御姿态/g) ?? []).length, 2);
 			assert.equal((text.match(/灵狼（#\d+）[^\n]*朝山贼刀手（#\d+）扑去/g) ?? []).length, 2);
 		} finally {
-			process.env.FMUD_GLOBAL_ID = '371';
+			process.env.FMUD_GLOBAL_ID = '1';
 			input.destroy();
 		}
 	});
@@ -451,10 +488,10 @@ test('fmud: env selects global preset from a custom table directory', (t) => {
 	const data = path.join(folder, 'data');
 	fs.cpSync(path.join(root, 'resource/assets/json'), data, { recursive: true });
 	const global = JSON.parse(fs.readFileSync(path.join(data, 'fight_global_xls.json'), 'utf8'));
-	global[372].maxTurn = 1;
+	global[2].maxTurn = 1;
 	fs.writeFileSync(path.join(data, 'fight_global_xls.json'), JSON.stringify(global));
 	const env = path.join(folder, '.env');
-	fs.writeFileSync(env, 'FMUD_GLOBAL_ID=372\nFMUD_DATA_DIR=data\n');
+	fs.writeFileSync(env, 'FMUD_GLOBAL_ID=2\nFMUD_DATA_DIR=data\n');
 	const envFromFile = { ...childEnv };
 	for (const key of ['FMUD_GLOBAL_ID', 'FMUD_CONST_ID', 'FMUD_DATA_DIR']) delete envFromFile[key];
 	const result = spawnSync(
@@ -463,7 +500,7 @@ test('fmud: env selects global preset from a custom table directory', (t) => {
 		{ env: envFromFile, encoding: 'utf8', input: '', timeout: 5000 },
 	);
 	assert.equal(result.status, 0, result.stderr);
-	assert.match(result.stdout, /global=372/);
+	assert.match(result.stdout, /global=2/);
 	assert.match(result.stdout, /loopType=west/);
 	assert.match(result.stdout, /第 1 回合/);
 	assert.doesNotMatch(result.stdout, /第 2 回合/);
@@ -471,7 +508,7 @@ test('fmud: env selects global preset from a custom table directory', (t) => {
 
 // 西游模式先收齐玩家和宠物的指令，之后才统一出手；下一轮可正常退出。
 test('fmud: west collects the whole user side before resolving defense actions', async () => {
-	process.env.FMUD_GLOBAL_ID = '372';
+	process.env.FMUD_GLOBAL_ID = '2';
 	const input = new PassThrough();
 	let text = '',
 		prompts = 0;
@@ -492,14 +529,14 @@ test('fmud: west collects the whole user side before resolving defense actions',
 		assert.match(text, /loopType=west/);
 		assert.deepEqual(defensesBeforeInput, [0, 0, 2]);
 	} finally {
-		process.env.FMUD_GLOBAL_ID = '371';
+		process.env.FMUD_GLOBAL_ID = '1';
 		input.destroy();
 	}
 });
 
 // 烟雨模式不等逐单位输入，自动普攻过程中可提交带单位UID的即时技能，退出不会遗留等待。
 test('fmud: yanyu accepts realtime skills without a PC input turn', async () => {
-	process.env.FMUD_GLOBAL_ID = '373';
+	process.env.FMUD_GLOBAL_ID = '3';
 	const input = new PassThrough();
 	let text = '',
 		prompts = 0;
@@ -526,7 +563,7 @@ test('fmud: yanyu accepts realtime skills without a PC input turn', async () => 
 		assert.doesNotMatch(text, /即时技能未被接受|刀客 #0 指令 >/);
 		assert.match(text, /已退出本场战斗/);
 	} finally {
-		process.env.FMUD_GLOBAL_ID = '371';
+		process.env.FMUD_GLOBAL_ID = '1';
 		input.destroy();
 	}
 });

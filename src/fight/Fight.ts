@@ -145,7 +145,7 @@ export class Fight {
 		return getFightGlobalData();
 	}
 
-	constructor(id: number, data: FightData, seed = 0) {
+	constructor(id: number, data: DeepReadonly<FightData>, seed = 0) {
 		this.fid = id;
 		this.xls = data;
 		this.seed = seed;

@@ -44,11 +44,11 @@ export function wuxiaScene(): { messages: fightMsg[]; tables: FightMudTables } {
 	return {
 		tables: {
 			xlsCharacter: {
-				0: { id: 0 },
-				1: { id: 1 },
-				2: { id: 2 },
-				3: { id: 3 },
-				4: { id: 4 },
+				0: { name: '测试人物', id: 0 },
+				1: { name: '测试人物', id: 1 },
+				2: { name: '测试人物', id: 2 },
+				3: { name: '测试人物', id: 3 },
+				4: { name: '测试人物', id: 4 },
 			},
 		},
 		messages: [

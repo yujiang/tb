@@ -2,6 +2,7 @@
   "251": {
     "id": 251,
     "name": "user 60级难度1",
+    "tags": [],
     "type": "user",
     "hp": 320,
     "mp": 50,
@@ -11,27 +12,41 @@
     "career": "战士",
     "weapon": 2,
     "physic": {
-      "base": {"hit": 100, "attack": 60, "defend": 22},
+      "base": {
+        "hit": 100,
+        "attack": 60,
+        "defend": 22
+      },
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
     "magic": {
-      "base": {"hit": 100, "attack": 25, "defend": 15},
+      "base": {
+        "hit": 100,
+        "attack": 25,
+        "defend": 15
+      },
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
-    "heal": {"hit": 100, "attack": 20},
-    "poison": {"hit": 100},
+    "heal": {
+      "hit": 100,
+      "attack": 20
+    },
+    "poison": {
+      "hit": 100
+    },
     "spMax": 100,
     "jpMax": 10
   },
   "252": {
     "id": 252,
     "name": "user 70级难度2",
+    "tags": [],
     "type": "user",
     "hp": 230,
     "mp": 120,
@@ -40,27 +55,41 @@
     "diff": 2,
     "career": "法师",
     "physic": {
-      "base": {"hit": 100, "attack": 30, "defend": 12},
+      "base": {
+        "hit": 100,
+        "attack": 30,
+        "defend": 12
+      },
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
     "magic": {
-      "base": {"hit": 100, "attack": 75, "defend": 25},
+      "base": {
+        "hit": 100,
+        "attack": 75,
+        "defend": 25
+      },
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
-    "heal": {"hit": 100, "attack": 30},
-    "poison": {"hit": 100},
+    "heal": {
+      "hit": 100,
+      "attack": 30
+    },
+    "poison": {
+      "hit": 100
+    },
     "spMax": 100,
     "jpMax": 10
   },
   "253": {
     "id": 253,
     "name": "user 60级难度3",
+    "tags": [],
     "type": "user",
     "hp": 260,
     "mp": 150,
@@ -70,27 +99,41 @@
     "career": "医生",
     "weapon": 4,
     "physic": {
-      "base": {"hit": 100, "attack": 35, "defend": 18},
+      "base": {
+        "hit": 100,
+        "attack": 35,
+        "defend": 18
+      },
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
     "magic": {
-      "base": {"hit": 100, "attack": 40, "defend": 22},
+      "base": {
+        "hit": 100,
+        "attack": 40,
+        "defend": 22
+      },
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
-    "heal": {"hit": 100, "attack": 60},
-    "poison": {"hit": 100},
+    "heal": {
+      "hit": 100,
+      "attack": 60
+    },
+    "poison": {
+      "hit": 100
+    },
     "spMax": 100,
     "jpMax": 10
   },
   "261": {
     "id": 261,
     "name": "monster 60级难度1",
+    "tags": [],
     "type": "monster",
     "hp": 320,
     "mp": 50,
@@ -100,27 +143,41 @@
     "career": "战士",
     "weapon": 2,
     "physic": {
-      "base": {"hit": 100, "attack": 65, "defend": 22},
+      "base": {
+        "hit": 100,
+        "attack": 65,
+        "defend": 22
+      },
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
     "magic": {
-      "base": {"hit": 100, "attack": 25, "defend": 15},
+      "base": {
+        "hit": 100,
+        "attack": 25,
+        "defend": 15
+      },
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
-    "heal": {"hit": 100, "attack": 20},
-    "poison": {"hit": 100},
+    "heal": {
+      "hit": 100,
+      "attack": 20
+    },
+    "poison": {
+      "hit": 100
+    },
     "spMax": 100,
     "jpMax": 10
   },
   "262": {
     "id": 262,
     "name": "monster 70级难度2",
+    "tags": [],
     "type": "monster",
     "hp": 230,
     "mp": 120,
@@ -129,27 +186,41 @@
     "diff": 2,
     "career": "法师",
     "physic": {
-      "base": {"hit": 100, "attack": 30, "defend": 12},
+      "base": {
+        "hit": 100,
+        "attack": 30,
+        "defend": 12
+      },
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
     "magic": {
-      "base": {"hit": 100, "attack": 75, "defend": 25},
+      "base": {
+        "hit": 100,
+        "attack": 75,
+        "defend": 25
+      },
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
-    "heal": {"hit": 100, "attack": 30},
-    "poison": {"hit": 100},
+    "heal": {
+      "hit": 100,
+      "attack": 30
+    },
+    "poison": {
+      "hit": 100
+    },
     "spMax": 100,
     "jpMax": 10
   },
   "263": {
     "id": 263,
     "name": "monster 60级难度3",
+    "tags": [],
     "type": "monster",
     "hp": 260,
     "mp": 150,
@@ -159,27 +230,41 @@
     "career": "医生",
     "weapon": 4,
     "physic": {
-      "base": {"hit": 100, "attack": 35, "defend": 18},
+      "base": {
+        "hit": 100,
+        "attack": 35,
+        "defend": 18
+      },
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
     "magic": {
-      "base": {"hit": 100, "attack": 40, "defend": 22},
+      "base": {
+        "hit": 100,
+        "attack": 40,
+        "defend": 22
+      },
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
-    "heal": {"hit": 100, "attack": 60},
-    "poison": {"hit": 100},
+    "heal": {
+      "hit": 100,
+      "attack": 60
+    },
+    "poison": {
+      "hit": 100
+    },
     "spMax": 100,
     "jpMax": 10
   },
   "271": {
     "id": 271,
     "name": "summon 60级难度1",
+    "tags": [],
     "type": "summon",
     "hp": 320,
     "mp": 50,
@@ -189,27 +274,41 @@
     "career": "战士",
     "weapon": 2,
     "physic": {
-      "base": {"hit": 100, "attack": 65, "defend": 22},
+      "base": {
+        "hit": 100,
+        "attack": 65,
+        "defend": 22
+      },
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
     "magic": {
-      "base": {"hit": 100, "attack": 25, "defend": 15},
+      "base": {
+        "hit": 100,
+        "attack": 25,
+        "defend": 15
+      },
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
-    "heal": {"hit": 100, "attack": 20},
-    "poison": {"hit": 100},
+    "heal": {
+      "hit": 100,
+      "attack": 20
+    },
+    "poison": {
+      "hit": 100
+    },
     "spMax": 100,
     "jpMax": 10
   },
   "272": {
     "id": 272,
     "name": "summon 70级难度2",
+    "tags": [],
     "type": "summon",
     "hp": 230,
     "mp": 120,
@@ -218,27 +317,41 @@
     "diff": 2,
     "career": "法师",
     "physic": {
-      "base": {"hit": 100, "attack": 30, "defend": 12},
+      "base": {
+        "hit": 100,
+        "attack": 30,
+        "defend": 12
+      },
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
     "magic": {
-      "base": {"hit": 100, "attack": 75, "defend": 25},
+      "base": {
+        "hit": 100,
+        "attack": 75,
+        "defend": 25
+      },
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
-    "heal": {"hit": 100, "attack": 30},
-    "poison": {"hit": 100},
+    "heal": {
+      "hit": 100,
+      "attack": 30
+    },
+    "poison": {
+      "hit": 100
+    },
     "spMax": 100,
     "jpMax": 10
   },
   "273": {
     "id": 273,
     "name": "summon 60级难度3",
+    "tags": [],
     "type": "summon",
     "hp": 260,
     "mp": 150,
@@ -248,27 +361,41 @@
     "career": "医生",
     "weapon": 4,
     "physic": {
-      "base": {"hit": 100, "attack": 35, "defend": 18},
+      "base": {
+        "hit": 100,
+        "attack": 35,
+        "defend": 18
+      },
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
     "magic": {
-      "base": {"hit": 100, "attack": 40, "defend": 22},
+      "base": {
+        "hit": 100,
+        "attack": 40,
+        "defend": 22
+      },
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
-    "heal": {"hit": 100, "attack": 60},
-    "poison": {"hit": 100},
+    "heal": {
+      "hit": 100,
+      "attack": 60
+    },
+    "poison": {
+      "hit": 100
+    },
     "spMax": 100,
     "jpMax": 10
   },
   "281": {
     "id": 281,
     "name": "soldier 60级难度1",
+    "tags": [],
     "type": "soldier",
     "hp": 320,
     "mp": 50,
@@ -278,27 +405,41 @@
     "career": "战士",
     "weapon": 2,
     "physic": {
-      "base": {"hit": 100, "attack": 60, "defend": 22},
+      "base": {
+        "hit": 100,
+        "attack": 60,
+        "defend": 22
+      },
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
     "magic": {
-      "base": {"hit": 100, "attack": 25, "defend": 15},
+      "base": {
+        "hit": 100,
+        "attack": 25,
+        "defend": 15
+      },
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
-    "heal": {"hit": 100, "attack": 20},
-    "poison": {"hit": 100},
+    "heal": {
+      "hit": 100,
+      "attack": 20
+    },
+    "poison": {
+      "hit": 100
+    },
     "spMax": 100,
     "jpMax": 10
   },
   "282": {
     "id": 282,
     "name": "soldier 70级难度2",
+    "tags": [],
     "type": "soldier",
     "hp": 230,
     "mp": 120,
@@ -307,27 +448,41 @@
     "diff": 2,
     "career": "法师",
     "physic": {
-      "base": {"hit": 100, "attack": 30, "defend": 12},
+      "base": {
+        "hit": 100,
+        "attack": 30,
+        "defend": 12
+      },
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
     "magic": {
-      "base": {"hit": 100, "attack": 75, "defend": 25},
+      "base": {
+        "hit": 100,
+        "attack": 75,
+        "defend": 25
+      },
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
-    "heal": {"hit": 100, "attack": 30},
-    "poison": {"hit": 100},
+    "heal": {
+      "hit": 100,
+      "attack": 30
+    },
+    "poison": {
+      "hit": 100
+    },
     "spMax": 100,
     "jpMax": 10
   },
   "283": {
     "id": 283,
     "name": "soldier 60级难度3",
+    "tags": [],
     "type": "soldier",
     "hp": 260,
     "mp": 150,
@@ -337,21 +492,34 @@
     "career": "医生",
     "weapon": 4,
     "physic": {
-      "base": {"hit": 100, "attack": 35, "defend": 18},
+      "base": {
+        "hit": 100,
+        "attack": 35,
+        "defend": 18
+      },
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
     "magic": {
-      "base": {"hit": 100, "attack": 40, "defend": 22},
+      "base": {
+        "hit": 100,
+        "attack": 40,
+        "defend": 22
+      },
       "kill": {},
       "next": {},
       "spread": {},
       "fback": {}
     },
-    "heal": {"hit": 100, "attack": 60},
-    "poison": {"hit": 100},
+    "heal": {
+      "hit": 100,
+      "attack": 60
+    },
+    "poison": {
+      "hit": 100
+    },
     "spMax": 100,
     "jpMax": 10
   }

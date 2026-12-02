@@ -47,9 +47,9 @@ test('xls data: side workbook and JSON use canonical unitAttrs', () => {
 
 function register(data: XlsTestTables) {
 	tb.setFightGlobalData({
-		defaultAttackSkill: data.fight_global[371].defaultAttackSkill,
-		defaultProtectSkill: data.fight_global[371].defaultProtectSkill,
-		defaultFBackSkill: data.fight_global[371].defaultFBackSkill,
+		defaultAttackSkill: data.fight_global[1].defaultAttackSkill,
+		defaultProtectSkill: data.fight_global[1].defaultProtectSkill,
+		defaultFBackSkill: data.fight_global[1].defaultFBackSkill,
 	});
 	tb.initSkills(Object.values<any>(data.skill));
 	tb.initBuffs(Object.values(data.buff));
@@ -357,7 +357,7 @@ test('xls data: examples cover implemented functions, buff classes and timing mo
 test('xls data: every configured skill executes with its prerequisites', async (t) => {
 	const data = readTables(path.join(root, 'resource/assets/json'));
 	const previousGlobal = { ...tb.getFightGlobalData() };
-	tb.setFightGlobalData({ ...data.fight_global[371], jiqi: true });
+	tb.setFightGlobalData({ ...data.fight_global[1], jiqi: true });
 	t.after(() => tb.setFightGlobalData(previousGlobal));
 	register(data);
 	for (const row of Object.values(data.skill)) {
@@ -479,7 +479,7 @@ test('xls data: template examples instantiate and execute real skills', () => {
 	const data = readTables(path.join(root, 'resource/assets/json'));
 	const previousGlobal = { ...tb.getFightGlobalData() };
 	try {
-		tb.setFightGlobalData(data.fight_global[371]);
+		tb.setFightGlobalData(data.fight_global[1]);
 		register(data);
 		for (const row of Object.values(data.side)) {
 			const first = makeSide(data, row);

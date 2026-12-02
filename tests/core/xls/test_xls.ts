@@ -118,6 +118,47 @@ test('xls: Format validates object and array cells and is not exported', (t) => 
 	}
 });
 
+// Format行接管竖线分隔规则，Desc只作为说明；单标签、空白及含引号标签均正确导出。
+test('xls: Format pipe splits tags while Desc stays descriptive', (t) => {
+	const { xlsData2Json } = loadGenerator(temporaryFolder(t));
+	const rows = [
+		['编号', '名称', '说明', '标签'],
+		['id', 'name', 'desc', 'tags'],
+		['Desc', '名称说明', '|', '分类说明，可以用|分隔'],
+		['Format', '', '', '|'],
+		[1, '示例', '说明|原样保留', '增益|特殊'],
+		[2, '示例', '', '单标签'],
+		[3, '示例', '', ''],
+		[4, '示例', '', '含"引号|0'],
+		[5, '示例'],
+	];
+	const before = structuredClone(rows);
+	const parsed = require('json5').parse(xlsData2Json('tags', rows).jsonstr);
+	assert.deepEqual(parsed, {
+		1: { id: 1, name: '示例', desc: '说明|原样保留', tags: ['增益', '特殊'] },
+		2: { id: 2, name: '示例', tags: ['单标签'] },
+		3: { id: 3, name: '示例', tags: [] },
+		4: { id: 4, name: '示例', tags: ['含"引号', '0'] },
+		5: { id: 5, name: '示例', tags: [] },
+	});
+	assert.deepEqual(rows, before);
+});
+
+// Format转换规则与对象数组校验共存，兼容Group分组且不受Desc/Format行先后顺序影响。
+test('xls: Format conversion coexists with grouped JSON columns', (t) => {
+	const { xlsData2Json } = loadGenerator(temporaryFolder(t));
+	const rows = [
+		['编号', '标签', '攻击', '技能'],
+		['id', 'tags', 'base', 'skills'],
+		['Group', '', 'physic:{', '}'],
+		['format', '|', '{}', '[]'],
+		['Desc', '分类标签', '攻击对象', '技能数组'],
+		[1, '增益|防御', '{attack: 10}', '[1, 2]'],
+	];
+	const parsed = require('json5').parse(xlsData2Json('grouped', rows).jsonstr);
+	assert.deepEqual(parsed[1], { id: 1, tags: ['增益', '防御'], physic: { base: { attack: 10 }, skills: [1, 2] } });
+});
+
 // 实际导表遇到不匹配的单元格时报错，不写入该工作表的输出文件。
 test('xls: invalid Format prevents workbook export', (t) => {
 	const folder = temporaryFolder(t);
@@ -158,7 +199,7 @@ test('xls: migrated generator exports the real formation workbook', (t) => {
 	});
 	assert.ok(changed.includes('form_type'));
 	const data = JSON.parse(fs.readFileSync(path.join(output, 'form_type_xls.json'), 'utf8'));
-	const formation = Object.values<any>(data).find((row) => row.Name === '龙飞阵');
+	const formation = Object.values<any>(data).find((row) => row.name === '龙飞阵');
 	assert.ok(formation);
 	assert.ok(Array.isArray(formation.Places));
 	assert.equal(formation.Places.length, 9);
@@ -226,7 +267,7 @@ const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
   for (let i = 0; i < 100; i++) {
    await pause(50);
    const data = JSON.parse(fs.readFileSync(output, 'utf8'));
-   if (Object.values(data).some(row => row.Name === '监听验证阵法')) { updated = true; break; }
+   if (Object.values(data).some(row => row.name === '监听验证阵法')) { updated = true; break; }
   }
   assert.ok(updated, '保存xlsx后应更新JSON');
   const before = fs.statSync(output, { bigint: true }).mtimeNs;

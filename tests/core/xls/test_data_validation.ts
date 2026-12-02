@@ -68,7 +68,7 @@ test('data validation: monster registration validates embedded AI', () => {
 					name: 'AI校验',
 					dieStay: true,
 					attr: new FightAttr(),
-					ai: { id: 1, type: 'target', skill: 0 },
+					ai: { id: 1, name: '无效技能AI', type: 'target', skill: 0 },
 				},
 			]),
 		/AI skill/,
@@ -100,11 +100,13 @@ test('data validation: check functions preserve valid configuration definitions'
 	checkSkillData(data);
 	checkBuffData({ ...buff, class: 'damageByUse', damageUse: { rate: 0, max: 0 } });
 	checkBuffData({ ...buff, class: 'relife', relifeRatio: 1 });
-	checkAIData({ id: 1, type: 'target' });
-	checkRuleData({ type: 'hp', lines: [{ hp: 1, buff: [481, 0] }] });
-	checkRuleData({ type: 'hurt', everyHurt: 1 });
-	checkRuleData({ type: 'shieldAdd', shieldAdd: 1 });
+	checkAIData({ name: 'target测试配置', id: 1, type: 'target' });
+	checkRuleData({ id: 0, name: 'hp测试配置', type: 'hp', lines: [{ hp: 1, buff: [481, 0] }] });
+	checkRuleData({ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 1 });
+	checkRuleData({ id: 0, name: 'shieldAdd测试配置', type: 'shieldAdd', shieldAdd: 1 });
 	checkRuleData({
+		id: 0,
+		name: 'turn测试配置',
 		type: 'turn',
 		everyTurn: 1,
 		skill: 480,
@@ -146,7 +148,7 @@ for (const data of [
 
 // AI表中的技能编号在注册时验证，而不是在创建AI实例时才报错。
 test('data validation: AI registration rejects invalid skill IDs', () => {
-	assert.throws(() => initAIs([{ id: 482, type: 'target', skill: 0 }]), /AI skill/);
+	assert.throws(() => initAIs([{ name: 'target测试配置', id: 482, type: 'target', skill: 0 }]), /AI skill/);
 	assert.equal(getAIData(482), undefined);
 });
 

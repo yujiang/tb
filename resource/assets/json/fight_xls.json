@@ -2,6 +2,7 @@
   "361": {
     "id": 361,
     "name": "切磋",
+    "tags": [],
     "runaway": true,
     "runawayGrade": 10,
     "deathPenalty": 0,
@@ -13,6 +14,7 @@
   "362": {
     "id": 362,
     "name": "山道遭遇",
+    "tags": [],
     "runaway": true,
     "runawayGrade": 5,
     "deathPenalty": 10,
@@ -23,6 +25,7 @@
   "363": {
     "id": 363,
     "name": "决战",
+    "tags": [],
     "runaway": false,
     "runawayGrade": 0,
     "deathPenalty": 20,

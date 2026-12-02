@@ -947,16 +947,21 @@ function replaceSmartQuotes(text: string): string {
 	return '"'+replaceSmartQuotes(s2)+'"';
 }
 
+// Format集中保存列转换及对象/数组校验规则；Desc行仅用于说明。
 function checkFormat(name: string, data: any[], start: number) {
 	const formats = data.slice(start).filter(row => typeof row[0] === 'string' && row[0].toLowerCase() === 'format');
-	const columns = new Set<number>();
+	const columns = new Map<number, string>();
 	for (const format of formats) {
 		for (let col = 1; col < format.length; col++) {
 			const expected = format[col];
 			if (expected === undefined || expected === null || expected === '') continue;
 
+			if (['|', 'cn', '#'].includes(expected)) {
+				columns.set(col, expected);
+				continue;
+			}
 			if (expected !== '{}' && expected !== '[]') continue;
-			columns.add(col);
+			columns.set(col, expected);
 
 			for (let row = start; row < data.length; row++) {
 				const cells = data[row];
@@ -1047,7 +1052,6 @@ export function xlsData2Json(name: string, data: any[]): dataRt {
 	output.push('{');
 	// output.push(`"__from":"${base} -- ${name}",`); //添加一个注释，不好有的data会遍历所有key
 
-	let desc = [];
 	for (let i = start; i < data.length; i++) {
 		const d = data[i];
 		const id = d[0];
@@ -1062,7 +1066,6 @@ export function xlsData2Json(name: string, data: any[]): dataRt {
 		// console.log()
 		// if (!parseInt(id, 10)) continue;
 		if (id === 'Desc' || id === 'desc') {
-			desc = data[i];
 			continue;
 		}
 		if (id === 'Func') {
@@ -1075,7 +1078,9 @@ export function xlsData2Json(name: string, data: any[]): dataRt {
 		output.push(`"${id}" : {`);
 
 		let tempgroup = [];
-		for (let j = 0; j < d.length; j++) {
+		const columnCount = Math.max(d.length, ...Array.from(formattedColumns.keys(), col => col + 1));
+		for (let j = 0; j < columnCount; j++) {
+			const format = formattedColumns.get(j);
 			let g = group[j];
 			if (g === ']') g = '],';
 			if (g === '}') g = '},';
@@ -1087,24 +1092,26 @@ export function xlsData2Json(name: string, data: any[]): dataRt {
 				tempgroup.push(g);
 			}
 
-			if (d[j] != undefined && d[j] !== '') {
+			if ((d[j] != undefined && d[j] !== '') || format === '|') {
 				let s = d[j];
 				// if (english[j] === 'task_makefriends') {
 				// 	console.log(english[j],s,format_string(s),'('+s+')');
 				// }
-				if (formattedColumns.has(j)) {
+				if (format === '{}' || format === '[]') {
 					s = JSON.stringify(typeof s === 'string' ? JSON5.parse(s) : s);
-				} else if (desc[j] === 'cn' || group[j] === 'cn') {
+				} else if (format === 'cn' || group[j] === 'cn') {
 					s = format_cn(s);
 				}
-				else if (group[j] === '|' || desc[j] === '|') {
+				else if (group[j] === '|' || format === '|') {
 					// console.log(s);
-					if (typeof s === 'string') {
+					if (s === undefined || s === null || s === '') {
+						s = '[]';
+					} else if (typeof s === 'string') {
 						const out = s.split('|');
 						s = JSON.stringify(out);
 					}
 					// } else if (group[j] === 'color' ) {
-				} else if (group[j] === '#' || desc[j] === '#') {
+				} else if (group[j] === '#' || format === '#') {
 					// console.log(s);
 					if (typeof s === 'string') {
 						s = formatCapter(s);

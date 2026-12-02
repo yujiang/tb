@@ -51,6 +51,8 @@ export interface SelectParam {
 
 // 显示属性, 需要注入
 export interface FightDisplay {
+	/** 单位显示名称，由宿主提供，初始化时传给客户端；不要求关联表格行。 */
+	name: string;
 	/** 客户端人物描述表xlsCharacter的数字编号，省略无特征，0有效；只用于展示。 */
 	character?: number;
 	/** 当前使用的兵器显示名；省略无专属名称，MUD的$w读取此字段，不参与兵器属性计算。 */
@@ -65,8 +67,6 @@ export interface FightDisplay {
 
 	/** 原始数据或模板ID，FightUnit构造时填入，0有效；与战斗uid不同，随完整单位数据同步客户端。 */
 	dataId?: number;
-	/** 单位显示名称，由宿主提供，初始化时传给客户端。 */
-	name: string;
 }
 
 /** 宿主构造或模板输入允许省略三类武学编号；运行时展示数据统一补0。 */
@@ -146,4 +146,16 @@ export interface SkillCost {
 	sp?: number;
 	/** 集气点数费用，非负有限数；省略/0不扣，玩家/召唤物允许刚好用完，怪物不耗资源；全局jiqi关闭时忽略校验及扣费、不发消息。 */
 	jp?: number;
+}
+
+// 基类， 数据 xls 都必须有id,name,desc,tags 从 XlsData 派生
+export interface XlsData {
+	/** 表格行编号，必填非负安全整数；不是运行单位UID，各表对0的查询约定见对应字典。 */
+	id: number;
+	/** 配置名称，必填字符串，可为空；用于编辑或展示，具体用途由对应表决定。 */
+	name: string;
+	/** 可选说明文本，空白或省略表示无说明，不参与战斗结算。 */
+	desc?: string;
+	/** 可选分类标签数组，空白或省略等同无标签；用于数据筛选，不控制固定程序行为。 */
+	tags?: string[];
 }

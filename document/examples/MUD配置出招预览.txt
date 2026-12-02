@@ -1,4 +1,4 @@
-fmud 战斗361 队伍354 vs 352 seed=0 global=371 const=381 loopType=pc [自动]
+fmud 战斗361 队伍354 vs 352 seed=0 global=1 const=381 loopType=pc [自动]
 战斗 #361 开始
 攻击方：刀客（#0）、灵狼（#1）。
 刀客（#0）反手抽出雁翎刀，横刃胸前，沉声道：来吧！

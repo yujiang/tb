@@ -1,7 +1,8 @@
 {
-  "371": {
-    "id": 371,
+  "1": {
+    "id": 1,
     "name": "PC测试",
+    "tags": [],
     "maxTurn": 30,
     "waitInputSec": 30,
     "duiwei": false,
@@ -16,9 +17,10 @@
     "defaultProtectSkill": 199,
     "defaultFBackSkill": 193
   },
-  "372": {
-    "id": 372,
+  "2": {
+    "id": 2,
     "name": "西游测试",
+    "tags": [],
     "maxTurn": 50,
     "waitInputSec": 30,
     "duiwei": false,
@@ -33,9 +35,10 @@
     "defaultProtectSkill": 199,
     "defaultFBackSkill": 193
   },
-  "373": {
-    "id": 373,
+  "3": {
+    "id": 3,
     "name": "烟雨测试",
+    "tags": [],
     "maxTurn": 50,
     "waitInputSec": 30,
     "duiwei": true,

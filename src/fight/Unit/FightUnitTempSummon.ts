@@ -14,7 +14,7 @@ export class FightUnitTempSummon extends FightUnitSummon {
 		passiveSkills: IdLevelArray = [],
 	) {
 		super(id, attr, display, passiveSkills);
-		this.setAI({ id: 0, type: 'ownerAttack' });
+		this.setAI({ id: 0, name: '跟随主人攻击', type: 'ownerAttack' });
 	}
 
 	override canCost(cost: SkillCost) { 

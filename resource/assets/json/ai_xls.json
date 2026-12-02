@@ -2,6 +2,7 @@
   "241": {
     "id": 241,
     "name": "攻击敌方法师",
+    "tags": [],
     "type": "target",
     "skill": 101,
     "friend": false,
@@ -10,6 +11,7 @@
   "242": {
     "id": 242,
     "name": "自疗",
+    "tags": [],
     "type": "target",
     "skill": 102,
     "self": true,
@@ -19,6 +21,7 @@
   "243": {
     "id": 243,
     "name": "压制敌方输出",
+    "tags": [],
     "type": "target",
     "skill": 103,
     "contributions": "enemyHurt"

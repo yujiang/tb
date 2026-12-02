@@ -69,8 +69,8 @@ function setup() {
 	return { ...s, hurt };
 }
 function rule(lines: { hp: number; buff: [number, number] }[]) {
-	checkRuleData({ type: 'hp', lines });
-	return new FightRuleHp({ type: 'hp', lines });
+	checkRuleData({ id: 0, name: 'hp测试配置', type: 'hp', lines });
+	return new FightRuleHp({ id: 0, name: 'hp测试配置', type: 'hp', lines });
 }
 
 // 血线使用Buff表达属性和状态；切换阶段必须先强制移除旧Buff，再添加新Buff，消息及客户端同步一致。
@@ -327,7 +327,7 @@ test('HP buff: configuration and tuple copying leave the original definition ind
 		{ hp: 0.4, buff: [secondBuff, 1] },
 	];
 	const original = structuredClone(lines),
-		hp = new FightRuleHp({ type: 'hp', lines });
+		hp = new FightRuleHp({ id: 0, name: 'hp测试配置', type: 'hp', lines });
 	assert.deepEqual(lines, original);
 	lines[1].buff[0] = firstBuff;
 	s.target.addRule(hp);

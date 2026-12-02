@@ -63,7 +63,7 @@ function setup() {
 	});
 	const fight = new Fight(
 		1,
-		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
+		{ name: '测试战斗', id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		123,
 	);
 	const attacker = new FightUnitMonster(1, attributes(), { dieStay: true, name: '攻击方' });

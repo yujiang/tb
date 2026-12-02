@@ -1,4 +1,114 @@
-# 前言
+# tb — TypeScript 回合制战斗逻辑库
+
+tb（turnbase）把回合制游戏的战斗逻辑独立出来，方便在宿主项目之外开发、运行和测试。主要供作者自己的项目使用，也欢迎其他开发者按需使用和参考。
+
+本项目持续开发中，目前使用 `0.x` 版本。接口、配置和消息协议可能随实际玩法需求调整，升级前请检查版本差异并运行自己项目的测试。建议业务项目锁定具体版本。
+
+## 能力与边界
+
+- 单位与阵营、站位与选目标、技能、Buff、被动、AI、规则及胜负结算。
+- 三种回合驱动：PC 按速度逐单位等待输入；西游整轮收齐指令后行动；烟雨自动普攻并接收额外即时技能。
+- 通过配置组合费用、冷却、目标、连击、追击、反击等效果，并保留代码扩展入口。
+- 通过增量消息连接客户端状态、中文简报和 MUD 文字表现；宿主负责图形显示、动画、网络、鉴权、持久化和实际奖惩。
+- 支持带种子的随机源；相同规则版本、初始数据和指令可复现。尚未提供完整战斗快照恢复和录像接口。
+
+运行环境为 **Node.js 22 及以上**，附带 TypeScript 类型声明。当前依赖 Node 的事件、断言和定时器 API，浏览器接入需要另行适配。
+
+## 安装与接入
+
+发布到 npmjs 后，在宿主项目中安装：
+
+```powershell
+npm install --save-exact @mosnpm/tb
+```
+
+从公共包入口导入：
+
+```ts
+import { Fight, FightLoopPC, setFightGlobalData } from '@mosnpm/tb';
+
+// 宿主启动时设置共享规则。
+setFightGlobalData({ maxTurn: 100, loopType: 'pc' });
+
+// 每场只传本场配置；第三个参数是随机种子，0 也有效。
+const fight = new Fight(1, {
+	id: 1,
+	runaway: false,
+	runawayGrade: 0,
+	deathPenalty: 0,
+	winRecover: 0,
+	winReward: 0,
+}, 123);
+
+const loop = new FightLoopPC(fight);
+```
+
+上例只创建战斗与驱动，尚未启动完整战斗。接下来需要注册技能等配置、设置全局默认技能 ID、创建地图和双方阵营，再接入输入及消息回调并调用 `loop.run()`。普攻也走技能配置，不能省略默认技能注册。共享全局规则通过 `setFightGlobalData` 设置，不混入每场 `FightData`。
+
+完整流程参考仓库中的 [手写示例](https://github.com/yujiang/tb/blob/main/tests/simple/test_loop.ts) 及其 [建队辅助代码](https://github.com/yujiang/tb/blob/main/tests/simple/help.ts)。字段与接入约定见 [战斗知识库](https://github.com/yujiang/tb/blob/main/document/wiki/index.md)。npm 包提供编译产物及声明；测试、示例和游戏表格请从源码仓库获取，宿主自行提供正式配置数据。
+
+## 源码开发
+
+在源码目录中执行：
+
+```powershell
+npm ci
+npm test
+npm run example
+```
+
+`npm test` 会构建源码和测试并运行全部自动测试；`npm run example` 运行手写战斗流程。单独构建使用 `npm run build`，JavaScript、类型声明和 source map 输出到 `bin-debug/`；包入口为 `bin-debug/index.js` 和 `bin-debug/index.d.ts`。
+
+## 维护与协作
+
+开发方向以作者项目的实际需求为主，不承诺覆盖所有回合制玩法、长期保持 `0.x` 接口兼容，或及时处理每个 issue、合并每个 PR。欢迎提交带配置、操作步骤及预期结果的最小复现场景；较大的功能或架构调整建议先讨论。
+
+## 发布到 npmjs（维护者）
+
+当前包名是 `@mosnpm/tb`。发布账号必须是 `mosnpm`，或拥有 `mosnpm` 组织下相应的发布权限；若这是其他人的作用域，需先修改包名及本文安装示例。
+
+首次发布前注册并验证 npm 账号邮箱，启用双重认证（2FA），然后在项目目录登录官方 registry：
+
+```powershell
+npm login --registry=https://registry.npmjs.org/
+npm whoami --registry=https://registry.npmjs.org/
+```
+
+检查当前版本是否已存在（首次尚未发布时返回 E404 属于正常情况），并预览打包清单：
+
+```powershell
+npm view @mosnpm/tb versions --json --registry=https://registry.npmjs.org/
+npm pack --dry-run
+```
+
+确认版本号、README、许可证和文件清单后，再执行实际公开发布：
+
+```powershell
+npm publish --access public --registry=https://registry.npmjs.org/
+```
+
+`prepublishOnly` 会先执行 `npm test`，`prepack` 会重新构建；命令失败时先解决失败原因再发布。`publishConfig` 已指定官方 registry 和公开访问，配置中不再设置阻止发布的 `private: true`。`npm pack` 只生成本地压缩包，`npm publish` 才会上传。
+
+后续发布必须使用未发布过的新版本号，不能覆盖同名同版本。例如修复后发布 `0.1.1`：
+
+```powershell
+npm version patch --no-git-tag-version
+npm publish --access public --registry=https://registry.npmjs.org/
+```
+
+`npm version` 更新 `package.json` 和锁文件；自行检查并提交版本改动。`0.x` 阶段不兼容的接口变化建议递增次版本并说明迁移方式。发布步骤参考 [npm 官方作用域公开包指南](https://docs.npmjs.com/creating-and-publishing-scoped-public-packages/)，认证要求见 [npm 双重认证说明](https://docs.npmjs.com/about-two-factor-authentication/)。
+
+## 许可证
+
+采用 [MIT License](./LICENSE)。允许使用、修改、分发和商用，须保留版权与许可声明；软件按原样提供，不附带担保。
+
+---
+
+# 开发背景与技术记录
+
+以下保留项目的开发背景及详细实现记录。早期设想不代表已完成能力，当前行为以源码、可运行测试和对应实现说明为准。
+
+## 前言
 
 tb = turnbase 回合制
 做了十多年的回合制游戏， 战斗最耗费时间，不仅是开发还是测试。
@@ -406,7 +516,7 @@ const accepted = await loop.onInput(unitId, {
 
 每个 `FightUnitMonster` 只有一个 `ai: FightAI`，负责通过 `waitInput(unit, turn, ctx)` 根据场面选择本次普通行动。返回 undefined 时回退普攻；赋值替换 AI 会解绑旧监听，但不会移除规则。AI 可继承公共的监听、生命周期和属性修正能力，不能通过 `addRule` 混入规则列表。
 
-`FightAITarget({ type: "target", career: "医生", pos: "back" })` 默认优先普攻敌方存活的后排医生（`attr.career === "医生"`），多个候选通过战斗随机源选一个，只有一个时不抽样；没有候选或没有地图则沿用默认选目标。后排由 `FightMap.isBackRow(pos)` 统一判断：内部坐标 y 从 0 开始，策划行号为 y+1，行号大于 `ceil(ny/2)` 属于后排，即 3×3 第 3 排、5×5 第 4、5 排，矩形地图按高度 ny 计算。嘲讽仍在执行时覆盖原始目标。可直接赋值 `monster.ai = new FightAITarget({ type: "target", career: "医生", pos: "back" })`，也可统一通过怪物模板的 `ai: { type: "target", career: "医生", pos: "back" }` 装配。
+`FightAITarget({ id: 0, name: "目标AI", type: "target", career: "医生", pos: "back" })` 默认优先普攻敌方存活的后排医生（`attr.career === "医生"`），多个候选通过战斗随机源选一个，只有一个时不抽样；没有候选或没有地图则沿用默认选目标。后排由 `FightMap.isBackRow(pos)` 统一判断：内部坐标 y 从 0 开始，策划行号为 y+1，行号大于 `ceil(ny/2)` 属于后排，即 3×3 第 3 排、5×5 第 4、5 排，矩形地图按高度 ny 计算。嘲讽仍在执行时覆盖原始目标。可直接赋值 `monster.ai = new FightAITarget({ id: 0, name: "目标AI", type: "target", career: "医生", pos: "back" })`，也可统一通过怪物模板的 `ai: { id: 0, name: "目标AI", type: "target", career: "医生", pos: "back" }` 装配。
 
 多个固定行为放进 `rules`，使用 `addRule(rule, prior = 0)`、`removeRule(rule)` 管理，`rules` 返回列表副本。规则按 prior 从小到大、同优先级按添加顺序执行，彼此不争抢输入。没有 AI 但有规则时普通行动为普攻；两者都没有时沿用 `inputSkill → 技能首项 → 普攻`。原 `FightAIHp/FightAITurn/FightAIHurt`、`addAI/removeAI/ais` 已分别改名为 `FightRuleHp/FightRuleTurn/FightRuleHurt`、`addRule/removeRule/rules`。
 
@@ -416,10 +526,10 @@ const accepted = await loop.onInput(unitId, {
 
 ```ts
 // Boss 狂暴：用新配置创建一套规则，不再保留旧规则的计数。
-boss.setAI({ type: "target", career: "医生", pos: "back" });
+boss.setAI({ id: 0, name: "目标AI", type: "target", career: "医生", pos: "back" });
 boss.setRules([
-    { type: "turn", everyTurn: 1, skill: rageSkillId },
-    { type: "hurt", everyHurt: 2 },
+    { id: 0, name: "回合规则", type: "turn", everyTurn: 1, skill: rageSkillId },
+    { id: 0, name: "受伤规则", type: "hurt", everyHurt: 2 },
 ]);
 // boss.clearRules(); // 清空规则，已插入行动保留
 // boss.setAI();      // 移除 AI，不影响规则
@@ -427,18 +537,18 @@ boss.setRules([
 
 | 规则 | 配置 | 行为 |
 | --- | --- | --- |
-| 血轴 `FightRuleHp` | `{ type: "hp", lines: [...] }` | 每条血线每场一次，先移除旧阶段Buff再添加新Buff；回血不回退，新战斗重置 |
-| 回合轴 `FightRuleTurn` | `{ type: "turn", everyTurn: 3, skill: skillId, pos?, speedRate? }` | 第 3、6、9…全局回合插入独立技能行动，保留普通行动；有pos按位置，否则按当前速度×speedRate（缺省1）排序 |
-| 受伤轴 `FightRuleHurt` | `{ type: "hurt", everyHurt: 3, skill?: skillId }` | 每三次有效直接受伤后，完整 action 结束时朝刚才的攻击者发动一次即时新攻击，保持不进入行动条 |
+| 血轴 `FightRuleHp` | `{ id: 0, name: "血轴规则", type: "hp", lines: [...] }` | 每条血线每场一次，先移除旧阶段Buff再添加新Buff；回血不回退，新战斗重置 |
+| 回合轴 `FightRuleTurn` | `{ id: 0, name: "回合规则", type: "turn", everyTurn: 3, skill: skillId, pos?, speedRate? }` | 第 3、6、9…全局回合插入独立技能行动，保留普通行动；有pos按位置，否则按当前速度×speedRate（缺省1）排序 |
+| 受伤轴 `FightRuleHurt` | `{ id: 0, name: "受伤规则", type: "hurt", everyHurt: 3, skill?: skillId }` | 每三次有效直接受伤后，完整 action 结束时朝刚才的攻击者发动一次即时新攻击，保持不进入行动条 |
 
 ```ts
 monster.ai = new MyFightAI(); // 可选：仅负责普通行动决策
-monster.addRule(new FightRuleHp({ type: "hp", lines: [
+monster.addRule(new FightRuleHp({ id: 0, name: "血轴规则", type: "hp", lines: [
     { hp: 0.7, buff: [2101, 1] },
     { hp: 0.4, buff: [2102, 1] },
 ] }));
-monster.addRule(new FightRuleTurn({ type: "turn", everyTurn: 3, skill: skillId, pos: InsertActionPos.first }));
-monster.addRule(new FightRuleHurt({ type: "hurt", everyHurt: 3 }));
+monster.addRule(new FightRuleTurn({ id: 0, name: "回合规则", type: "turn", everyTurn: 3, skill: skillId, pos: InsertActionPos.first }));
+monster.addRule(new FightRuleHurt({ id: 0, name: "受伤规则", type: "hurt", everyHurt: 3 }));
 ```
 
 血轴配置改为`{ hp, buff: [BuffID, 等级] }`，Buff需先注册，ID为正安全整数，等级为非负安全整数，0级有效。血线配置按hp严格递减填写，不做运行时排序；切换时先强制移除本规则上一阶段的Buff（不受notRemove/power限制），再添加新Buff；同ID也先移除旧实例再添加新等级。一次跨多条血线直接进入当前血量对应的最深阶段，只添加该阶段Buff；跳过的阶段不添加、不移除，也不发送阶段消息，不再累计attackRate。属性、状态、持续时间、死亡保留等全部由Buff配置；仍监听真实hp变化，因此保护分担和生命费用也会触发。回血不回退阶段，Buff到期/驱散后不会重过旧血线补加；需要复活后保留效果时配置dieNotRemove。阶段Buff走公共增删、属性重算和客户端消息，不修改attrOri。受伤轴只累计实际扣血的 `source: "skill"` 直接攻击，受伤时禁止 `attack` 就不计次；Buff、反伤、反射、分担和零伤害不计。达到次数后在完整 action 结束时复查双方存活、阵营、休息和禁止攻击。默认使用装配普攻，指定技能需已学，按普通技能规则校验和执行费用、冷却；填表省略费用和冷却则不消耗。受伤规则不走 fback，也不推进 inputTurn。即时新攻击可触发对方受伤规则，共享原反应上限。血轴表现消息改为`['aiHp', uid, hp血线, BuffID, 等级]`；Buff增删消息严格先removeBuff再addBuff。受伤规则aiAttack消息不变。
@@ -463,7 +573,7 @@ monster.addRule(new FightRuleHurt({ type: "hurt", everyHurt: 3 }));
 
 `MonsterData` 保存怪物模板：`id/name/character`、`attr: FightAttr`、`skills/passiveSkills`、`attackSkill/fbackSkill/supportSkill/ultimateSkill/inputSkill`、单个 `ai: AIData` 和 `rules: RuleData[]`。`CreateMonsterSide` 一次完成 AI、规则及被动装配，不要求宿主生成后再逐只绑定。模板不保存战斗 `uid` 或站位。同一模板 ID 可以反复生成，运行单位用 `monsterId` 保留来源 ID。属性既可提供 FightAttr 实例，也可由表加载为同结构的 JSON 对象，生成时恢复为 FightAttr 并深拷贝。
 
-`AIData` 使用平铺字段 `type/skill/self/contributions/friend/career/pos/cond/condData`，工厂内置 `target`（FightAITarget）与 `ownerAttack`（FightAIOwnerAttack，跟随宠物主人的当前/上次攻击目标）。旧cond类型合并为target配置：`self: true, cond: "hpLow", condData: 0.5, skill: healId`。条件先判断；不配置cond时直接选人，self优先于贡献和职业/站位筛选；技能省略使用普攻。条件可以和任意选人策略组合，参数通过condData提供，不再使用custom/getCustom。完整字段见[怪物与行为字典](document/wiki/怪物与行为.md)。`RuleData` 使用一个平铺结构：`type: string` 加可选的 `prior/lines/everyTurn/everyHurt/skill/pos/nextTurn/speedRate/shieldAdd`，便于XLS固定列，各规则按类型校验和读取适用字段。支持 `{ type: "hp", lines, prior? }`、`{ type: "turn", everyTurn, skill, pos?, nextTurn?, speedRate?, prior? }`、`{ type: "hurt", everyHurt, skill?, prior? }`，由 `createRule` 创建多条规则。每只怪物的 AI、Rule 均为独立实例。具体类创建集中在 `AI/AIFactory.ts` 和 `Rules/RuleFactory.ts`，与 Buff 工厂一致；可从 `FightAI`/`FightRule` 模块导入 `createAI`/`createRule`，原 `AIDatas`/`RuleDatas` 导入路径及包入口继续可用，数据类型使用 `import type`。技能用 `[id, level]` 明确学习，AI、Rule 或装配不会自动学习技能。生成顺序为属性/显示、学习技能、初始化被动、显式装配、绑定规则与 AI；显式装配包括 0 会覆盖被动，省略则保留被动装配。初始生命为 0 时生成死亡单位并执行普通死亡清理。
+`AIData` 使用平铺字段 `type/skill/self/contributions/friend/career/pos/cond/condData`，工厂内置 `target`（FightAITarget）与 `ownerAttack`（FightAIOwnerAttack，跟随宠物主人的当前/上次攻击目标）。旧cond类型合并为target配置：`self: true, cond: "hpLow", condData: 0.5, skill: healId`。条件先判断；不配置cond时直接选人，self优先于贡献和职业/站位筛选；技能省略使用普攻。条件可以和任意选人策略组合，参数通过condData提供，不再使用custom/getCustom。完整字段见[怪物与行为字典](document/wiki/怪物与行为.md)。`RuleData` 使用一个平铺结构：`type: string` 加可选的 `prior/lines/everyTurn/everyHurt/skill/pos/nextTurn/speedRate/shieldAdd`，便于XLS固定列，各规则按类型校验和读取适用字段。支持 `{ id: 0, name: "血轴规则", type: "hp", lines, prior? }`、`{ id: 0, name: "回合规则", type: "turn", everyTurn, skill, pos?, nextTurn?, speedRate?, prior? }`、`{ id: 0, name: "受伤规则", type: "hurt", everyHurt, skill?, prior? }`，由 `createRule` 创建多条规则。每只怪物的 AI、Rule 均为独立实例。具体类创建集中在 `AI/AIFactory.ts` 和 `Rules/RuleFactory.ts`，与 Buff 工厂一致；可从 `FightAI`/`FightRule` 模块导入 `createAI`/`createRule`，原 `AIDatas`/`RuleDatas` 导入路径及包入口继续可用，数据类型使用 `import type`。技能用 `[id, level]` 明确学习，AI、Rule 或装配不会自动学习技能。生成顺序为属性/显示、学习技能、初始化被动、显式装配、绑定规则与 AI；显式装配包括 0 会覆盖被动，省略则保留被动装配。初始生命为 0 时生成死亡单位并执行普通死亡清理。
 
 阵型独立使用 `ZhenData { id, pos: number[] }`，通过 `initZhens()` 注册。生成时传阵型 ID `zhen`，由 `getZhenPos(zhen)` 查位置，`unitAttrs[i]` 对应位置数组第 i 项；函数返回副本。模板不承载阵型，玩家的阵型加成可由宿主基于同一个阵型 ID 扩展，怪物生成当前只消费站位。
 
@@ -473,11 +583,11 @@ initMonsters([{
     id: 101, name: "山贼", character: 11, attr: monsterAttr,
     skills: [[101, 2], [102, 1]], attackSkill: 101,
     passiveSkills: [[201, 1]],
-    ai: { type: "target", career: "医生", pos: "back" },
+    ai: { id: 0, name: "目标AI", type: "target", career: "医生", pos: "back" },
     rules: [
-        { type: "hp", lines: [{ hp: 0.7, buff: [2101, 1] }] },
-        { type: "turn", everyTurn: 3, skill: 102 },
-        { type: "hurt", everyHurt: 3 },
+        { id: 0, name: "血轴规则", type: "hp", lines: [{ hp: 0.7, buff: [2101, 1] }] },
+        { id: 0, name: "回合规则", type: "turn", everyTurn: 3, skill: 102 },
+        { id: 0, name: "受伤规则", type: "hurt", everyHurt: 3 },
     ],
 }]);
 initZhens([{ id: 1, pos: [4, 2, 0] }]);
@@ -494,7 +604,7 @@ fight.createSide(playerSide, monsters);
 
 怪物的弱点初始对客户端隐藏。有效命中时，只同步本次匹配的五行和兵器弱点。每项首次揭示发送 `["weakness", uid, "prop" 或 "weapon", 枚举值]`，客户端单位用 `revealedWeakProp` 和 `revealedWeakWeapon` 保存已揭示的弱点。命中弱点即可揭示，即使盾还没破。观察技能配置 `func: "observe"` 和 `sel: { target: TargetSelectEnum.enemy }`，成功施放时发送 `["weaknessAll", uid, 五行弱点数组, 兵器弱点数组]`，客户端用完整列表刷新目标弱点；没有弱点时使用空数组。观察不扣血或扣盾。
 
-Boss 可配置 `{ type: 'shieldAdd', shieldAdd: 3 }`。初始盾为 3 层时，每次破盾当前盾归零，下回合回满依次为 6、9、12 层。`shieldAdd` 为必填的正安全整数，上限按初始盾层数 + shieldAdd × 破盾次数计算，随破盾消息同步。
+Boss 可配置 `{ id: 0, name: '破盾成长规则', type: 'shieldAdd', shieldAdd: 3 }`。初始盾为 3 层时，每次破盾当前盾归零，下回合回满依次为 6、9、12 层。`shieldAdd` 为必填的正安全整数，上限按初始盾层数 + shieldAdd × 破盾次数计算，随破盾消息同步。
 
 破盾通过单位上下文事件 `break(unit, ctx, attacker, allBroken)` 发布，也会传给普通单位监听和战斗全局监听。盾从正数降到 0 时，先加入 `shield` 消息再发事件，随后继续本次伤害结算；已破盾、回盾、未命中或取消的伤害均不重复触发。`allBroken` 保存事件瞬间本阵营是否全体破盾，后续 Buff 立即回盾也不会抹掉这个事实。Buff 可以用 `event: "break"` 按现有次数规则消耗、到期解绑；派生 Buff 通过 `onEvent()` 实现破盾效果，`onContex()` 的优先级规则保持不变。全体破盾大招改为监听这个事件，不增加网络消息。
 
@@ -641,10 +751,10 @@ initSkills([
 ]);
 monster.addSkill(351, 1);
 monster.addSkill(352, 1);
-monster.setAI({ type: "target", contributions: "unitHurt", skill: 351 }); // 最高有效仇恨＋物理致死
-// monster.setAI({ type: "target", contributions: "enemyHeal", skill: 352 }); // 最高有效治疗贡献＋魔法致死
-// monster.setAI({ type: "target", career: "医生", pos: "back", skill: 351 }); // 后排医生＋物理致死
-// monster.setAI({ type: "target", contributions: "unitHurt" }); // 同一选人方法也能用普攻
+monster.setAI({ id: 0, name: "目标AI", type: "target", contributions: "unitHurt", skill: 351 }); // 最高有效仇恨＋物理致死
+// monster.setAI({ id: 0, name: "目标AI", type: "target", contributions: "enemyHeal", skill: 352 }); // 最高有效治疗贡献＋魔法致死
+// monster.setAI({ id: 0, name: "目标AI", type: "target", career: "医生", pos: "back", skill: 351 }); // 后排医生＋物理致死
+// monster.setAI({ id: 0, name: "目标AI", type: "target", contributions: "unitHurt" }); // 同一选人方法也能用普攻
 const contributions = fight.getSide(monster.side).getContributions(); // [{ uid, hurt, heal }]
 ```
 
@@ -671,12 +781,12 @@ extraAction: [[0.5, 0]], // 原行动＋一个半速行动位，每回合两次�
 
 ```ts
 monster.addSkill(healSkillId, 1); // 已注册的单体heal技能，目标为self或friend
-monster.setAI({ type: "target", self: true, cond: "hpLow", condData: 0.5, skill: healSkillId });
+monster.setAI({ id: 0, name: "目标AI", type: "target", self: true, cond: "hpLow", condData: 0.5, skill: healSkillId });
 ```
 
 上述 `FightAITarget` 配置在血量严格低于50%时尝试给自己治疗；也可以配置其他合法的自身技能。条件不满足时返回undefined，沿用默认普攻。技能未学会、冷却中、禁疗或当前状态不允许施放时也不强行自疗。每次出手重新判断，包含extraAction触发的AI决策；治疗仍复用公共目标检查和技能结算。
 
-AI和Rule与Buff一样接收完整xls：`new FightAITarget(aiData)`、`new FightRuleHp(ruleData)`、`new FightRuleTurn(ruleData)`、`new FightRuleHurt(ruleData)`。工厂原样传入配置，FightBehavior保存protected xls，通过`getXls()`读取；AI使用`getXls().condData`，各规则使用对应的显式字段。FightAI是抽象基类：代码扩展传完整配置给`super(aiData)`，实现`findTarget(unit, turn, skill)`即可复用`waitInput`中的技能选择、指令生成与公共预检；未选中返回undefined。Rule仍可无参创建，默认`{ type: "custom" }`不代表工厂注册了custom类型。
+AI和Rule与Buff一样接收完整xls：`new FightAITarget(aiData)`、`new FightRuleHp(ruleData)`、`new FightRuleTurn(ruleData)`、`new FightRuleHurt(ruleData)`。工厂原样传入配置，FightBehavior保存protected xls，通过`getXls()`读取；AI使用`getXls().condData`，各规则使用对应的显式字段。FightAI是抽象基类：代码扩展传完整配置给`super(aiData)`，实现`findTarget(unit, turn, skill)`即可复用`waitInput`中的技能选择、指令生成与公共预检；未选中返回undefined。Rule仍可无参创建，默认`{ id: 0, name: "自定义规则", type: "custom" }`不代表工厂注册了custom类型。
 
 `FightRule` 和 `FightAI` 同级继承公共 `FightBehavior`。公共层负责xls配置访问、单位绑定、监听注册/清理、初始化、属性修正和回合钩子；具体规则继承FightRule，普通行动决策继承FightAI。AI不再是FightRule，规则列表仍拒绝AI实例；具体类、工厂和配置写法保持不变。包入口导出FightBehavior，代码派生AI/Rule的默认super()用法继续可用。
 
@@ -717,11 +827,11 @@ npm run fmud -- 361 354 352 0
 
 参数依次为fight表ID、攻方side表ID、守方side表ID、可选种子（默认0）。最多一边是user队，另一边必须是monster；双方monster则自动打完，不等待指令或绘制确认。双方user会被拒绝。只有user队的玩家和出战宠物等待输入，怪物沿用AI和规则。
 
-`fight_global.loopType` 使用 `pc | yanyu | west`，字段大小写固定为loopType。`.env`的FMUD_GLOBAL_ID选择预设：371为pc逐单位输入，372为west整轮收齐指令后执行，373为yanyu自动普攻与即时技能。fmud通过`createFightLoop(fight)`创建实际对应的循环；共享配置未设置loopType时默认pc。烟雨不等待普通行动输入，即时技能格式为 `单位UID s 技能ID [目标UID]`，例如 `0 s 101 2`；输入skills可查看可控单位技能。自动普攻和文字输出期间仍可提交指令。
+`fight_global.loopType` 使用 `pc | yanyu | west`，字段大小写固定为loopType。`.env`的FMUD_GLOBAL_ID选择预设：1为pc逐单位输入，2为west整轮收齐指令后执行，3为yanyu自动普攻与即时技能。fmud通过`createFightLoop(fight)`创建实际对应的循环；共享配置未设置loopType时默认pc。烟雨不等待普通行动输入，即时技能格式为 `单位UID s 技能ID [目标UID]`，例如 `0 s 101 2`；输入skills可查看可控单位技能。自动普攻和文字输出期间仍可提交指令。
 
 初次试玩可用354单人冒险队：只有刀客一名玩家，自动带出战宠物灵狼；原351三人队保留。
 
-`.env` 配置 `FMUD_GLOBAL_ID=371`、`FMUD_CONST_ID=381` 和 `FMUD_DATA_DIR=resource/assets/json`，分别选择共享规则、常量预设和JSON目录；`FMUD_LINE_MS=200` 只控制FightMud战斗描写的逐行间隔，单位毫秒，非负安全整数，0表示不延迟。战况、技能列表、帮助和提示不按行延时。示例见 [.env.example](.env.example)。无.env时使用这些默认值。进程环境变量覆盖.env，`--data`可覆盖JSON目录，`--env 文件`选择另一份配置；.env中的相对数据路径按该文件所在目录解析。不会把全局字段写回单场FightData。
+`.env` 配置 `FMUD_GLOBAL_ID=1`、`FMUD_CONST_ID=381` 和 `FMUD_DATA_DIR=resource/assets/json`，分别选择共享规则、常量预设和JSON目录；`FMUD_LINE_MS=200` 只控制FightMud战斗描写的逐行间隔，单位毫秒，非负安全整数，0表示不延迟。战况、技能列表、帮助和提示不按行延时。示例见 [.env.example](.env.example)。无.env时使用这些默认值。进程环境变量覆盖.env，`--data`可覆盖JSON目录，`--env 文件`选择另一份配置；.env中的相对数据路径按该文件所在目录解析。不会把全局字段写回单场FightData。
 
 | 指令 | 行为 |
 | --- | --- |
@@ -808,3 +918,5 @@ fmud 战况面板（含 `show` 查询）同时渲染本回合与下回合行动�
 `CreatePlayerSide(playerData, () => fight.random())` 创建玩家、自己的出战战士和出战宠物。`playerData.attr` 使用 `PlayerUnitData`（继承 `MonsterData`），其中 `attr` 是完整 `FightAttr`，`id` 是宿主原数据UID，保存在unit.dataId和display.dataId，战斗uid由FightUnit另行分配；不查询XLS单位模板。
 
 `CreateTeamSide({ players, zhen, zhenPos }, () => fight.random())` 使用整队独立的阵法，每人仅带自己的出战宠物，保留备用宠物，忽略各人的单人战士配置。两种入口复制宿主快照，复用单位装配、阵法和宠物选位规则，并通过现有战斗循环同步客户端。不同玩家或类型可以有相同来源ID，同一玩家的单个宠物/战士库存中数据ID不能重复。字段及默认值见[玩家与团队组队](document/wiki/玩家组队.md)。
+
+所有.xlsx配置表的前四列固定为`id、name、desc、tags`，表格行统一继承`XlsData`。id/name必填，desc可空白；每张表都有Format行，tags格式填`|`，数据写成`增益|特殊`，无标签留空导出`[]`。代码和JSON中的tags仍为字符串数组。Desc只保存说明，转换标记放在Format；`formation.xlsx`的原有`Id/Name/Desc`也已改为小写。`FightDisplay`保留运行时展示职责，直接构造单位不要求表格元数据，武学编号仍允许省略。详见[配置公共字段](document/wiki/配置总览.md)。

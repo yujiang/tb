@@ -211,7 +211,7 @@ test('parry fback: exported example equips parry and restores default counter af
 	assert.equal(tables.monster[304].parrySkill, 160);
 	const oldGlobal = { ...getFightGlobalData() };
 	t.after(() => setFightGlobalData(oldGlobal));
-	setFightGlobalData(tables.fight_global[371]);
+	setFightGlobalData(tables.fight_global[1]);
 	const fight = new Fight(361, tables.fight[361], 0);
 	fight.random = () => 0;
 	initFightXls(

@@ -49,6 +49,8 @@ function setup() {
 test('rule data: a single flat row schema configures all rule types', () => {
 	const s = setup();
 	const rows: RuleData[] = ['hp', 'turn', 'hurt'].map((type) => ({
+		id: 0,
+		name: `${type}测试规则`,
 		type,
 		prior: 1,
 		lines: [{ hp: 0.5, buff: hpBuff(0.2) }],
@@ -93,15 +95,15 @@ test('rule replacement: a new phase replaces all rules and recalculates attribut
 		ai = new EmptyAI();
 	s.target.setAI(ai);
 	s.setRules([
-		{ type: 'hp', lines: [{ hp: 0.7, buff: hpBuff(0.2) }] },
-		{ type: 'hurt', everyHurt: 5 },
+		{ id: 0, name: 'hp测试配置', type: 'hp', lines: [{ hp: 0.7, buff: hpBuff(0.2) }] },
+		{ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 5 },
 	]);
 	const old = s.target.rules;
 	s.hurt(400);
 	assert.equal(s.target.attr.magic.base.attack, 120);
 	const phase: RuleData[] = [
-		{ type: 'hp', lines: [{ hp: 0.8, buff: hpBuff(0.5) }], prior: 10 },
-		{ type: 'hurt', everyHurt: 3, prior: -1 },
+		{ id: 0, name: 'hp测试配置', type: 'hp', lines: [{ hp: 0.8, buff: hpBuff(0.5) }], prior: 10 },
+		{ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 3, prior: -1 },
 	];
 	const original = structuredClone(phase);
 	s.setRules(phase);
@@ -125,7 +127,7 @@ test('rule replacement: a new phase replaces all rules and recalculates attribut
 // 重用规则实例时保留计数与血线阶段，不因整组设置而重复绑定或重置。
 test('rule replacement: retained instances preserve phase and listeners', () => {
 	const s = setup(),
-		hp = new FightRuleHp({ type: 'hp', lines: [{ hp: 0.7, buff: hpBuff(0.3) }] });
+		hp = new FightRuleHp({ id: 0, name: 'hp测试配置', type: 'hp', lines: [{ hp: 0.7, buff: hpBuff(0.3) }] });
 	s.setRules([hp]);
 	s.hurt(400);
 	const healed = initFightContex(s.fight);
@@ -141,15 +143,15 @@ test('rule replacement: retained instances preserve phase and listeners', () => 
 // 新配置非法或包含重复实例时不拆掉旧规则，也不泄漏新监听。
 test('rule replacement: invalid definitions leave the original rules intact', () => {
 	const s = setup(),
-		hp = new FightRuleHp({ type: 'hp', lines: [{ hp: 0.8, buff: hpBuff(0.2) }] });
+		hp = new FightRuleHp({ id: 0, name: 'hp测试配置', type: 'hp', lines: [{ hp: 0.8, buff: hpBuff(0.2) }] });
 	s.setRules([hp]);
-	assert.throws(() => s.setRules([{ type: 'hurt', everyHurt: 0 }]), /positive/);
-	assert.throws(() => s.setRules([{ type: 'hurt', everyHurt: 2, prior: NaN }]), /finite/);
-	assert.throws(() => s.setRules([{ type: 'hp' }]), /lines.*array/);
-	assert.throws(() => s.setRules([{ type: 'turn', skill: chainIds.first }]), /positive/);
-	assert.throws(() => s.setRules([{ type: 'turn', everyTurn: 1 }]), /positive/);
-	assert.throws(() => s.setRules([{ type: 'hurt' }]), /positive/);
-	assert.throws(() => s.setRules([{ type: 'unregistered' }]), /Unknown rule type/);
+	assert.throws(() => s.setRules([{ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 0 }]), /positive/);
+	assert.throws(() => s.setRules([{ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 2, prior: NaN }]), /finite/);
+	assert.throws(() => s.setRules([{ id: 0, name: 'hp测试配置', type: 'hp' }]), /lines.*array/);
+	assert.throws(() => s.setRules([{ id: 0, name: 'turn测试配置', type: 'turn', skill: chainIds.first }]), /positive/);
+	assert.throws(() => s.setRules([{ id: 0, name: 'turn测试配置', type: 'turn', everyTurn: 1 }]), /positive/);
+	assert.throws(() => s.setRules([{ id: 0, name: 'hurt测试配置', type: 'hurt' }]), /positive/);
+	assert.throws(() => s.setRules([{ id: 0, name: 'unregistered测试配置', type: 'unregistered' }]), /Unknown rule type/);
 	assert.throws(() => s.setRules([hp, hp]), /duplicate/);
 	assert.throws(() => s.setRules([new EmptyAI() as never]), /AI/);
 	assert.deepEqual(s.target.rules, [hp]);
@@ -160,11 +162,11 @@ test('rule replacement: invalid definitions leave the original rules intact', ()
 // 新列表中后面的实例属于别的单位时，回滚前面已绑定的新规则，旧规则继续生效。
 test('rule replacement: a foreign instance rolls back newly bound rules', () => {
 	const s = setup(),
-		old = new FightRuleHp({ type: 'hp', lines: [{ hp: 0.8, buff: hpBuff(0.2) }] });
+		old = new FightRuleHp({ id: 0, name: 'hp测试配置', type: 'hp', lines: [{ hp: 0.8, buff: hpBuff(0.2) }] });
 	s.setRules([old]);
-	const foreign = new FightRuleHurt({ type: 'hurt', everyHurt: 2 });
+	const foreign = new FightRuleHurt({ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 2 });
 	s.other.addRule(foreign);
-	const next = new FightRuleHurt({ type: 'hurt', everyHurt: 3 });
+	const next = new FightRuleHurt({ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 3 });
 	assert.throws(() => s.setRules([next, foreign]), /cannot be shared/);
 	assert.deepEqual(s.target.rules, [old]);
 	assert.equal(s.target.contextEmitter.listenerCount('hp'), 1);
@@ -177,7 +179,7 @@ test('rule replacement: a foreign instance rolls back newly bound rules', () => 
 // 新规则初始化中抛错时整组替换失败，清理本次新监听并保持原列表。
 test('rule replacement: initialization failures roll back the entire new set', () => {
 	const s = setup(),
-		old = new FightRuleHp({ type: 'hp', lines: [{ hp: 0.7, buff: hpBuff(0.2) }] });
+		old = new FightRuleHp({ id: 0, name: 'hp测试配置', type: 'hp', lines: [{ hp: 0.7, buff: hpBuff(0.2) }] });
 	s.setRules([old]);
 	class Broken extends FightRule {
 		protected override onAdded(unit: FightUnit) {
@@ -186,7 +188,7 @@ test('rule replacement: initialization failures roll back the entire new set', (
 		}
 	}
 	assert.throws(
-		() => s.setRules([new FightRuleHurt({ type: 'hurt', everyHurt: 2 }), new Broken()]),
+		() => s.setRules([new FightRuleHurt({ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 2 }), new Broken()]),
 		/phase setup failed/,
 	);
 	assert.deepEqual(s.target.rules, [old]);
@@ -199,8 +201,8 @@ test('rule replacement: initialization failures roll back the entire new set', (
 // AI 支持实例、数据和清空，替换失败时旧 AI 与独立规则均保留。
 test('AI replacement: configure replace and clear without changing rules', () => {
 	const s = setup();
-	s.setRules([{ type: 'hurt', everyHurt: 2 }]);
-	s.target.setAI({ id: 1, type: 'target', career: '医生', pos: 'back' });
+	s.setRules([{ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 2 }]);
+	s.target.setAI({ name: 'target测试配置', id: 1, type: 'target', career: '医生', pos: 'back' });
 	assert.ok(s.target.ai instanceof FightAITarget);
 	class DefendAI extends EmptyAI {
 		override waitInput() {
@@ -234,6 +236,7 @@ test('rule replacement: already inserted actions survive a phase switch', async 
 	s.target.addSkill(rage, 1);
 	s.setRules([
 		new FightRuleTurn({
+			id: 0, name: 'turn测试配置',
 			type: 'turn',
 			everyTurn: 1,
 			skill: chainIds.first,
@@ -245,7 +248,7 @@ test('rule replacement: already inserted actions survive a phase switch', async 
 	s.flush(before);
 	const old = s.loop.actions.find((action) => action.inserted);
 	const bar = structuredClone(s.client.actions);
-	s.setRules([{ type: 'turn', everyTurn: 1, skill: rage }]);
+	s.setRules([{ id: 0, name: 'turn测试配置', type: 'turn', everyTurn: 1, skill: rage }]);
 	assert.ok(s.loop.actions.includes(old));
 	assert.deepEqual(s.client.actions, bar);
 	const messages: fightMsg[] = [];
@@ -273,7 +276,7 @@ test('rule replacement: already inserted actions survive a phase switch', async 
 // 清空规则会终止旧受伤规则尚未执行的即时回调，不影响已经独立进入行动条的行动。
 test('rule replacement: clearing rules cancels their deferred event callbacks', () => {
 	const s = setup();
-	s.setRules([{ type: 'hurt', everyHurt: 1, skill: chainIds.first }]);
+	s.setRules([{ id: 0, name: 'hurt测试配置', type: 'hurt', everyHurt: 1, skill: chainIds.first }]);
 	s.target.onContex('hurt', (_unit, ctx) => s.target.clearRules(ctx), 1);
 	const ctx = s.hurt(100);
 	assert.ok(!ctx.msgs.some((msg) => msg[0] === 'aiAttack'));

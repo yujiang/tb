@@ -99,7 +99,7 @@ function pair(user = false, extraEnemy = false) {
 	});
 	const f = new Fight(
 		1,
-		{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
+		{ name: '测试战斗', id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 		123,
 	);
 	f.random = () => 0.5;
@@ -437,7 +437,7 @@ test('regression: seeded random sequences are reproducible and seed zero works',
 		});
 		const f = new Fight(
 			1,
-			{ id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
+			{ name: '测试战斗', id: 1, runaway: false, runawayGrade: 0, deathPenalty: 0, winRecover: 0, winReward: 0 },
 			seed,
 		);
 		return Array.from({ length: 20 }, () => f.random());

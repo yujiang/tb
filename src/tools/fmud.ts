@@ -8,6 +8,7 @@ import {
 	CreateFight,
 	FightLoopPC, FightLoopWest, FightLoopYanYu, createFightLoop, FightMud, FightClient, FightUnit, FightUnitUser, FightInput, FightCmdEnum, fightMsg,
 	initFightXls, initAllDatas, createSideByXls, createMonsterByGrade, setFightGlobalData, getBuffData,
+	formatFightResource,
 } from '../index';
 
 const projectRoot = resolve(__dirname, '../..');
@@ -152,7 +153,7 @@ function loadTables(options: FmudOptions) {
 	const env = { ...(existsSync(envPath) ? parseEnv(readFileSync(envPath, 'utf8')) : {}), ...process.env };
 	const dataDir = options.dataDir ?? resolve(dirname(envPath), env.FMUD_DATA_DIR ?? 'resource/assets/json');
 	const tables = initAllDatas(dataDir);
-	const globalId = integer(env.FMUD_GLOBAL_ID ?? '371', 'FMUD_GLOBAL_ID');
+	const globalId = integer(env.FMUD_GLOBAL_ID ?? '1', 'FMUD_GLOBAL_ID');
 	// const constId = integer(env.FMUD_CONST_ID ?? '381', 'FMUD_CONST_ID');
 	const lineMs = integer(env.FMUD_LINE_MS ?? '200', 'FMUD_LINE_MS');
 	if (!tables.fight_global[globalId]) throw new Error(`未知fight_global：${globalId}`);
@@ -227,13 +228,14 @@ export async function runFmud(args: string[], input: Readable = process.stdin, o
 		return entries.map(action => `${client.getUnitById(action.uid)?.display.name ?? '未知单位'}(#${action.uid})${action.inserted ? '[追加]' : ''}`).join(' → ') || '空';
 	};
 	const stateText = () => {
+		const resource = (value: number | undefined, max: number | undefined) => `${formatFightResource(value)}/${formatFightResource(max)}`;
 		const lines = [`\n战况 第${fight.turn}回合 地图${fight.map.nx}×${fight.map.ny}`];
 		for (const [side, units] of client.sides.entries()) {
 			lines.push(side === 0 ? '攻击方' : '防守方');
 			for (const unit of units) {
 				const p = unit.point;
 				const buffs = unit.buffs.map(buff => `${getBuffData(buff[0])?.name ?? buff[0]}`).join('、') || '无';
-				lines.push(`#${unit.uid} ${unit.display.name} (${unit.pos % fight.map.nx},${Math.floor(unit.pos / fight.map.nx)}) HP ${p.hp}/${p.hpMax} MP ${p.mp}/${p.mpMax}${p.spMax ? ` SP ${p.sp}/${p.spMax}` : ''}${p.jpMax ? ` JP ${p.jp}/${p.jpMax}` : ''}${unit.dead ? ' [死亡]' : ''} Buff:${buffs}`);
+				lines.push(`#${unit.uid} ${unit.display.name} (${unit.pos % fight.map.nx},${Math.floor(unit.pos / fight.map.nx)}) HP ${resource(p.hp, p.hpMax)} MP ${resource(p.mp, p.mpMax)}${p.spMax ? ` SP ${resource(p.sp, p.spMax)}` : ''}${p.jpMax ? ` JP ${resource(p.jp, p.jpMax)}` : ''}${unit.dead ? ' [死亡]' : ''} Buff:${buffs}`);
 			}
 		}
 		lines.push(`本回合行动条：${actionOrder(client.actions, client.sort)}`);
