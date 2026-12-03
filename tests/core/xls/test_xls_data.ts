@@ -325,6 +325,8 @@ test('xls data: examples cover implemented functions, buff classes and timing mo
 		'protect',
 		'trap',
 		'damageByUse',
+		'lianxiangxiyu',
+		'chuchukelian',
 	])
 		assert.ok(classes.has(type), type);
 	const states = new Set(Object.values(data.buff).flatMap((row) => row.status));
@@ -373,6 +375,8 @@ test('xls data: examples cover implemented functions, buff classes and timing mo
 							protect: 'BuffProtect',
 							trap: 'BuffTrap',
 							damageByUse: 'BuffDamageByUse',
+							lianxiangxiyu: 'BuffLianxiangxiyu',
+							chuchukelian: 'BuffChuchukelian',
 						} as Record<string, string>
 					)[row.class]
 				: 'FightBuff',

@@ -1,6 +1,6 @@
 // 反射：默认反射伤害给攻击者，治疗转移给随机存活敌人；自身不承受已转移的效果。
 // 所以反伤同时监听2个事件： beforeHurt, beforeHeal
-// 反射需要最先执行，prior应该最低（默认0），同时把 pending.cancelled = true，取消后续的调用链
+// 反射固定在转移阶段，同时把 pending.cancelled = true，后续效果跳过本次伤害。
 
 import { FightBuff } from '../FightBuff';
 import type {
@@ -17,8 +17,8 @@ export class BuffReflect extends FightBuff {
 	override onAdded(unit: FightUnit) {
 		this.func = this.onReflectHurt.bind(this);
 		this.healListener = this.onReflectHeal.bind(this);
-		unit.onContex('beforeHurt', this.func, this.xls.prior ?? 0);
-		unit.onContex('beforeHeal', this.healListener, this.xls.prior ?? 0);
+		this.bindContextEvent(unit, 'beforeHurt', this.func);
+		this.bindContextEvent(unit, 'beforeHeal', this.healListener);
 	}
 
 	override onRemoved(unit: FightUnit) {

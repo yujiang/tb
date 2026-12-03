@@ -19,6 +19,38 @@ export enum BuffTurnEnum {
 	afterTurn, // 全局回合后
 }
 
+/** beforeHurt结算阶段，先按阶段，再按阶段内prior，最后按注册顺序执行。 */
+export enum BuffPriorTypeEnum {
+	Transfer, // 0 转移：反射等，可取消原目标受伤。
+	Reduce, // 1 减伤：调整目标即将承受的伤害。
+	Share, // 2 分担：保护等，按减伤后的伤害拆分。
+	Survive, // 3 保命：不屈等，最后判断是否致死。
+}
+
+const beforeHurtClassTypes = new Map<string, BuffPriorTypeEnum>([
+	['reflect', BuffPriorTypeEnum.Transfer],
+	['chuchukelian', BuffPriorTypeEnum.Reduce],
+	['protect', BuffPriorTypeEnum.Share],
+	['buqu', BuffPriorTypeEnum.Survive],
+]);
+
+// 这些特殊类固定监听其他事件，配置event不会改变其实际绑定。
+const fixedOtherEventClasses = new Set(['taunt', 'trap', 'damageByUse', 'relife']);
+
+/** 内置beforeHurt特殊类固定阶段；普通扩展从配置显式取得阶段，不默认归类。 */
+export function getBuffPriorType(xls: DeepReadonly<BuffData>): BuffPriorTypeEnum | undefined {
+	return beforeHurtClassTypes.get(xls.class) ?? xls.priorType;
+}
+
+/** beforeHurt仅允许四个明确阶段，0转移有效。 */
+export function isBuffPriorType(value: unknown): value is BuffPriorTypeEnum {
+	return (
+		Number.isInteger(value) &&
+		Number(value) >= BuffPriorTypeEnum.Transfer &&
+		Number(value) <= BuffPriorTypeEnum.Survive
+	);
+}
+
 // buff 有 5种
 // 1. 状态，比如封印
 // 2. 改变属性attr， 比如增益和减益
@@ -35,8 +67,10 @@ export interface FightUnitEventMap {
 	useSkill: [ctx: FightContex, skill: FightSkill, type: SkillUseType, skillCount: number, typeCount: number];
 	/** 移动型主目标物理攻击命中前；追击/溅射/陷阱自身不发。startAttack同步提前通知出手，自动去重。 */
 	beforeAttack: [ctx: FightContex, attacker: FightUnit, skill: FightSkill, startAttack: () => void];
-	/** 扣血前，可修改pending.damage或设置cancelled；后续监听读取前序修改。 */
+	/** 扣血前，按Transfer转移、Reduce减伤、Share分担、Survive保命分阶段；可修改pending.damage或cancelled；后续读取前序修改。 */
 	beforeHurt: [ctx: FightContex, attacker: FightUnit, pending: PendingHurt];
+	/** 来源单位造成伤害前，参数为受击者；防御/盾及限伤后、受击者beforeHurt前，可修改pending；保护分担不重复发出。 */
+	beforeDamage: [ctx: FightContex, defender: FightUnit, pending: PendingHurt];
 	/** 治疗前，可修改pending.heal或设置cancelled；revive标记用于避免转移复活恢复。 */
 	beforeHeal: [ctx: FightContex, healer: FightUnit, pending: PendingHeal];
 	/** 盾从正数变0时；allBroken是此刻本阵营存活单位全破盾的快照，不是动态查询。 */
@@ -72,8 +106,10 @@ export type FightUnitContextEvent = Exclude<FightUnitEvent, FightUnitPlainEvent>
 export type BuffFuncEnum = 'poison' | 'heal';
 
 export interface BuffData extends StaticData {
-	/** 特殊实现名：buqu/relife/taunt/reflect/rest/protect/trap/damageByUse；省略或未知名使用普通FightBuff；damageByUse按出手次数增加同类型伤害，配置见damageUse；trap按来袭技能isMove判断近身物理攻击，死亡清理由dieNotRemove控制；rest等同提供休息状态。 */
+	/** 特殊实现名：buqu/relife/taunt/reflect/rest/protect/trap/damageByUse/lianxiangxiyu/chuchukelian；省略或未知名使用普通FightBuff；lianxiangxiyu在攻击方对女性、chuchukelian在受击方受到男性伤害时乘sexDamageRate（默认减半），读取对方attr.sex；damageByUse配置见damageUse；trap按来袭技能isMove判断近身物理攻击，死亡清理由dieNotRemove控制；rest等同提供休息状态。 */
 	class?: string;
+	/** 性别条件满足后的剩余伤害倍率，仅lianxiangxiyu/chuchukelian读取；有限数[0,1]，缺省0.5；0完全抵消、1不减伤，双方效果独立相乘，在伤害公式及限伤后生效，不参与getDamageRate加法。 */
+	sexDamageRate?: number;
 	/** 自动复活恢复的最大生命比例，数值 (0, 1]，缺省0.2；仅relife读取，每个Buff实例触发一次后移除，重新附加可再次复活，无每场次数限制。怪物、战士、普通及临时宠物需dieStay=true保留尸体。 */
 	relifeRatio?: number;
 	/** 反射是否只转移魔法伤害，缺省 true；false 也转移物理伤害。仅 reflect 读取，治疗转移不受此字段限制。 */
@@ -98,9 +134,11 @@ export interface BuffData extends StaticData {
 
 	/** 事件使用次数，类型必填，0 不按次数到期；普通 Buff 在 event 后扣减；嘲讽按实际诱导的普通行动扣减；不屈/自动复活固定一次。 */
 	times: number;
-	/** 普通次数Buff的计次事件；必须带ctx，attr/speed不是该签名；嘲讽固定taunt，trap固定beforeAttack，damageByUse固定useSkill，忽略本字段且只在匹配类型实际触发时计次；其他特殊类也可固定监听。 */
+	/** 普通次数Buff的计次事件；必须带ctx，attr/speed不是该签名；嘲讽固定taunt，trap固定beforeAttack，damageByUse固定useSkill，lianxiangxiyu固定beforeDamage，chuchukelian固定beforeHurt；这些特殊类忽略本字段且只在对应效果触发时计次。 */
 	event: FightUnitContextEvent;
-	/** 监听优先级，小的先执行，同级按注册顺序；普通/反射默认0，保护500，不屈/自动复活1000。 */
+	/** beforeHurt阶段：Transfer=0转移、Reduce=1减伤、Share=2分担、Survive=3保命。普通event=beforeHurt必须填写；reflect/chuchukelian/protect/buqu可省略沿用固定阶段，显式值必须一致；其他事件不参与分阶段。 */
+	priorType?: BuffPriorTypeEnum;
+	/** 监听优先级，有限数，小的先执行，同级按注册顺序；beforeHurt只在同priorType内比较，不能跨阶段；普通/反射默认0，保护500，不屈/自动复活1000。 */
 	prior?: number;
 
 	/** 周期效果 heal 或 poison，缺省不执行周期数值效果；与状态、属性、特殊类可组合。 */
@@ -123,6 +161,23 @@ export interface BuffData extends StaticData {
 
 /** 校验特殊Buff的静态参数；省略时沿用对应Buff默认值，不修改配置。 */
 export function checkBuffData(xls: DeepReadonly<BuffData>) {
+	if (xls.priorType !== undefined) {
+		assert.ok(isBuffPriorType(xls.priorType), 'priorType must be a BuffPriorTypeEnum');
+		const fixedType = beforeHurtClassTypes.get(xls.class);
+		if (fixedType !== undefined) {
+			assert.equal(xls.priorType, fixedType, 'priorType must match the built-in Buff class');
+		}
+	}
+	if (xls.event === 'beforeHurt' && !fixedOtherEventClasses.has(xls.class)) {
+		assert.ok(isBuffPriorType(getBuffPriorType(xls)), 'beforeHurt Buff requires priorType');
+	}
+	if (xls.class === 'lianxiangxiyu' || xls.class === 'chuchukelian') {
+		const rate = xls.sexDamageRate ?? 0.5;
+		assert.ok(
+			Number.isFinite(rate) && rate >= 0 && rate <= 1,
+			'sexDamageRate must be a finite number in [0, 1]',
+		);
+	}
 	if (xls.class === 'damageByUse') {
 		for (const value of [xls.damageUse?.rate ?? 0.05, xls.damageUse?.max ?? 0.5]) {
 			assert.ok(

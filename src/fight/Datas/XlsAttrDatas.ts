@@ -1,4 +1,4 @@
-import { BaseAttack, FinalAttack } from '../FightAttr';
+import { BaseAttack, FinalAttack, SexEnum } from '../FightAttr';
 import { XlsData } from '../struct';
 
 /** 属性预设分类；显式属性引用和组合查找均按单位类型校验。 */
@@ -36,6 +36,8 @@ export interface AttrDataBase extends XlsData {
 	speed?: number;
 	/** 职业字符串，供AI精确匹配。 */
 	career: string;
+	/** 战斗性别枚举：Male=0男性、Famale=1女性、Monster=2不参与男女判断；省略亦不触发男女条件，不随等级成长，不从人物描写表推断。 */
+	sex?: SexEnum;
 	/** WeaponEnum数值；0表示无兵器，省略为0。 */
 	weapon?: number;
 	/** PropEnum人物五行；0表示无，省略为0。 */

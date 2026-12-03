@@ -1,3 +1,4 @@
+import { BuffPriorTypeEnum } from '../../src';
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { FightMud, initPassives, fightMsg } from '../../src';
@@ -36,7 +37,7 @@ test('report neigong: prints mitigation and actual damage together', () => {
 	s.target.display.neigong = neigong;
 	s.target.onContex('beforeHurt', (_unit, _ctx, _attacker, pending) => {
 		pending.damage -= 46;
-	});
+	}, 0, BuffPriorTypeEnum.Reduce);
 	const mud = new FightMud(console.log, true);
 	mud.onMsg(['start', s.fight.fid]);
 	for (const side of [0, 1]) {

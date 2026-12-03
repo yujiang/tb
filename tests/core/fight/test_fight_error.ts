@@ -1,3 +1,4 @@
+import { BuffPriorTypeEnum } from '../../../src';
 import { hpBuff } from '../../fixtures/hp_buff';
 import { setFightGlobalData } from '../../../src/fight/Datas/FightGlobalData';
 import { strict as assert } from 'node:assert';
@@ -40,7 +41,7 @@ for (const Loop of [FightLoopPC, FightLoopWest, FightLoopYanYu]) {
 		const failure = new Error('skill execution failed');
 		s.target.onContex('beforeHurt', () => {
 			throw failure;
-		});
+		}, 0, BuffPriorTypeEnum.Reduce);
 		let later = 0;
 		s.other.processOneTurn = () => {
 			later++;
@@ -124,7 +125,7 @@ test('fight errors: instant skill failures retain their actor and input in logs'
 	const failure = new Error('instant skill failed');
 	s.target.onContex('beforeHurt', () => {
 		throw failure;
-	});
+	}, 0, BuffPriorTypeEnum.Reduce);
 	const input = { cmd: FightCmdEnum.skill, skill: chainIds.first, target: s.target.uid, turn: 1 };
 	assert.equal(await loop.onInput(s.actor.uid, input), false);
 	assert.equal(errors.length, 1);

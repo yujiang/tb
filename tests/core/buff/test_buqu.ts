@@ -1,3 +1,4 @@
+import { BuffPriorTypeEnum } from '../../../src';
 import '../../fixtures/default_skills';
 import { setFightGlobalData } from '../../../src/fight/Datas/FightGlobalData';
 import { BuffTurnEnum } from '../../../src/fight/Datas/BuffDatas';
@@ -189,6 +190,7 @@ test('buqu: earlier damage reduction runs before the final lethal check', () => 
 			pending.damage *= 0.5;
 		},
 		0,
+		BuffPriorTypeEnum.Reduce,
 	);
 	assert.equal(hurt(80).damage, 40);
 	assert.equal(unit.getHp(), 10);

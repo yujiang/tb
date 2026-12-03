@@ -12,7 +12,7 @@ export class BuffTrap extends FightBuff {
 	override func: UnitContextEventFunc<'beforeAttack'>;
 	override onAdded(unit: FightUnit) {
 		this.func = this.onEvent.bind(this);
-		unit.onContex('beforeAttack', this.func, this.xls.prior ?? 0);
+		this.bindContextEvent(unit, 'beforeAttack', this.func);
 	}
 
 	override onRemoved(unit: FightUnit) {

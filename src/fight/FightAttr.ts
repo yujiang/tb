@@ -170,7 +170,16 @@ export interface FightTypeAttr {
 	final: FinalAttack;
 }
 
+/** 战斗性别：Male=0男性、Famale=1女性、Monster=2不参与男女条件判断，保留Famale拼写。 */
+export enum SexEnum {
+	Male,
+	Famale,
+	Monster,
+}
+
 export class FightAttr {
+	/** 战斗性别，SexEnum.Male=0、Famale=1、Monster=2；省略或Monster不触发男女条件；宿主或模板attr提供，不从人物展示表推断。 */
+	sex?: SexEnum;
 	/** HP/MP/SP/JP四槽资源结构；显示由宿主决定，资源变化通过单位方法处理，不修改attrOri模拟临时效果。 */
 	point: PointAttr;
 	/** 单位等级，用于与FightData.runawayGrade比较计算逃跑概率；宿主提供，未提供时逃跑按0计算，不是技能等级。 */

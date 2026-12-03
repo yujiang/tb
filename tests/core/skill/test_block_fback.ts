@@ -1,3 +1,4 @@
+import { BuffPriorTypeEnum } from '../../../src';
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { initSkills, getSkillData, TargetSelectEnum } from '../../../src';
@@ -67,7 +68,7 @@ for (const blocked of [false, true]) {
 test('block context: damage listeners still observe the current parry result', () => {
 	const s = setup(0, true);
 	const observed: boolean[] = [];
-	s.target.onContex('beforeHurt', (_unit, ctx) => observed.push(ctx.blocked));
+	s.target.onContex('beforeHurt', (_unit, ctx) => observed.push(ctx.blocked), 0, BuffPriorTypeEnum.Reduce);
 	s.cast();
 	assert.deepEqual(observed, [true]);
 });

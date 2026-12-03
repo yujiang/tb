@@ -10,6 +10,8 @@
 
 ## XlsUnitData / XlsUserData
 
+`XlsAttrData`（属性表）新增可选 `sex?: SexEnum`，原样传入 `FightAttr.sex`：`Male=0`男性、`Famale=1`女性、`Monster=2`不参与男女判断；空白也不触发男女条件 Buff。显式attr引用与按type/grade/diff查找均保留此字段，等级成长只沿用基准行性别，不与成长行相加或覆盖。工作簿见[attr.xlsx](../../resource/assets/xls/attr.xlsx)，示例Buff 228/229见[Buff字典](./Buff与被动.md#怜香惜玉与楚楚可怜)。
+
 所有表格行均继承[XlsData公共字段](./配置总览.md)：id/name必填，desc/tags可省略，工作簿前四列固定为id/name/desc/tags。
 
 继承MonsterData中的id、展示、学习、装配及extraAction字段，详见[怪物与行为](./怪物与行为.md)。AI应用于怪物与战士，规则、固定输入与extraAction仍只由怪物入口展开；玩家、战士与宠物共用技能、被动及装配流程。

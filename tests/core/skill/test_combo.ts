@@ -1,3 +1,4 @@
+import { BuffPriorTypeEnum } from '../../../src';
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import {
@@ -192,7 +193,7 @@ test('combo: reflection uses actual damage after modifiers rather than nominal s
 	const { actor, target, cast } = setupChain({ change: useCombo });
 	target.onContex('beforeHurt', (_unit, _ctx, _attacker, pending) => {
 		pending.damage *= 0.5;
-	});
+	}, 0, BuffPriorTypeEnum.Reduce);
 	const ctx = cast();
 	assert.equal(target.getHp(), 895);
 	assert.equal(actor.getHp(), 969);

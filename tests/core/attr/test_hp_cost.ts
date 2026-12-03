@@ -1,3 +1,4 @@
+import { BuffPriorTypeEnum } from '../../../src';
 import { hpBuff } from '../../fixtures/hp_buff';
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
@@ -45,7 +46,7 @@ for (const Unit of [FightUnitUser, FightUnitSummon]) {
 		});
 		unit.on('hp', (...args) => unitEvents.push(args));
 		s.fight.onUnitEvent('hp', (...args) => fightEvents.push(args));
-		unit.onContex('beforeHurt', () => hurtEvents++);
+		unit.onContex('beforeHurt', () => hurtEvents++, 0, BuffPriorTypeEnum.Reduce);
 		unit.onContex('hurt', () => hurtEvents++);
 		assert.equal(unit.costSkill({ hp: 100, mp: 10, sp: 20, jp: 15 }, ctx), true);
 		for (const events of [contextEvents, unitEvents, fightEvents]) {

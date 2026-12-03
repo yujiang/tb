@@ -1,3 +1,4 @@
+import { BuffPriorTypeEnum } from '../../../src';
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import {
@@ -18,7 +19,7 @@ function checkEventTypes(unit: FightUnit, fight: Fight, ctx: FightContex) {
 		pending.damage = 1;
 		// @ts-expect-error 受伤前参数不是治疗量。
 		pending.heal = 2;
-	});
+	}, 0, BuffPriorTypeEnum.Reduce);
 	unit.onContex('beforeHeal', (_unit, _ctx, _healer, pending) => {
 		expectType<PendingHeal>(pending);
 		pending.heal = 1;
@@ -31,7 +32,7 @@ function checkEventTypes(unit: FightUnit, fight: Fight, ctx: FightContex) {
 	const handler: UnitContextEventFunc<'beforeHurt'> = (...[_unit, _ctx, _attacker, pending]: UnitEventArgs<'beforeHurt'>) => {
 		pending.damage = 1;
 	};
-	unit.onContex('beforeHurt', handler);
+	unit.onContex('beforeHurt', handler, 0, BuffPriorTypeEnum.Reduce);
 	unit.offContex('beforeHurt', handler);
 	// @ts-expect-error 明确声明的处理器不能错绑到治疗事件。
 	unit.onContex('beforeHeal', handler);
@@ -44,7 +45,7 @@ function checkEventTypes(unit: FightUnit, fight: Fight, ctx: FightContex) {
 		expectType<number>(current);
 	});
 	// @ts-expect-error 受伤前必须接收PendingHurt，不能把它当作数字。
-	unit.onContex('beforeHurt', (_unit, _ctx, _attacker, damage: number) => {});
+	unit.onContex('beforeHurt', (_unit, _ctx, _attacker, damage: number) => {}, 0, BuffPriorTypeEnum.Reduce);
 	// @ts-expect-error 普通速度事件不携带上下文。
 	unit.onContex('speed', () => {});
 	// @ts-expect-error 速度回调的参数必须是number。
@@ -78,7 +79,7 @@ test('unit event types: typed forwarding preserves parameters and listener order
 		assert.equal(attacker, s.target);
 		assert.equal(value, pending);
 		calls.push('context');
-	});
+	}, 0, BuffPriorTypeEnum.Reduce);
 	s.actor.on('beforeHurt', (_unit, received, _attacker, value) => {
 		assert.equal(received, ctx);
 		assert.equal(value, pending);

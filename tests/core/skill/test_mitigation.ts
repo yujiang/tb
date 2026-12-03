@@ -1,3 +1,4 @@
+import { BuffPriorTypeEnum } from '../../../src';
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { initFightContex } from '../../../src';
@@ -51,7 +52,7 @@ test('mitigation: beforeHurt reduction and immunity are reported but overkill is
 			s.target.onContex('beforeHurt', (_unit, _ctx, _source, pending) => {
 				if (mode === 'cancel') pending.cancelled = true;
 				else pending.damage *= 0.5;
-			});
+			}, 0, BuffPriorTypeEnum.Reduce);
 		}
 		const ctx = s.cast();
 		assert.equal(

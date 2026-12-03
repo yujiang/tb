@@ -234,6 +234,7 @@ export function resolveXlsAttr(
 		speed: row.speed ?? 0,
 		grade,
 		career: row.career,
+		sex: row.sex,
 		weapon: row.weapon ?? 0,
 		charProp: row.charProp ?? 0,
 		weaponProp: row.weaponProp ?? 0,

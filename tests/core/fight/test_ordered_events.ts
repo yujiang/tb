@@ -1,3 +1,4 @@
+import { BuffPriorTypeEnum } from '../../../src';
 import '../../fixtures/default_skills';
 import { setFightGlobalData } from '../../../src/fight/Datas/FightGlobalData';
 import { BuffTurnEnum } from '../../../src/fight/Datas/BuffDatas';
@@ -37,7 +38,7 @@ function setup() {
 }
 
 function listen(unit: FightUnit, listener: UnitContextEventFunc<'beforeHurt'>, prior = 0) {
-	unit.onContex('beforeHurt', listener, prior);
+	unit.onContex('beforeHurt', listener, prior, BuffPriorTypeEnum.Reduce);
 }
 
 // 测试：上下文监听按优先级从小到大执行，同优先级保持注册顺序。

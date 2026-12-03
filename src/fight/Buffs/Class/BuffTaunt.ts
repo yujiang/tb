@@ -10,7 +10,7 @@ export class BuffTaunt extends FightBuff {
 		if (this.times <= 0) return;
 
 		this.func = this.onEvent.bind(this);
-		unit.onContex('taunt', this.func, this.xls.prior ?? 0);
+		this.bindContextEvent(unit, 'taunt', this.func);
 	}
 
 	override onRemoved(unit: FightUnit) {

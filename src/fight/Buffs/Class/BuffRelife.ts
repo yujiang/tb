@@ -20,7 +20,7 @@ export class BuffRelife extends FightBuff {
 	override onAdded(unit: FightUnit) {
 		this.times = 1;
 		this.func = this.onEvent.bind(this);
-		unit.onContex('die', this.func, this.xls.prior ?? 1000);
+		this.bindContextEvent(unit, 'die', this.func, 1000);
 	}
 
 	override onRemoved(unit: FightUnit) {

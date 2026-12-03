@@ -18,7 +18,7 @@ import { FightSkill, getDefaultAttackSkill, getDefaultFBackSkill } from '../Skil
 import { getSkillData } from '../Datas/SkillDatas';
 import { createBuff, FightBuff } from '../Buffs/FightBuff';
 import { findForbidStatusByAction, findForbidStatusByBeaction } from '../Buffs/FightStatus';
-import { BuffTurnEnum, FightUnitEvent, getBuffData, OverlapEnum } from '../Datas/BuffDatas';
+import { BuffPriorTypeEnum, BuffTurnEnum, FightUnitEvent, getBuffData, isBuffPriorType, OverlapEnum } from '../Datas/BuffDatas';
 import type {
 	FightUnitEventMap,
 	FightUnitContextEvent,
@@ -305,6 +305,7 @@ export abstract class FightUnit {
 			weakPoint,
 			damage: hp,
 		};
+		if (pending.source !== 'share') attacker.emitContext('beforeDamage', ctx, this, pending);
 		this.emitContext('beforeHurt', ctx, attacker, pending);
 		if (pending.cancelled || this.isDied()) {
 			if (pending.cancelled && !this.isDied()) {
@@ -464,15 +465,21 @@ export abstract class FightUnit {
 	on<E extends FightUnitEvent>(event: E, listener: UnitEventFunc<NoInfer<E>>) {
 		this.emitter.on(event, listener);
 	}
+	/** beforeHurt必须显式传priorType，阶段先于prior；其他上下文事件只按prior排序。 */
 	onContex<E extends FightUnitContextEvent>(
 		event: E,
 		listener: UnitContextEventFunc<NoInfer<E>>,
 		prior = 0,
+		priorType?: BuffPriorTypeEnum,
 	) {
+		if (event === 'beforeHurt') {
+			assert.ok(isBuffPriorType(priorType), 'beforeHurt listener requires priorType');
+		}
 		this.contextEmitter.on<E>(
 			event,
 			listener as unknown as (...args: UnitEventListenerMap[E]) => void,
 			prior,
+			event === 'beforeHurt' ? priorType : 0,
 		);
 	}
 	off<E extends FightUnitEvent>(event: E, listener: UnitEventFunc<NoInfer<E>>) {

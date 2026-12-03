@@ -1,3 +1,4 @@
+import { BuffPriorTypeEnum } from '../../src';
 import { setFightGlobalData } from '../../src/fight/Datas/FightGlobalData';
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
@@ -23,7 +24,7 @@ test('report demo: skill errors print their stack and end the fight', async () =
 	s.target.onContex('beforeHurt', () => {
 		// F5 调试时可在这里下断点，或在 FightLoop.onError 查看捕获后的上下文。
 		throw new Error('示例：技能执行失败');
-	});
+	}, 0, BuffPriorTypeEnum.Reduce);
 
 	const loop = new FightLoopPC(s.fight);
 	loop.onMsg((msgs) => {

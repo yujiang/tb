@@ -38,9 +38,29 @@ BuffData 和 PassiveData 都包含下面这些字段；“只要是状态 Buff �
 
 ## BuffData 自身字段
 
+### 怜香惜玉与楚楚可怜
+
+基础 Buff 字段照常填写，特殊类配置如下：
+
+| Buff | `class` | 持有者与效果 |
+| --- | --- | --- |
+| 怜香惜玉 | `lianxiangxiyu` | 攻击者持有；受击者 `attr.sex === SexEnum.Famale` 时造成的伤害乘sexDamageRate，默认0.5 |
+| 楚楚可怜 | `chuchukelian` | 受击者持有；攻击者 `attr.sex === SexEnum.Male` 时受到的伤害乘sexDamageRate，默认0.5 |
+
+`FightAttr.sex` 使用 `SexEnum { Male, Famale, Monster }`，数值依次为0、1、2；Monster或未配置不匹配男女条件。持有者自身性别不限制效果。减伤在 `getDamageRate` 汇总及伤害公式、防御/弱点盾、伤害上限之后乘算，再进入保护和扣血流程；双方分别持有且条件同时满足时，各自的 `sexDamageRate` 相乘，默认0.5×0.5=0.25。物理、魔法、普攻及其他经过 `onHurt` 的伤害均适用，HP费用不受影响；保护分担不重复触发这两个效果，最终扣血统一向下取整并通知客户端。
+
+`sexDamageRate` 表示性别条件满足后的剩余伤害倍率，仅上述两个特殊类使用，有限数范围[0,1]，省略默认0.5。填0.3表示保留30%伤害（减伤70%），0完全抵消，1保持原伤害。配置在Buff表的独立列，不填在attr/attack/final中；静态合法性在 `checkBuffData` 中集中校验，由 `initBuffs` 调用。
+
+怜香惜玉固定监听来源单位的 `beforeDamage(unit, ctx, defender, pending)`，楚楚可怜固定监听受击者的 `beforeHurt(unit, ctx, attacker, pending)`，忽略 `event` 配置；仅性别匹配且伤害大于0、未取消时消耗一次 `times`，最后一次仍减伤。`times: 0` 不按次数到期，持续时间、驱散、替换及死亡清理复用通用 Buff 规则。
+
+`beforeDamage` 是带 ctx 的单位事件，在防御/盾及限伤后、受击者 `beforeHurt` 前发出，首项 unit 为来源单位，后续参数为受击者及可修改的 pending。保护分担不再次发出；普通次数 Buff 也可配置 `event: 'beforeDamage'`。
+
+### 字段字典
+
 | 字段 | 含义 | 缺省与边界 |
 | --- | --- | --- |
-| `class` | 特殊实现类名 | buqu/relife/taunt/reflect/rest/protect/trap/damageByUse；省略或未知名称走普通 FightBuff |
+| `class` | 特殊实现类名 | buqu/relife/taunt/reflect/rest/protect/trap/damageByUse/lianxiangxiyu/chuchukelian；省略或未知名称走普通 FightBuff |
+| `sexDamageRate` | 性别条件满足后的剩余伤害倍率 | 仅lianxiangxiyu/chuchukelian读取；有限数[0,1]，缺省0.5；0完全抵消，1不减伤；与另一方同类效果乘算，不参与getDamageRate加法 |
 | `relifeRatio` | 自动复活的最大生命恢复比例 | 仅 relife 使用；数值 (0, 1]，缺省 0.2 |
 | `reflectMagicOnly` | 反射只转移魔法伤害 | 仅 reflect 使用；缺省 true，false 时也转移物理伤害；治疗转移不受影响 |
 | `damageUse` | 出手次数增伤配置 | 仅damageByUse使用；省略为协战每次+0.05伤害倍率，最多+0.5，当前这次也计入；只增强同类型攻击 |
@@ -52,7 +72,8 @@ BuffData 和 PassiveData 都包含下面这些字段；“只要是状态 Buff �
 | `lastTurn` | 对应边界持续次数 | 必填；正数最后一次生效后移除，0 不按回合到期，不是秒数 |
 | `times` | 事件次数 | 类型必填；普通 Buff 运行时缺省按 0；正数用完移除，0 不限次数；特殊类可能覆盖 |
 | `event` | 普通次数 Buff 的计次事件 | 类型必填；需带 ctx；嘲讽固定 taunt、trap 固定 beforeAttack，忽略此字段 |
-| `prior` | 事件监听优先级 | 小的先执行，同级按注册顺序；普通/反射缺省 0，保护 500，不屈/自动复活 1000 |
+| `priorType` | beforeHurt结算阶段 | BuffPriorTypeEnum：Transfer=0转移、Reduce=1减伤、Share=2分担、Survive=3保命；普通event=beforeHurt必填；reflect/chuchukelian/protect/buqu可省略使用固定阶段，显式值必须相同；其他事件不分阶段 |
+| `prior` | 事件监听优先级 | 有限数，小的先执行，同级按注册顺序；beforeHurt仅在同priorType内比较，不能跨阶段；普通/反射缺省0，保护500，不屈/自动复活1000 |
 | `func` | 周期效果 | heal/poison；省略不执行周期数值效果 |
 | `skill` | 周期效果或陷阱引用的技能 ID | 需要已注册的有效技能；周期效果读取技能原始配置；trap 合并持有者当前物理/魔法 base 与 final，只结算单次攻击及附加 Buff，不走技能链，不要求已学，不收费用/CD；缺省无引用效果 |
 | `skillLevel` | 周期效果或陷阱引用技能等级 | 缺省 0；不是 Buff 自身等级 |
@@ -88,7 +109,7 @@ BuffData 和 PassiveData 都包含下面这些字段；“只要是状态 Buff �
 
 越战越勇可配置 `class: 'damageByUse', damageUse: { type: 'support', rate: 0.05, max: 0.5 }`，省略damageUse也使用这组默认值；其余基础Buff字段照常填写，持续增益通常填times:0。第一次协战加0.05，第十次达到+0.5；普通攻击、反击和协战后的连击/溅射不继承该加成。伤害倍率与原技能倍率相加，例如原0.4变为0.45，再按原伤害公式处理。发动失败不计，未命中计入次数。移除或死亡清理后不再增强；重新添加读取本场历史次数，不从零重新叠层。次数本身不会因Buff消失而重置。
 
-增伤沿用“Buff提供贡献、单位统一汇总”的方式：`buff.getDamageRate(unit, skill, type)` 只返回该Buff的额外倍率，`unit.getDamageRate(skill, type)` 汇总当前Buff。读取不改变技能、计数或配置，重复读取不会累加；Buff移除后自然不参与下一次汇总。普通攻击属性Buff仍走原属性合并，与倍率加成独立生效。
+增伤沿用“Buff提供贡献、单位统一汇总”的方式：`buff.getDamageRate(unit, skill, type)` 只返回该Buff的额外倍率，`unit.getBuffDamageRate(skill, type)` 汇总当前Buff。读取不改变技能、计数或配置，重复读取不会累加；Buff移除后自然不参与下一次汇总。普通攻击属性Buff仍走原属性合并，与倍率加成独立生效。
 
 实际发动时先更新单位次数，再收集当前Buff的倍率，然后发送useSkill处理事件和次数到期；因此当前这次享受新次数的加成，次数耗尽的最后一次也保留本次已收集的效果。`recordSkillUse` 返回本次额外倍率，群体/溅射的 `createSkillUse` 入口只收集一次并返回相同结果；伤害计算接收这个值，不把倍率累加进技能对象，不需要reset。常驻times:0的越战越勇不注册监听；times正数时仅监听useSkill消耗次数，并在移除时解绑。
 
@@ -110,9 +131,43 @@ BuffData 和 PassiveData 都包含下面这些字段；“只要是状态 Buff �
 
 ### 事件配置
 
-普通次数 Buff 使用 `(unit, ctx, ...args)` 的上下文事件，如 beforeHurt、beforeHeal、hurt、heal、hp、die、relife、break、afterTurn、addBuff、removeBuff。`attr/speed` 是普通属性事件，不带同样的 ctx 参数，不适合普通次数 Buff。
+普通次数 Buff 使用 `(unit, ctx, ...args)` 的上下文事件，如 beforeDamage、beforeHurt、beforeHeal、hurt、heal、hp、die、relife、break、afterTurn、addBuff、removeBuff。`attr/speed` 是普通属性事件，不带同样的 ctx 参数，不适合普通次数 Buff。
+
+### 伤害事件的职责与顺序
+
+`beforeDamage` 和 `beforeHurt` 分别触发攻击方与防守方身上的 Buff。“攻击方”指本次伤害来源，“防守方”指本次受击者，并非阵营编号0和1，也不限定为最初释放技能的人。
+
+| 事件 | 发出者与完整参数 | 职责 | 排序规则 |
+| --- | --- | --- | --- |
+| beforeDamage | 来源单位发出，`(attacker, ctx, defender, pending)` | 处理来源自身的伤害效果，例如怜香惜玉读取受击者性别并调整输出伤害 | 先prior后注册顺序，不使用priorType |
+| beforeHurt | 受击单位发出，`(defender, ctx, attacker, pending)` | 处理受击者自身的反射、减伤、保护及不屈，例如楚楚可怜读取来源性别 | 先priorType阶段，再同阶段prior，最后注册顺序 |
+
+普通攻击和伤害技能的完整顺序：
+
+```text
+来源单位汇总 getBuffDamageRate(skill, type)，提供公式中相加的额外倍率
+→ 伤害公式及招架减伤
+→ 防御/弱点盾减伤、伤害上限
+→ 来源单位 beforeDamage：怜香惜玉等，修改待结算伤害
+→ 受击单位 beforeHurt：转移（反射）→ 减伤（楚楚可怜）→ 分担（保护）→ 保命（不屈）
+→ 最终取整、上限与可扣生命约束，实际扣血及消息通知
+```
+
+因此怜香惜玉在防守方反射之前生效；楚楚可怜在反射之后、保护及不屈之前生效。增伤汇总参与公式加法，性别条件效果在伤害公式和限伤之后按 `sexDamageRate` 独立乘算。
+
+同一次受伤的两个事件共用一个局部 `PendingHurt`，后一监听读取前一监听修改后的damage/cancelled，不在共享ctx中另存一份全局伤害。正常结算完成后才按可扣生命截断，不能先按目标残血截断再做减伤。周期伤害、反伤及反射也通过onHurt进入这两个事件；反射后的来源是反射者，接收者按自己的受伤流程结算。
+
+保护分担（source=share）不重复发beforeDamage，仍进入保护者的beforeHurt；内置反射、性别减伤与再次保护跳过分担伤害，不屈等保命效果仍可处理。HP费用使用独立费用入口，不触发beforeDamage/beforeHurt。详见 [架构流程](./架构与流程.md#伤害结算中的双方事件)。
 
 ### 单位事件参数契约
+
+`beforeHurt` 先按 `priorType` 阶段排序，再比较同阶段内的 `prior`，最后按注册顺序执行。阶段固定为：转移（反射）→ 减伤（楚楚可怜）→ 分担（保护）→ 保命（不屈）。不屈只有在减伤及分担之后仍致死才消耗；反射成功取消原目标受伤，后续效果读取cancelled后跳过。怜香惜玉在来源单位的beforeDamage中执行，早于防守方这四阶段。
+
+内置类的阶段集中在 `BuffDatas` 维护：reflect=Transfer、chuchukelian=Reduce、protect=Share、buqu=Survive。表格允许填写同一值以显示含义，填错在 `checkBuffData` 注册校验时报错；省略使用对应固定阶段。普通 `event: 'beforeHurt'` Buff 必须显式填写priorType，不能默认归类。taunt/trap/damageByUse/relife继续忽略event配置，不因无效的event字段要求受伤阶段。
+
+新增Buff的上下文监听统一用基类 `this.bindContextEvent(unit, event, listener, defaultPrior = 0)`，由它取得配置prior并为beforeHurt传入阶段；其他事件不分阶段。新增beforeHurt效果必须明确分类并补组合测试，反过来添加实例也应保持跨阶段顺序。若是新的内置固定阶段特殊类，同步登记固定阶段并校验冲突配置。
+
+宿主直接绑定监听时，接口为 `unit.onContex(event, listener, prior = 0, priorType?)`，beforeHurt必须显式传第四项，例如 `unit.onContex('beforeHurt', listener, 0, BuffPriorTypeEnum.Reduce)`；省略或非法阶段在绑定时拒绝。其他上下文事件仍只按prior排序。普通on观察者与战斗全局观察者仍在单位上下文监听之后通知，不混入阶段排序。底层OrderedEventEmitter增加可选第四参数priorType，未传默认0，原有普通事件用法保持不变。
 
 源码的 `FightUnitEventMap` 是事件名与参数的唯一类型定义；每项JSDoc说明触发时机与修改权限。`FightUnitEvent` 从表的键推导，收发方法根据事件名自动提示并检查参数。`BuffData.event`只接受 `FightUnitContextEvent`，不接受attr/speed；`unit.emit`仅用于普通事件，`unit.emitContext`用于上下文事件，后者按优先级监听、单位普通监听、Fight监听依次转发。
 
@@ -123,7 +178,8 @@ BuffData 和 PassiveData 都包含下面这些字段；“只要是状态 Buff �
 | taunt | buff | 嘲讽先影响选目标，实际诱导通知在完整动作/反应链后发，含未命中/发动失败；查询不发事件 |
 | useSkill | skill, type, skillCount, typeCount | 已发动、效果前；次数已含本次，增伤已汇总；失败不发，未命中仍发，群体只发一次 |
 | beforeAttack | attacker, skill, startAttack | 移动型主目标物理攻击命中前；可同步调用startAttack提前通知出手，追击/溅射/陷阱自身不发 |
-| beforeHurt | attacker, pending | 扣血前；可修改pending.damage及cancelled |
+| beforeDamage | defender, pending | 发出者unit为来源，触发来源身上的Buff；防御/盾及限伤后、受击者beforeHurt前，按prior排序；可修改pending，保护分担不重复发出 |
+| beforeHurt | attacker, pending | 发出者unit为受击者，触发受击者身上的Buff；来源beforeDamage后、扣血前，按priorType分阶段；可修改pending.damage及cancelled |
 | beforeHeal | healer, pending | 治疗前；可修改pending.heal及cancelled |
 | break | attacker, allBroken | 盾正数变0时；allBroken为此刻全破盾快照 |
 | hp | source, previous, current | 实际HP已变化，先于hurt/heal；含分担、费用和治疗 |

@@ -1,5 +1,5 @@
 // 不屈：如果要死亡，hp=>1
-// 不屈需要最后执行，所以prior高（默认1000）
+// 不屈固定在保命阶段执行，prior仅控制保命阶段内的先后。
 
 import { FightBuff } from '../FightBuff';
 import type { FightUnit, UnitContextEventFunc, UnitEventArgs } from '../../Unit/FightUnit';
@@ -10,7 +10,7 @@ export class BuffBuqu extends FightBuff {
 	override onAdded(unit: FightUnit) {
 		this.times = 1;
 		this.func = this.onEvent.bind(this);
-		unit.onContex('beforeHurt', this.func, this.xls.prior ?? 1000);
+		this.bindContextEvent(unit, 'beforeHurt', this.func, 1000);
 	}
 
 	override onRemoved(unit: FightUnit) {

@@ -1,3 +1,4 @@
+import { BuffPriorTypeEnum } from '../../../src';
 import { setFightGlobalData } from '../../../src/fight/Datas/FightGlobalData';
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
@@ -127,7 +128,7 @@ test('break: failed, missed and cancelled attacks do not emit', () => {
 	s.skills[0].magic = true;
 	s.target.onContex('beforeHurt', (_unit, _ctx, _attacker, pending) => {
 		pending.cancelled = true;
-	});
+	}, 0, BuffPriorTypeEnum.Reduce);
 	s.cast();
 	assert.equal(calls, 0);
 	assert.equal(s.target.attr.shield, 1);
@@ -201,7 +202,7 @@ test('break: client discovers only the weaknesses actually hit', () => {
 	let cancel = true;
 	s.target.onContex('beforeHurt', (_unit, _ctx, _attacker, pending) => {
 		pending.cancelled = cancel;
-	});
+	}, 0, BuffPriorTypeEnum.Reduce);
 	assert.ok(!s.cast().msgs.some((msg) => msg[0] === 'weakness'));
 	cancel = false;
 	assert.deepEqual(

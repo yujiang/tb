@@ -9,6 +9,7 @@ import { BuffRest } from './Class/BuffRest';
 import { BuffProtect } from './Class/BuffProtect';
 import { BuffTrap } from './Class/BuffTrap';
 import { BuffDamageByUse } from './Class/BuffDamageByUse';
+import { BuffChuchukelian, BuffLianxiangxiyu } from './Class/BuffSexDamage';
 
 // 特殊 Buff 按配置中的 class 查找构造类，其余配置使用通用 FightBuff。
 const buffClasses = new Map<string, typeof FightBuff>([
@@ -20,6 +21,8 @@ const buffClasses = new Map<string, typeof FightBuff>([
 	['protect', BuffProtect],
 	['trap', BuffTrap],
 	['damageByUse', BuffDamageByUse],
+	['lianxiangxiyu', BuffLianxiangxiyu],
+	['chuchukelian', BuffChuchukelian],
 ]);
 
 export function createBuff(

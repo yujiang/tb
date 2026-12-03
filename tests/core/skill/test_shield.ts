@@ -1,3 +1,4 @@
+import { BuffPriorTypeEnum } from '../../../src';
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import {
@@ -141,7 +142,7 @@ test('shield: misses and cancelled hits do not consume shield', () => {
 	s.skills[0].magic = true;
 	s.target.onContex('beforeHurt', (_unit, _ctx, _attacker, pending) => {
 		pending.cancelled = true;
-	});
+	}, 0, BuffPriorTypeEnum.Reduce);
 	s.cast();
 	assert.equal(s.target.attr.shield, 1);
 	assert.equal(s.target.inStatus('眩晕'), false);

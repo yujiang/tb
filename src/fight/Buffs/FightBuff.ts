@@ -1,7 +1,7 @@
 import type { DeepReadonly } from '../../public/DeepReadonly';
 import { FightContex } from '../Fight';
 import { FightUnit, PendingHurt, UnitContextEventFunc } from '../Unit/FightUnit';
-import { BuffData, BuffTurnEnum } from '../Datas/BuffDatas';
+import { BuffData, BuffTurnEnum, FightUnitContextEvent, getBuffPriorType } from '../Datas/BuffDatas';
 import { findForbidStatusByAction } from './FightStatus';
 import { buffFunc } from './BuffFuncType';
 import { FightStatic } from '../Passives/FightStatic';
@@ -31,6 +31,21 @@ export class FightBuff extends FightStatic {
 
 	// 普通次数Buff按配置选择事件；特殊类覆盖为对应事件类型，绑定处保留完整检查。
 	func: UnitContextEventFunc<any>;
+	// 所有Buff上下文监听共用此入口；beforeHurt统一附带已校验的阶段，避免特殊类遗漏。
+	protected bindContextEvent<E extends FightUnitContextEvent>(
+		unit: FightUnit,
+		event: E,
+		listener: UnitContextEventFunc<NoInfer<E>>,
+		defaultPrior = 0,
+	) {
+		unit.onContex(
+			event,
+			listener,
+			this.xls.prior ?? defaultPrior,
+			event === 'beforeHurt' ? getBuffPriorType(this.xls) : undefined,
+		);
+	}
+
 	onEvent(unit: FightUnit, ctx: FightContex, ...args: unknown[]) {
 		this.consumeTimes(unit, ctx);
 	}
@@ -53,7 +68,7 @@ export class FightBuff extends FightStatic {
 	onAdded(unit: FightUnit) {
 		if (this.xls.event && this.times > 0) {
 			const func = this.onEvent.bind(this);
-			unit.onContex(this.xls.event, func, this.xls.prior ?? 0);
+			this.bindContextEvent(unit, this.xls.event, func);
 			this.func = func;
 		}
 	}

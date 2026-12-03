@@ -14,7 +14,7 @@ export class BuffDamageByUse extends FightBuff {
 		if (this.times <= 0) return;
 
 		this.func = this.onEvent.bind(this);
-		unit.onContex('useSkill', this.func, this.xls.prior ?? 0);
+		this.bindContextEvent(unit, 'useSkill', this.func);
 	}
 
 	override onRemoved(unit: FightUnit) {

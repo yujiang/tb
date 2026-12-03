@@ -61,6 +61,7 @@ export * from './fight/Buffs/Class/BuffRest';
 export * from './fight/Buffs/Class/BuffProtect';
 export * from './fight/Buffs/Class/BuffTrap';
 export * from './fight/Buffs/Class/BuffDamageByUse';
+export * from './fight/Buffs/Class/BuffSexDamage';
 export * from './fight/Datas/BuffDatas';
 export * from './fight/Datas/StaticData';
 export * from './fight/Passives/PassiveSkill';

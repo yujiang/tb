@@ -165,6 +165,8 @@ PC 支持 `func: 'entrust'` 托付技能，配置 `sel: { target: TargetSelectEn
 
 例如通过 `initSkills` 注册 `{ id: 101, name: '托付', func: 'entrust', magic: true, nomove: 1, rand: 1, sel: { target: TargetSelectEnum.friend }, attack: {}, final: {}, cost: { mp: 10 } }`，A学习后在自己的PC输入窗口提交 `{ cmd: FightCmdEnum.skill, skill: 101, target: B.uid }`。沿用现有 `skill/sort/actor` 消息，无新增协议。
 
+性别条件 Buff：`FightAttr.sex` 使用包入口导出的 `SexEnum { Male, Famale, Monster }`，值分别为0男性、1女性、2不参与男女判断；省略也不匹配条件。攻击者的 `class: 'lianxiangxiyu'`（怜香惜玉）对女性、受击者的 `class: 'chuchukelian'`（楚楚可怜）受到男性伤害时，按本行 `sexDamageRate` 乘算。该字段是剩余伤害倍率，有限数[0,1]、默认0.5；0完全抵消、0.3保留30%、1不减伤。在伤害公式及限伤后生效，双方倍率相乘，默认同时触发剩25%。怜香惜玉监听新增的 `beforeDamage(unit, ctx, defender, pending)`，在受击者 `beforeHurt` 前发出，保护分担不重复触发。属性表的sex列使用同一数值，Buff表228、229提供这两个示例及sexDamageRate列。详见 [Buff字典](document/wiki/Buff与被动.md#怜香惜玉与楚楚可怜)。
+
 单位属性采用延迟重算：Buff、被动、AI、Rule 变化时设置 `unit.attrDirty = true`，首次读取 `unit.attr` 时才合并计算。构造末尾仍初始化一次；`unit.calcAttr()` 保留立即强制重算入口。修改 `attrOri` 后可置脏或显式重算；不要长期缓存 `unit.attr` 引用跨越属性来源变化。重算保留当前 HP/MP/SP/JP 与盾格数。
 
 Loop 在完整行动结束后刷新所有脏单位，再按当前速度重排剩余行动，顺序变化时同步行动条；下一行动出队前也会刷新，覆盖输入和消息/动画回调中的变化。烟雨即时技能同样刷新，但不占普通行动条。Loop 不再监听 `speed` 事件，动作内读取属性不会立即重排行动条；`attr/speed` 事件仍在实际重算时发送，宿主需要动作外立即重排时可调用 `loop.onChangeSpeed(unit)`。
@@ -336,15 +338,24 @@ Buff 已支持周期回血/扣血和事件次数限制：`func` 配置 `heal` �
 
 `times=3, event="hurt"` 可让属性减伤维持三次受伤，第三次仍享受减伤，随后移除。次数扣除使用带 `ctx` 的单位事件；移除、替换和死亡清理都会解绑监听。周期遍历固定本次名单，回调中新加的 Buff 下次处理，已移除或替换的旧实例跳过。
 
-带上下文的单位事件通过 `unit.onContex(event, listener, prior = 0)` 注册，回调签名仍为 `(unit, ctx, ...args)`；`prior` 为有限数值，小的先执行，支持负数，同优先级严格按注册顺序执行。Buff 配置 `prior` 控制其事件监听优先级，省略时为 `0`。`unit.offContex(event, listener)` 根据原函数解绑；重复注册同一函数时只解绑最近的一次。公开的 `OrderedEventEmitter` 提供同样的 `on/off/emit/listenerCount` 基础能力，`unit.contextEmitter.listenerCount(event)` 可检查上下文监听是否清理。
+带上下文的单位事件通过 `unit.onContex(event, listener, prior = 0, priorType?)` 注册，回调签名仍为 `(unit, ctx, ...args)`。beforeHurt必须传第四项 `BuffPriorTypeEnum`：Transfer=0转移 → Reduce=1减伤 → Share=2分担 → Survive=3保命；先按阶段，再按同阶段内prior，最后按注册顺序执行。其他事件仍只按prior排序。prior为有限数值，小的先执行，支持负数，不能跨越beforeHurt阶段。Buff的priorType字段只用于beforeHurt：reflect/chuchukelian/protect/buqu分别固定为0/1/2/3，省略沿用固定值，显式值冲突在注册时报错；普通beforeHurt Buff必须填写阶段。新增Buff通过基类bindContextEvent统一绑定监听，避免漏传阶段。Buff表已提供priorType列与对应示例。`unit.offContex(event, listener)` 根据原函数解绑；重复注册同一函数时只解绑最近的一次。公开的 `OrderedEventEmitter` 提供同样的 `on/off/emit/listenerCount` 基础能力，其on新增可选第四项priorType（默认0）；`unit.contextEmitter.listenerCount(event)` 可检查上下文监听是否清理。
 
 事件参数由 `FightUnitEventMap` 统一定义，`FightUnitEvent` 从其键推导，不再另写一份事件名列表。`on/off`、`onContex/offContex`、`emit/emitContext` 及Fight的单位事件收发入口都按事件名检查参数；普通 `emit` 只发attr/speed，`emitContext`只发带ctx的事件。`BuffData.event`也只接受上下文事件。内部Node发射器不直接公开，宿主通过上述入口监听和解绑。
 
-例如 `unit.onContex('beforeHurt', (unit, ctx, attacker, pending) => { pending.damage *= 0.8; })` 中每项都有自动类型提示，pending是可修改的待结算伤害；`hurt`则接收实际damage数值和只读pending。特殊Buff可以写 `override onEvent(...[unit, ctx, attacker, pending]: UnitEventArgs<'beforeHurt'>)`，不必逐项猜类型；保存监听引用时用 `UnitContextEventFunc<'beforeHurt'>`。完整时机和签名见 [单位事件契约](document/wiki/Buff与被动.md#单位事件参数契约)。
+例如 `unit.onContex('beforeHurt', (unit, ctx, attacker, pending) => { pending.damage *= 0.8; }, 0, BuffPriorTypeEnum.Reduce)` 中每项都有自动类型提示，pending是可修改的待结算伤害；`hurt`则接收实际damage数值和只读pending。特殊Buff可以写 `override onEvent(...[unit, ctx, attacker, pending]: UnitEventArgs<'beforeHurt'>)`，不必逐项猜类型；保存监听引用时用 `UnitContextEventFunc<'beforeHurt'>`。完整时机和签名见 [单位事件契约](document/wiki/Buff与被动.md#单位事件参数契约)。
 
 每次触发固定监听实例名单：本次新增的等待下一次触发，执行前已解绑的跳过，同一函数移除后重加也不会让旧实例执行；嵌套触发独立取得当时的名单。监听同步执行，异常向外抛出并停止后续通知。普通 `on/off/emit` 仍使用 Node 的 `EventEmitter`；`emitContext` 先按优先级执行单位上下文监听，再通知普通单位监听和 `fight.onUnitEvent`，优先级不跨这三个范围排序。
 
-`beforeHurt` 在防御减伤之后、扣血及发送 `hurt` 消息之前触发，回调为 `(unit, ctx, attacker, pending: PendingHurt)`。监听可修改 `pending.damage`，后面的监听读取修改后的值；整个链结束后才向下取整并限制到当前生命值，不能先将过量伤害截断再做比例减伤。伤害对象是本次调用的局部数据，不占用反应链共享的 `ctx.damage`。普通伤害、周期扣血及反伤都会经过这个入口。
+伤害事件按持有者区分职责，保留两个独立入口：
+
+| 入口 | 触发哪一方的 Buff | 回调参数 | 典型效果与排序 |
+| --- | --- | --- | --- |
+| `beforeDamage` | 本次伤害来源，也就是攻击方身上的 Buff | `(attacker, ctx, defender, pending)` | 怜香惜玉；只按prior排序，不使用priorType |
+| `beforeHurt` | 本次受击者，也就是防守方身上的 Buff | `(defender, ctx, attacker, pending)` | 按priorType执行反射 → 减伤（楚楚可怜）→ 保护 → 不屈；同阶段再按prior排序 |
+
+普通攻击与伤害技能的执行顺序为：**增伤汇总 `unit.getBuffDamageRate(skill, type)` → 伤害公式及招架减伤 → 防御/弱点盾减伤及伤害上限 → 攻击方 `beforeDamage` → 防守方 `beforeHurt` → 实际扣血及消息通知**。增伤汇总提供参与伤害公式加法的额外倍率；两个事件则修改公式计算后的待结算伤害。怜香惜玉属于攻击方效果，先于防守方反射执行；楚楚可怜属于防守方效果，位于防守方减伤阶段。完整职责与顺序见 [Wiki](document/wiki/Buff与被动.md#伤害事件的职责与顺序)。
+
+同一次受伤的两个入口共用同一个局部 `PendingHurt`，监听可修改 `pending.damage` 或设置 `cancelled`，后续监听读取前序修改。两个入口结束后才做最终取整、伤害上限及可扣生命约束；不能先将过量伤害按目标当前生命截断再做比例减伤。伤害对象不占用反应链共享的 `ctx.damage`。周期伤害、反伤及反射也经由 `onHurt`，事件中的攻击方始终指本次伤害来源，未必是最初施放技能的单位。保护分担不重复发beforeDamage，仍进入保护者的beforeHurt；内置反射、性别减伤及再次保护跳过分担伤害，不屈等保命效果仍可处理。HP费用不触发这两个伤害事件。
 
 `onHurt(attacker, why, amount, ctx, options?)` 的 `HurtOptions.magic` 明确标记本次是否为魔法伤害，省略按物理处理；技能、周期毒和反伤入口均传递对应类型。`PendingHurt` 还携带 `magic/reflected`，监听可以设置 `cancelled` 取消原受伤，此时原单位不发出 `hurt` 消息、不扣血、不消耗不屈，也不统计本次受伤贡献。`beforeHeal` 对应 `(unit, ctx, healer, pending: PendingHeal)`，可在向下取整及血量上限截断前修改 `pending.heal` 或设置 `cancelled`。这些信息均属于本次效果，不在共享战斗上下文中存储全局标志。
 
@@ -364,7 +375,7 @@ Buff 配置 `class: "buqu"` 创建 `BuffBuqu`，省略 `class` 仍创建普通 `
 }
 ```
 
-不屈触发发送 `["buffTrigger", unitId, buffId, "buqu"]`，然后发送 `removeBuff` 和实际扣血的 `hurt` 消息；客户端据此增量更新，简报显示 `[不屈]触发（保留 1 点生命）`。不发送死亡或治疗消息，吸血、反伤和贡献统计都使用实际扣血值。楚楚可怜的性别条件效果尚未实现，可通过同一 `beforeHurt` 扩展点接入。
+不屈触发发送 `["buffTrigger", unitId, buffId, "buqu"]`，然后发送 `removeBuff` 和实际扣血的 `hurt` 消息；客户端据此增量更新，简报显示 `[不屈]触发（保留 1 点生命）`。不发送死亡或治疗消息，吸血、反伤和贡献统计都使用实际扣血值。楚楚可怜已接入同一 `beforeHurt` 的减伤阶段，不屈在之后的保命阶段判断是否致死。
 
 自动复活配置 `class: "relife"` 创建 `BuffRelife`。它固定监听 `die`，默认 `prior: 1000`、每个Buff实例成功触发一次后移除；`relifeRatio` 为自身最大生命的恢复比例，省略默认 `0.2`，合法范围为数值 `(0, 1]`，恢复量向下取整且至少 1 血。必须设置 `dieNotRemove: true`，否则该 Buff 会按正常规则在死亡清理阶段移除，无法收到死亡事件。配置要点如下（其他通用字段照常填写）：
 
