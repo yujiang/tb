@@ -46,11 +46,11 @@ test('soldier: single-user formation seats owner and soldiers before placing pet
 // 多人user队伍忽略个人的战士与阵法，继续按side.zhen排布玩家和普通宠物。
 test('soldier: multi-user parties do not expand personal soldiers or personal formations', () => {
 	const result = side(data(), 351);
-	assert.deepEqual(result.mapsize, [5, 5]);
+	assert.deepEqual(result.mapsize, [3, 3]);
 	assert.equal(result.units.filter((u) => u.isSoldier()).length, 0);
 	assert.deepEqual(
 		result.units.filter((u) => u.isUser()).map((u) => u.pos),
-		[10, 11, 12],
+		[3, 4, 5],
 	);
 });
 
@@ -98,7 +98,7 @@ function battle(t: import('node:test').TestContext, type: 'pc' | 'west' | 'yanyu
 	const original = { ...tb.getFightGlobalData() };
 	t.after(() => tb.setFightGlobalData(original));
 	const tables = data();
-	tables.zhen[400] = { ...tables.zhen[400], mapsize: [5, 5], pos: [10, 11, 12] };
+	tables.zhen[400] = { ...tables.zhen[400], mapsize: [3, 3], pos: [3, 4, 5] };
 	tb.setFightGlobalData({ ...tables.fight_global[1], loopType: type, allShieldBreak: false });
 	const fight = new tb.Fight(451, tables.fight[361], 0);
 	tb.initFightXls(

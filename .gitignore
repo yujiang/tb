@@ -1,11 +1,20 @@
 node_modules/
-.env
 .pnpm-store/
+.npm-cache/
 .test-build/
 .example-build/
-~$*.xlsx
 lib/
 bin-debug/
 !example/lib/
 !example/lib/**
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.tsbuildinfo
+*.log
+vendor/
+*.tgz
+~$*.xlsx
 
+/record/

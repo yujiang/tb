@@ -3,6 +3,10 @@ import { XlsData } from '../struct';
 // FightData 填xls实现
 
 export interface FightData extends XlsData {
+	/** 是否自动收集本场全部bcMsg；缺省/false不记录，true由宿主在结束后保存到./record。 */
+	autoRecord?: boolean;
+	/** 首通录像数量上限，非负安全整数；缺省/0关闭。独立于autoRecord，仅保存攻方正常获胜的前N场到./record/top。 */
+	Top?: number;
 	/** 是否允许逃跑，表格行必填；PC/西游在普通行动位执行，烟雨不接受逃跑输入。 */
 	runaway: boolean;
 	/** 逃跑等级基准，必填有限数；概率clamp(1-(行动者grade-runawayGrade)/100,0,1)，执行时读取。 */

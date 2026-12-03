@@ -1,4 +1,5 @@
 export * from './fight/Fight';
+export * from './fight/FightRecord';
 export { CreateFight, getFight, removeFight } from './fight/FightManager';
 export * from './fight/FightDebug';
 export * from './fight/Rules/FightBehavior';

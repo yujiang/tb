@@ -88,3 +88,26 @@ createMonsterByGrade(BSide, param:{avg:44, max:48})
 此时对于UnitData，如果gradeType=avg 使用传入的param.avg，而不用xls.grade了
 
 
+# 12.3
+## 录像
+录像的作用一是玩家间pk要看，二是gm看，检测玩家是否作弊。
+录像最简单的思路，就是继续下来所有bcMsg即可。
+存储用文件的形式存在 ./record 下
+FightData 添加一个autoRecord字段，是否自动记录录像
+比如fight.xlsid = 351 => f351_1.json, f351_2.json... 依次存储
+
+但是因为协议可能会改变，可能需要记录全局的版本号，写在文件最前面里
+
+fightMud
+列表 rlist 351 => f351_1.json, f351_2.json...
+可以看录像，record[r] 351 1 => f351_1.json
+fightMud拿到文件，需要先根据版本号upgrade(), 再播放。
+
+- 首通记录n -- xlsFight添加自动，Top:number
+   记录最先通关的几个人，只记录win的前n个人。
+   记录在 ./record/top/f351_1.json, f351_2.json
+   361 Top = 3
+   362 Top = 5
+   
+toplist 351 => f351_1.json, f351_2.json...
+toprecord 351 1 => ./record/top/f351_1.json

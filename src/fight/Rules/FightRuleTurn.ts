@@ -23,7 +23,7 @@ export class FightRuleTurn extends FightRule {
 		return this.xls.speedRate ?? 1;
 	}
 	get nextTurn() {
-		return this.xls.nextTurn ?? false;
+	return this.xls.nextTurn ?? false;
 	}
 	constructor(xls: DeepReadonly<RuleData>) {
 		super(xls);

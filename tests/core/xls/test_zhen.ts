@@ -69,14 +69,14 @@ test('zhen: exported examples apply slot mapping and real attribute bonuses', ()
 		const original = tb.createSideByXls(id);
 		assert.deepEqual(
 			side.units.filter((unit) => !unit.isSummon()).map((unit) => unit.pos),
-			index === 0 ? [12, 10, 11] : [11, 12, 10],
+			index === 0 ? [5, 3, 4] : [4, 5, 3],
 		);
 		for (const [i, unit] of side.units.entries()) {
 			const isMain = !unit.isSummon();
 			assert.equal(unit.attr.speed - original.units[i].attr.speed, isMain ? 5 : 0);
 			assert.equal(
 				unit.attr.magic.base.attack - original.units[i].attr.magic.base.attack,
-				isMain && unit.pos === 10 ? 10 : 0,
+				isMain && unit.pos === 3 ? 10 : 0,
 			);
 			assert.equal(
 				skills(unit).some(([skill, level]) => skill === 232 && level === 2),

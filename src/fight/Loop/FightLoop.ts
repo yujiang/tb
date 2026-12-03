@@ -3,6 +3,7 @@ import { removeFight } from '../FightManager';
 import { FightUnit, sortByAttr } from '../Unit/FightUnit';
 import { FightCmdEnum, FightInput, fightMsg, InsertActionPos, FightResultEnum } from '../struct';
 import EventEmitter from 'node:events';
+import { FightRecord } from '../FightRecord';
 import { FightActionQueue, FightAction } from '../FightActionQueue';
 
 export type bcMsgFunc = (msgs: fightMsg | fightMsg[]) => void;
@@ -24,6 +25,8 @@ export interface FightErrorContext {
 export type FightLoopType = 'west' | 'yanyu' | 'pc';
 
 export abstract class FightLoop {
+	/** autoRecord开启时在start创建；宿主在结束后负责保存文件。 */
+	record: FightRecord | undefined;
 	private nextActionId = 0;
 	// 当前行动条和下回合行动条（用于预览）
 	// 如果没有下回合行动条 就难以做出复杂的操作。
@@ -309,6 +312,7 @@ export abstract class FightLoop {
 	}
 
 	start() {
+		this.record = this.fight.xls.autoRecord || this.fight.xls.Top > 0 ? FightRecord.create(this.fight) : undefined;
 		this.fight.resetMimic();
 		this.stopped = false;
 		this.failed = false;
@@ -542,6 +546,8 @@ export abstract class FightLoop {
 			];
 		}
 		if (!msgs?.length) return;
+
+		this.record?.append(msgs);
 
 		if (this.msgFunc.length > 0) {
 			for (const msgFunc of this.msgFunc) {

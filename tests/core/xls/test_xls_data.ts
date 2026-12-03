@@ -32,6 +32,33 @@ const readTables = (folder: string): XlsTestTables =>
 		]),
 	) as XlsTestTables;
 
+// 共享测试表统一使用3×3地图，全部阵位及出战宠物都在九宫格内且互不重叠。
+test('xls data: shared formations and teams fit a 3 by 3 map', () => {
+	const data = readTables(path.join(root, 'resource/assets/json'));
+	for (const zhen of Object.values(data.zhen)) {
+		assert.deepEqual(zhen.mapsize, [3, 3]);
+		assert.equal(new Set(zhen.pos).size, zhen.pos.length);
+		assert.ok(zhen.pos.every((pos: number) => Number.isInteger(pos) && pos >= 0 && pos < 9));
+	}
+	const formations = JSON.parse(fs.readFileSync(path.join(root, 'resource/assets/json/form_type_xls.json'), 'utf8'));
+	for (const row of Object.values<any>(formations)) {
+		assert.deepEqual([...row.Places].sort((a: number, b: number) => a - b), [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+	}
+	const sheet = require('node-xlsx').parse(path.join(root, 'resource/assets/xls/formation.xlsx'))[0];
+	const placesColumn = sheet.data[1].indexOf('Places');
+	for (const row of sheet.data) {
+		if (typeof row[0] !== 'number') continue;
+
+		assert.deepEqual(JSON.parse(row[placesColumn]), formations[row[0]].Places);
+	}
+	for (const row of Object.values(data.side)) {
+		const side = makeSide(data, row);
+		assert.deepEqual(side.mapsize, [3, 3]);
+		assert.equal(new Set(side.units.map((unit) => unit.pos)).size, side.units.length);
+		assert.ok(side.units.every((unit) => unit.pos >= 0 && unit.pos < 9));
+	}
+});
+
 // 队伍工作簿、导出JSON统一使用unitAttrs，不能残留旧字段ids。
 test('xls data: side workbook and JSON use canonical unitAttrs', () => {
 	const sheet = require('node-xlsx').parse(path.join(root, 'resource/assets/xls/side.xlsx'))[0];

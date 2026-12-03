@@ -59,7 +59,7 @@ test('xls monster grade: avg and max override grade while explicit attr remains 
 	);
 	assert.deepEqual(
 		side.units.map((unit) => unit.pos),
-		[1, 7, 13],
+		[0, 4, 8],
 	);
 	assert.deepEqual(tables, before);
 	assert.equal(new Set(side.units.map((unit) => unit.uid)).size, 3);

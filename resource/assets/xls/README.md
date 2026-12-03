@@ -27,7 +27,7 @@
 | user | 刀客、方士、医者及佣兵队长314 | 玩家初始模板，不是宿主存档或角色成长系统 |
 | [soldier](soldier.xlsx) | 331佣兵刀客、332佣兵术士、333佣兵医者 | XlsSoldierData；AI、属性、学习与装配，运行属性type=soldier |
 | summon | 灵狼、灵狐、药灵 | 召唤物初始模板，主人由组队时绑定 |
-| zhen | 前锋阵、纵列阵、三角阵 | ZhenData，mapsize=[5,5]，站位按5×5展开 |
+| zhen | 前锋阵、纵列阵、三角阵 | ZhenData，mapsize=[3,3]，站位按3×3展开 |
 | side | 三人冒险队、山贼巡逻队、携宠小队、单人冒险队 | 354为单人刀客；355为佣兵队长，按user.zhen带两名战士及灵狼；unitAttrs整组同类型 |
 | fight | 切磋、山道遭遇、决战 | 单场FightData，只含逃跑和奖惩配置 |
 | fight_global | PC、西游、烟雨测试 | 进程共享规则预设，启动时选一套 |
@@ -95,7 +95,7 @@ side成员字段统一为`unitAttrs`，仍填写同类型模板ID数组。monste
 - `ruleIds`：按顺序查询 `rule`，展开为 `MonsterData.rules`；空数组为无规则。
 - `side.type/unitAttrs`：user队的全部ID查user表，monster队的全部ID查monster表，不混填，不单列宠物。战斗UID由FightUnit全局分配，范围1～1,000,000，到上限后回到1；原始模板ID保存在dataId和display.dataId，重复模板仍创建独立实例。
 - `user.fightSummon/summons`：分别是出战宠物ID和可替换宠物ID数组，前者可同时包含在后者中；省略fightSummon不出战，0是合法ID。初始只生成出战宠物，其余注册到玩家的备用宠物工厂。`summon 宠物配置ID`占主人一次行动，替换当前宠物，新宠下回合行动；每只宠物本场只能出战一次，换下不能再上。`summons`查看尚可出战的备用宠物。
-- `side.zhen`：阵法必须配置 `mapsize:[宽,高]` 正整数，例如 `[5,5]`；按unitAttrs顺序分配主人或怪物的pos，并先预留全部阵位。宠物依次尝试前 `(x,y-1)`、左 `(x-1,y)`、右 `(x+1,y)`、后 `(x,y+1)`，跳过越界和已占位置；四邻都不可用时用初始化注册的随机源从全图空格选择，无空格报错。宠物 `user` 绑定主人运行UID。返回单位顺序为主人、其宠物、下一主人；显示站位以pos为准。
+- `side.zhen`：阵法必须配置 `mapsize:[宽,高]` 正整数，例如 `[3,3]`；按unitAttrs顺序分配主人或怪物的pos，并先预留全部阵位。宠物依次尝试前 `(x,y-1)`、左 `(x-1,y)`、右 `(x+1,y)`、后 `(x,y+1)`，跳过越界和已占位置；四邻都不可用时用初始化注册的随机源从全图空格选择，无空格报错。宠物 `user` 绑定主人运行UID。返回单位顺序为主人、其宠物、下一主人；显示站位以pos为准。
 
 生成的FightSide带独立的mapsize副本；`fight.createSide(attack, defend)` 自动建立对应尺寸地图。双方尺寸不一致，或宿主已有地图的尺寸不同，都会报错。旧代码手动构造的FightSide不带mapsize时仍沿用宿主地图。
 
@@ -130,10 +130,10 @@ fight.createSide(attack, defend);
 
 医者313已学习114“群体回春”和162“回春涟漪”。114治疗全部可治疗队友（包含自己）；162先治疗指定主目标，再由163治疗另外最多两名血量比例最低的队友。主技能与子技能都用heal，子技能不需单独学习，费用及冷却只结算主技能。可运行`npm run fmud -- 361 351 352 --no-color`，轮到医者时输入`s 114`或`s 162 目标UID`。
 
-阵法示例：`zhen=344`“健步法术阵”，`pos=[10,11,12]`、`zhenSkill=232`、`zhenLevel=2`、`posSkills=[233,0,0]`。占主阵位的单位都获得2级健步（该被动为固定速度+5）；只有槽位0额外获得1级法术精通（魔法攻击+10），宠物不继承阵法加成。
+阵法示例：`zhen=344`“健步法术阵”，`pos=[3,4,5]`、`zhenSkill=232`、`zhenLevel=2`、`posSkills=[233,0,0]`。占主阵位的单位都获得2级健步（该被动为固定速度+5）；只有槽位0额外获得1级法术精通（魔法攻击+10），宠物不继承阵法加成。
 
-- 单人队356引用玩家315，玩家配置`zhen=344`、`zhenPos=[2,0,1]`及两名战士；玩家、战士依次站在12、10、11，第一名战士获得位置被动。
-- 多人队357配置`zhen=344`、`zhenPos=[1,2,0]`，成员311、312、313依次站在11、12、10，医者获得位置被动。
+- 单人队356引用玩家315，玩家配置`zhen=344`、`zhenPos=[2,0,1]`及两名战士；玩家、战士依次站在5、3、4，第一名战士获得位置被动。
+- 多人队357配置`zhen=344`、`zhenPos=[1,2,0]`，成员311、312、313依次站在4、5、3，医者获得位置被动。
 - `zhenPos`填阵法`pos`的下标，空白默认`[0,1,2,...]`。单人读user列，多人及怪物读side列；普通宠物仍找主人邻位。
 
 试玩单人阵法：`npm run fmud -- 361 356 352 --no-color`；多人阵法将356改为357。
@@ -149,7 +149,7 @@ fight.createSide(attack, defend);
 
 fmud最多允许一边user队；两边monster自动打完，不等待输入或绘制。此限制只属于试玩宿主，不改变底层库允许双方玩家控制的能力。共享fight_global和常量预设由.env配置。
 
-4个阵法均使用mapsize=[5,5]，无需手动createMap。fight_global的loopType区分循环：1=pc、2=west、3=yanyu。宿主调用createFightLoop(fight)创建对应FightLoop，fmud已接入；.env的FMUD_GLOBAL_ID选择这套共享配置，不把循环类型放入单场fight行。常量预设默认381。全体破盾开关示例只展示配置，本套单位没有配盾和大招，不会自动触发大招。
+4个阵法均使用mapsize=[3,3]，无需手动createMap。fight_global的loopType区分循环：1=pc、2=west、3=yanyu。宿主调用createFightLoop(fight)创建对应FightLoop，fmud已接入；.env的FMUD_GLOBAL_ID选择这套共享配置，不把循环类型放入单场fight行。常量预设默认381。全体破盾开关示例只展示配置，本套单位没有配盾和大招，不会自动触发大招。
 
 单场 `FightData` 不包含队伍、地图、循环类型和共享全局字段。奖惩数字的含义由宿主定义，库不会把示例奖励数值自动当作金币。
 

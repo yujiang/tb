@@ -100,7 +100,7 @@ test('temp summon: table skill creates and replaces only its own temporary pet',
 	assert.equal((first.pet as tb.FightUnitSummon).user, s.owner.uid);
 	assert.equal(first.pet.needInput(), false);
 	assert.equal(s.fight.getFightSummon(s.owner), s.old);
-	assert.equal(first.pet.pos, 11);
+	assert.equal(first.pet.pos, 4);
 	assert.equal(s.owner.attr.point.mp, mp - 3);
 	assert.ok(!s.loop.actions.some((a) => a.unit === first.pet));
 	assert.ok(s.loop.nextActions.some((a) => a.unit === first.pet));
@@ -192,9 +192,9 @@ test('temp summon: normal pet replacement leaves the temporary slot intact', (t)
 // 四邻被占用后使用战斗随机源选择其他空位，普通宠物位置仍被视为占用。
 test('temp summon: crowded adjacent cells fall back to a random free position', (t) => {
 	const s = setup(t);
-	s.owner.setPos(12);
-	s.old.setPos(7);
-	for (const [i, pos] of [11, 13, 17].entries()) {
+	s.owner.setPos(4);
+	s.old.setPos(1);
+	for (const [i, pos] of [3, 5, 7].entries()) {
 		const unit = new tb.FightUnitSummon(
 			100 + i,
 			Object.assign(new tb.FightAttr(), structuredClone(s.old.attrOri)),
@@ -205,8 +205,8 @@ test('temp summon: crowded adjacent cells fall back to a random free position', 
 		(s.fight.getSideUnits(0) as tb.FightUnit[]).push(unit);
 	}
 	s.fight.random = () => 0.5;
-	const free = Array.from({ length: 25 }, (_, i) => i).filter(
-		(i) => ![12, 7, 11, 13, 17].includes(i),
+	const free = Array.from({ length: 9 }, (_, i) => i).filter(
+		(i) => ![4, 1, 3, 5, 7].includes(i),
 	);
 	const ctx = s.fight.processUnit(s.owner, { cmd: tb.FightCmdEnum.skill, skill: summonSkill });
 	assert.ok(ctx);

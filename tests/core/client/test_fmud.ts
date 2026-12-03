@@ -437,7 +437,7 @@ test('fmud: either player side waits only for commands and never confirms drawin
 		);
 		assert.equal(prompts, 4);
 		assert.deepEqual(stateCounts, [1, 2, 2, 2], '只在回合初及show时显示，重试或换人不重复显示');
-		assert.match(text, /战况.*地图5×5/);
+		assert.match(text, /战况.*地图3×3/);
 		assert.match(text, /HP .*MP .*Buff:/);
 		assert.match(text, /行动条：/);
 		assert.match(text, /指令未通过/);
