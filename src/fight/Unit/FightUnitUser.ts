@@ -2,7 +2,6 @@ import { FightContex } from '../Fight';
 import { SkillCost } from '../struct';
 import type { FightUnitTempSummon } from './FightUnitTempSummon';
 import { FightUnit, UnitType } from './FightUnit';
-import { getFightGlobalData } from '../Datas/FightGlobalData';
 import { FightUnitSummon } from './FightUnitSummon';
 import { FightUnitSoldier } from './FightUnitSoldier';
 
@@ -77,5 +76,3 @@ export class FightUnitUser extends FightUnitCost {
 	readonly soldiers = new Map<number, () => FightUnitSoldier>();
 }
 
-// 兼容拆分文件之前的公开导入路径。
-export { FightUnitSummon } from './FightUnitSummon';

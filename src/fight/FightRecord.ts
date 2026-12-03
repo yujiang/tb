@@ -60,12 +60,17 @@ export class FightRecord {
 		return this.saveFile(directory)!;
 	}
 
+	/** 是否以正常攻方胜利结束；未结束、失败、平局、超时和逃跑均返回false。 */
+	isWin(): boolean {
+		const batch = this.messages[this.messages.length - 1];
+		const end = batch?.[batch.length - 1];
+		return end?.[0] === 'end' && end[1] === FightResultEnum.attack && !end[3];
+	}
+
 	/** 保存前N场正常攻方胜利到top子目录，非胜利、逃跑及已满额时不保存。 */
 	saveTop(limit: number, directory = './record'): string | undefined {
 		const count = FightRecord.integer(limit, 'Top');
-		const batch = this.messages[this.messages.length - 1];
-		const end = batch?.[batch.length - 1];
-		if (!count || end?.[0] !== 'end' || end[1] !== FightResultEnum.attack || end[3]) {
+		if (!count || !this.isWin()) {
 			return;
 		}
 

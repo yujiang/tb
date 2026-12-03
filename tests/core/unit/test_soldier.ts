@@ -222,15 +222,6 @@ test('soldier: death uses the configured corpse retention policy', (t) => {
 	assert.ok(s.client.checkSame(s.fight));
 });
 
-// 拆出FightUnitSummon文件后，原来的FightUnitUser模块路径仍应导出同一个类，兼容已有调用。
-test('soldier: legacy summon import remains compatible with the public package', () => {
-	const api = require(path.resolve(__dirname, '../../../..'));
-	assert.equal(
-		require(path.resolve(__dirname, '../../../../bin-debug/fight/Unit/FightUnitUser'))
-			.FightUnitSummon,
-		api.FightUnitSummon,
-	);
-});
 
 for (const [globalId, type] of [
 	['1', 'pc'],

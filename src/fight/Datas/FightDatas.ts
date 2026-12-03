@@ -3,7 +3,7 @@ import { XlsData } from '../struct';
 // FightData 填xls实现
 
 export interface FightData extends XlsData {
-	/** 是否自动收集本场全部bcMsg；缺省/false不记录，true由宿主在结束后保存到./record。 */
+	/** 是否自动收集本场全部bcMsg；缺省/false关闭普通录像，true由宿主仅在攻方正常获胜后保存到./record。 */
 	autoRecord?: boolean;
 	/** 首通录像数量上限，非负安全整数；缺省/0关闭。独立于autoRecord，仅保存攻方正常获胜的前N场到./record/top。 */
 	Top?: number;

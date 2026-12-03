@@ -64,19 +64,27 @@ export class FightLoopWest extends FightLoopOnline {
 	inputed = 0;
 	inputResolve: (value: number) => void = null;
 	private inputTimer: AbortController | undefined;
+
 	override async waitInput(turn: number, ctx: FightContex): Promise<number> {
 		const all = this.fight.getAllUnits();
 		let input = 0;
 		this.fight.resolveAction(() => {
-			for (const u of all) {
-				if (u instanceof FightUnitMonster && u.getExtraActions().length) {
-					u.inputStart(turn, ctx, true);
-				} else {
-					u.inputStart(turn, ctx);
+			const inputStart = (all: FightUnit[], user:boolean) => {
+				for (const u of all) {
+					if (user !== u.isUser()) continue;
+					if (u instanceof FightUnitMonster && u.getExtraActions().length) {
+						u.inputStart(turn, ctx, true);
+					} else {
+						u.inputStart(turn, ctx);
+					}
+					if (u.needInput()) input++;
 				}
-				if (u.needInput()) input++;
 			}
+			// 先收集所有玩家的输入，再收集怪物的输入，保证玩家优先input。
+			inputStart(all, true);
+			inputStart(all, false);
 		});
+
 		this.input = this.fight.isEnd() ? 0 : input;
 		this.inputed = 0;
 		this.inputResolve = null;

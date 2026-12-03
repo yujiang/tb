@@ -8,7 +8,7 @@ import { BaseAttack, FightAttr } from '../../../src/fight/FightAttr';
 import { FightSide } from '../../../src/fight/Side/FightSide';
 import { FightLoopWest } from '../../../src/fight/Loop/FightLoopWest';
 import { FightUnitMonster } from '../../../src/fight/Unit/FightUnitMonster';
-import { FightUnitSummon, FightUnitUser } from '../../../src/fight/Unit/FightUnitUser';
+import { FightUnitUser } from '../../../src/fight/Unit/FightUnitUser';
 import { BuffData, initBuffs, OverlapEnum } from '../../../src/fight/Datas/BuffDatas';
 import { FightSkill, getDefaultAttackSkill } from '../../../src/fight/Skills/FightSkill';
 import { FightContex, initFightContex } from '../../../src/fight/Fight';
@@ -23,6 +23,7 @@ import {
 	TargetSelectEnum,
 } from '../../../src/fight/struct';
 import { FightReport } from '../../../src/fight/Client/FightReport';
+import { FightUnitSummon } from '../../../src/fight/Unit/FightUnitSummon';
 
 // 测试：主技能概率判定失败时发出未发动消息，简报说明行动者没有攻击的原因。
 test('regression: failed primary skill activation reports why the actor did nothing', () => {
