@@ -10,7 +10,7 @@ tb（turnbase）把回合制游戏的战斗逻辑独立出来，方便在宿主�
 - 三种回合驱动：PC 按速度逐单位等待输入；西游整轮收齐指令后行动；烟雨自动普攻并接收额外即时技能。
 - 通过配置组合费用、冷却、目标、连击、追击、反击等效果，并保留代码扩展入口。
 - 通过增量消息连接客户端状态、中文简报和 MUD 文字表现；宿主负责图形显示、动画、网络、鉴权、持久化和实际奖惩。
-- 支持带种子的随机源；相同规则版本、初始数据和指令可复现。FightData.autoRecord开启广播录像，loop.record为FightRecord实例，宿主调用record.save()保存，回放先调用FightRecord.upgrade；尚未提供完整战斗快照恢复。详见[录像](document/wiki/战斗与输入.md#录像)。
+- 支持带种子的随机源；相同规则版本、初始数据和指令可复现。FightData.autoRecord开启广播录像，loop.record为FightRecord实例，宿主调用await record.save()保存，回放先调用FightRecord.upgrade；尚未提供完整战斗快照恢复。Fight/CreateFight可传gameId，独立运行由setFightGameId设置默认归属；录像存取全为异步，通过setDBFactory可替换数据库实现。详见[录像](document/wiki/战斗与输入.md#录像)。
 
 运行环境为 **Node.js 22 及以上**，附带 TypeScript 类型声明。当前依赖 Node 的事件、断言和定时器 API，浏览器接入需要另行适配。
 

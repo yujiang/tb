@@ -12,7 +12,7 @@ import { initSkills, SkillData } from './SkillDatas';
 import { initSides } from './XlsSideDatas';
 import { initMonsters, initUsers, initSummons, initSoldiers } from './XlsUnitDatas';
 import { initZhens } from './ZhenDatas';
-import { XlsAttrData, xlsFightTypeAttr } from './XlsAttrDatas';
+import { initAttrs, XlsAttrData, xlsFightTypeAttr } from './XlsAttrDatas';
 import { mergeTable } from '../Skills/Calc';
 import type { FormTypeData } from './FormTypeDatas';
 
@@ -48,7 +48,9 @@ function formatAttrJson(json: Record<number, XlsAttrData>) {
 
 /** 读取JSON目录中的表格，注册已有数据表并返回组队及客户端所需数据。 */
 export function initAllDatas(dir: string): AllDatas {
-	const names = ['fight', 'fight_global', 'attr', 'user', 'summon', 'soldier', 'monster', 'side', 'zhen', 'skill', 'buff', 'passive', 'ai', 'rule', 'character', 'form_type'] as const;
+	const names = ['fight', 'fight_global', 'attr', 'user', 'summon', 'soldier','monster', 
+		'side', 'zhen', 'skill', 'buff', 'passive', 'ai', 'rule', 
+		'character', 'form_type'] as const;
 	const tables = Object.fromEntries(names.map(name => {
 	 const file = resolve(dir, `${name}_xls.json`);
 	 try { return [name, JSON.parse(readFileSync(file, 'utf8'))]; }
@@ -65,16 +67,20 @@ export function initAllDatas(dir: string): AllDatas {
 	formatAttrJson(tables.attr);
 
 	checkRules(Object.values(tables.rule));
+
 	initFights(Object.values(tables.fight));
-	initAIs(Object.values(tables.ai));
-	initSkills(Object.values(tables.skill));
-	initBuffs(Object.values(tables.buff));
-	initPassives(Object.values(tables.passive));
-	initSides(Object.values(tables.side));
+	initAttrs(Object.values(tables.attr));
 	initUsers(Object.values(tables.user));
 	initSummons(Object.values(tables.summon));
 	initSoldiers(Object.values(tables.soldier));
 	initMonsters(Object.values(tables.monster));
+
+	initSides(Object.values(tables.side));
 	initZhens(Object.values(tables.zhen));
+	initSkills(Object.values(tables.skill));
+	initBuffs(Object.values(tables.buff));
+	initPassives(Object.values(tables.passive));
+	initAIs(Object.values(tables.ai));
+
 	return tables;
 }

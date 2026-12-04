@@ -67,6 +67,9 @@ export * from './fight/Datas/StaticData';
 export * from './fight/Passives/PassiveSkill';
 export * from './fight/Datas/PassiveDatas';
 export * from './fight/Datas/FightDatas';
+export * from './fight/Datas/XlsAttrDatas';
 export * from './fight/Datas/FightGlobalData';
 export * from './fight/Datas/initAllDatas';
 export type { FormTypeData } from './fight/Datas/FormTypeDatas';
+
+export { FightDB as DB, FileFightDB as FileDB, getFightDB as getDB, setFightDBFactory as setDBFactory, getFightGameId, setFightGameId } from './fight/FightDB';

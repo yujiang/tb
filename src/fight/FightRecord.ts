@@ -1,16 +1,18 @@
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { fightMsg } from './struct';
 import { FightResultEnum } from './struct';
 import type { Fight } from './Fight';
+import { checkFightGameId, getFightDB, getFightGameId } from './FightDB';
 
 /** 全局录像协议版本；修改消息结构时递增，并在upgrade中添加逐版转换。 */
 export const FIGHT_RECORD_VERSION = 1;
 
-/** 一场战斗的录像，负责消息快照、协议升级及文件存取。 */
+/** 一场战斗的录像，负责消息快照、协议升级及存储调用。 */
 export class FightRecord {
 	/** 文件首字段，独立于npm包版本和fight_global表ID，从1开始递增。 */
 	version: number;
+	/** 所属游戏ID，正安全整数；由Fight传入，与战斗表ID及运行fid独立。 */
+	gameId: number;
 	/** 战斗表ID，不是运行fid。 */
 	fightId: number;
 	/** 本次运行战斗ID。 */
@@ -28,6 +30,7 @@ export class FightRecord {
 		// 显式按文件顺序赋值，方法在原型上，不参与JSON序列化。
 		this.version = data.version;
 		this.fightId = data.fightId;
+		this.gameId = data.gameId;
 		this.fid = data.fid;
 		this.seed = data.seed;
 		this.globalId = data.globalId;
@@ -38,6 +41,7 @@ export class FightRecord {
 	static create(fight: Fight): FightRecord {
 		return new FightRecord({
 			version: FIGHT_RECORD_VERSION,
+			gameId: fight.gameId,
 			fightId: fight.xls.id,
 			fid: fight.fid,
 			seed: fight.seed,
@@ -55,9 +59,9 @@ export class FightRecord {
 		this.messages.push(structuredClone(batch));
 	}
 
-	/** 保存到目录并返回文件名；重启后继续编号，独占创建，禁止覆盖。 */
-	save(directory = './record'): string {
-		return this.saveFile(directory)!;
+	/** 异步保存并返回录像名；文件实现写入directory/gameId，编号分配由DB保证。 */
+	async save(directory = './record'): Promise<string> {
+		return (await this.saveFile(directory))!;
 	}
 
 	/** 是否以正常攻方胜利结束；未结束、失败、平局、超时和逃跑均返回false。 */
@@ -68,7 +72,7 @@ export class FightRecord {
 	}
 
 	/** 保存前N场正常攻方胜利到top子目录，非胜利、逃跑及已满额时不保存。 */
-	saveTop(limit: number, directory = './record'): string | undefined {
+	async saveTop(limit: number, directory = './record'): Promise<string | undefined> {
 		const count = FightRecord.integer(limit, 'Top');
 		if (!count || !this.isWin()) {
 			return;
@@ -77,65 +81,35 @@ export class FightRecord {
 		return this.saveFile(resolve(directory, 'top'), count);
 	}
 
-	private saveFile(directory: string, limit?: number): string | undefined {
+	private async saveFile(directory: string, limit?: number): Promise<string | undefined> {
 		const id = FightRecord.integer(this.fightId, '战斗ID');
-		mkdirSync(directory, { recursive: true });
-		const files = FightRecord.list(id, directory);
-		let sequence = files.length ? FightRecord.sequence(files[files.length - 1]) + 1 : 1;
-		const json = JSON.stringify(this);
-		for (;;) {
-			if (limit !== undefined && sequence > limit) {
-				return;
-			}
-
-			if (!Number.isSafeInteger(sequence)) throw new Error('录像序号已耗尽');
-
-			const name = 'f' + id + '_' + sequence + '.json';
-			try {
-				writeFileSync(resolve(directory, name), json, { flag: 'wx', encoding: 'utf8' });
-				return name;
-			} catch (error) {
-				if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
-
-				sequence++;
-			}
-		}
+		return getFightDB(this.gameId).saveRecord(id, structuredClone({ ...this }), directory, limit);
 	}
 
-	/** 按战斗表ID和序号读取，先升级与校验，再返回可继续调用save的实例。 */
-	static load(fightId: unknown, index: unknown, directory = './record'): FightRecord {
+	/** 按游戏、战斗表ID和序号异步读取，升级并校验归属后返回实例。 */
+	static async load(
+		gameId: number,
+		fightId: unknown,
+		index: unknown,
+		directory = './record',
+	): Promise<FightRecord> {
 		const id = FightRecord.integer(fightId, '战斗ID');
 		const sequence = FightRecord.integer(index, '录像序号');
 		if (sequence < 1) throw new Error('录像序号必须大于0');
 
-		const source = JSON.parse(
-			readFileSync(resolve(directory, 'f' + id + '_' + sequence + '.json'), 'utf8'),
-		);
-		const record = FightRecord.upgrade(source);
+		const source = await getFightDB(gameId).loadRecord(id, sequence, directory);
+		const record = FightRecord.upgrade(source, gameId);
 		if (record.fightId !== id) throw new Error('录像战斗ID不匹配');
+
+		if (record.gameId !== gameId) throw new Error('录像游戏ID不匹配');
 
 		return record;
 	}
 
-	/** 列出指定配置的录像文件，按数值序号排序；目录不存在时返回空数组。 */
-	static list(fightId: unknown, directory = './record'): string[] {
+	/** 按游戏和战斗表ID异步列出录像，按数值序号排序；无记录时返回空数组。 */
+	static async list(gameId: number, fightId: unknown, directory = './record'): Promise<string[]> {
 		const id = FightRecord.integer(fightId, '战斗ID');
-		let files: string[];
-		try {
-			files = readdirSync(directory);
-		} catch (error) {
-			if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
-
-			throw error;
-		}
-		const pattern = new RegExp('^f' + id + '_([1-9][0-9]*)\\.json$');
-		return files
-			.filter((file) => pattern.test(file))
-			.sort((a, b) => FightRecord.sequence(a) - FightRecord.sequence(b));
-	}
-
-	private static sequence(file: string): number {
-		return Number(file.slice(file.lastIndexOf('_') + 1, -5));
+		return getFightDB(gameId).listRecords(id, directory);
 	}
 
 	private static integer(value: unknown, label: string): number {
@@ -151,12 +125,16 @@ export class FightRecord {
 	}
 
 	/** 所有回放先走此入口；未来版本必须拒绝，旧版转换在读取消息前逐版执行。 */
-	static upgrade(source: unknown): FightRecord {
+	static upgrade(source: unknown, legacyGameId = getFightGameId()): FightRecord {
 		if (!source || typeof source !== 'object' || Array.isArray(source)) {
 			throw new Error('录像格式错误');
 		}
 
-		const record = source as FightRecordData;
+		const record = { ...source } as FightRecordData;
+		// 旧版首版录像没有gameId；从所属存储或独立运行配置补齐，不修改原数据。
+		if (record.gameId === undefined) record.gameId = legacyGameId;
+
+		checkFightGameId(record.gameId);
 		if (!Number.isSafeInteger(record.version) || record.version < 1) {
 			throw new Error('录像缺少有效版本号');
 		}
@@ -205,5 +183,5 @@ export class FightRecord {
 /** 文件中保存的纯数据；不包含类方法，字段说明见FightRecord。 */
 export type FightRecordData = Pick<
 	FightRecord,
-	'version' | 'fightId' | 'fid' | 'seed' | 'globalId' | 'map' | 'messages'
+	'version' | 'gameId' | 'fightId' | 'fid' | 'seed' | 'globalId' | 'map' | 'messages'
 >;

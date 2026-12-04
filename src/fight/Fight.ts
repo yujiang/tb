@@ -1,3 +1,4 @@
+import { checkFightGameId, getFightGameId } from './FightDB';
 import type { DeepReadonly } from '../public/DeepReadonly';
 import { removeFight } from './FightManager';
 // 核心的战斗对象
@@ -137,6 +138,8 @@ export class Fight {
 	}
 	/** 本场运行编号；CreateFight使用独立全局计数器分配1～1,000,000后回到1，与xls.id分开。 */
 	readonly fid: number;
+	/** 所属游戏ID，省略时使用FightDB的独立运行配置；创建后固定。 */
+	readonly gameId: number;
 	// seed为随机数种子
 	seed: number;
 	xls: DeepReadonly<FightData>;
@@ -145,8 +148,10 @@ export class Fight {
 		return getFightGlobalData();
 	}
 
-	constructor(id: number, data: DeepReadonly<FightData>, seed = 0) {
+	constructor(id: number, data: DeepReadonly<FightData>, seed = 0, gameId = getFightGameId()) {
 		this.fid = id;
+		checkFightGameId(gameId);
+		this.gameId = gameId;
 		this.xls = data;
 		this.seed = seed;
 		assert.ok(Number.isSafeInteger(seed), 'seed must be a safe integer');

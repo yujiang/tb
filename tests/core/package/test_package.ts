@@ -47,6 +47,12 @@ test('package entry exports the current Fight implementation and has declaration
 	assert.equal(typeof api.CreateFight, 'function');
 	assert.equal(typeof api.getFight, 'function');
 	assert.equal(typeof api.removeFight, 'function');
+	assert.equal(typeof api.getDB, 'function');
+	assert.equal(typeof api.setDBFactory, 'function');
+	assert.equal(typeof api.getFightGameId, 'function');
+	assert.equal(typeof api.setFightGameId, 'function');
+	assert.ok(api.getDB() instanceof api.DB);
+	assert.ok(api.getDB() instanceof api.FileDB);
 	assert.equal(typeof api.getRunwayRate, 'function');
 	assert.equal(typeof api.Fight.prototype.getResult, 'function');
 	assert.equal(typeof api.Fight.prototype.getWinSide, 'function');

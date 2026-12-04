@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as tb from '../../../src';
+import { getFightGameId, setFightGameId } from '../../../src/fight/FightDB';
 
 const data: tb.FightData = {
 	id: 441,
@@ -52,11 +53,12 @@ test('record: all loops preserve broadcasts and replay the final state', async (
 });
 
 // 首通只保存前N次正常攻方胜利，其他结果和逃跑不占名额，重新读取后仍保留上限。
-test('record: top recordings filter results and keep their limit after reload', (t) => {
+test('record: top recordings filter results and keep their limit after reload', async (t) => {
 	const directory = mkdtempSync(join(tmpdir(), 'fight-top-'));
 	t.after(() => rmSync(directory, { recursive: true, force: true }));
 	const record = new tb.FightRecord({
 		version: 1,
+		gameId: getFightGameId(),
 		fightId: 441,
 		fid: 1,
 		seed: 0,
@@ -72,23 +74,27 @@ test('record: top recordings filter results and keep their limit after reload', 
 		tb.FightResultEnum.ongoing,
 	]) {
 		record.messages[1][0][1] = result;
-		assert.equal(record.saveTop(3, directory), undefined);
+		assert.equal(await record.saveTop(3, directory), undefined);
 	}
 	record.messages[1][0] = ['end', tb.FightResultEnum.attack, 0, true];
-	assert.equal(record.saveTop(3, directory), undefined);
-	assert.deepEqual(tb.FightRecord.list(441, top), []);
+	assert.equal(await record.saveTop(3, directory), undefined);
+	assert.deepEqual(await tb.FightRecord.list(record.gameId, 441, top), []);
 	record.messages[1][0][3] = false;
-	assert.equal(record.saveTop(0, directory), undefined);
+	assert.equal(await record.saveTop(0, directory), undefined);
 	for (let index = 1; index <= 3; index++) {
 		record.seed = index;
-		assert.equal(record.saveTop(3, directory), 'f441_' + index + '.json');
+		assert.equal(await record.saveTop(3, directory), 'f441_' + index + '.json');
 	}
-	assert.equal(record.saveTop(3, directory), undefined);
-	const loaded = tb.FightRecord.load(441, 1, top);
-	assert.equal(loaded.saveTop(3, directory), undefined);
+	assert.equal(await record.saveTop(3, directory), undefined);
+	const loaded = await tb.FightRecord.load(record.gameId, 441, 1, top);
+	assert.equal(await loaded.saveTop(3, directory), undefined);
 	assert.equal(loaded.seed, 1);
-	assert.deepEqual(tb.FightRecord.list(441, top), ['f441_1.json', 'f441_2.json', 'f441_3.json']);
-	assert.deepEqual(tb.FightRecord.list(441, directory), []);
+	assert.deepEqual(await tb.FightRecord.list(record.gameId, 441, top), [
+		'f441_1.json',
+		'f441_2.json',
+		'f441_3.json',
+	]);
+	assert.deepEqual(await tb.FightRecord.list(record.gameId, 441, directory), []);
 });
 
 // 广播后修改消息及嵌套对象不改变录像，upgrade返回独立副本并拒绝未知版本和损坏文件。
@@ -114,4 +120,40 @@ test('record: snapshots are independent and versions are checked before playback
 	}
 	assert.throws(() => tb.FightRecord.upgrade({ ...record, messages: [[]] }), /消息/);
 	assert.throws(() => tb.FightRecord.upgrade({ ...record, fid: record.fid + 1 }), /start/);
+});
+
+// 独立运行使用FightDB配置的gameId，显式传入的游戏归属不受后续默认值变化影响。
+test('record: standalone fights use the configured game id', () => {
+	const previous = getFightGameId();
+	try {
+		setFightGameId(442);
+		const fight = tb.CreateFight(data);
+		try {
+			assert.equal(fight.gameId, 442);
+			assert.equal(tb.FightRecord.create(fight).gameId, 442);
+			assert.equal(new tb.Fight(1, data).gameId, 442);
+			assert.equal(new tb.Fight(2, data, 0, 443).gameId, 443);
+			setFightGameId(444);
+			assert.equal(fight.gameId, 442);
+		} finally {
+			tb.removeFight(fight.fid, fight);
+		}
+	} finally {
+		setFightGameId(previous);
+	}
+});
+
+// 不同游戏保存同一战斗配置时分别从1编号，读取只返回对应游戏的数据。
+test('record: files and sequences are isolated by game id', async (t) => {
+	const directory = mkdtempSync(join(tmpdir(), 'fight-games-'));
+	t.after(() => rmSync(directory, { recursive: true, force: true }));
+	for (const gameId of [442, 443]) {
+		const record = tb.FightRecord.create(new tb.Fight(1, data, gameId, gameId));
+		record.append(['start', 1]);
+		assert.equal(await record.save(directory), 'f441_1.json');
+		const loaded = await tb.FightRecord.load(gameId, 441, 1, directory);
+		assert.equal(loaded.gameId, gameId);
+		assert.equal(loaded.seed, gameId);
+	}
+	assert.equal((await tb.FightRecord.load(442, 441, 1, directory)).seed, 442);
 });

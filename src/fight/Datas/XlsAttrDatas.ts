@@ -1,3 +1,4 @@
+import { DeepReadonly } from '../../public/DeepReadonly';
 import { BaseAttack, FinalAttack, SexEnum } from '../FightAttr';
 import { XlsData } from '../struct';
 
@@ -24,8 +25,8 @@ export interface xlsFightTypeAttr {
 
 /** 属性表预设；可省略的数值与攻击属性默认0，非零值须显式配置。 */
 export interface AttrDataBase extends XlsData {
-	/** side传入string是调用。 */
-	sideName?: string; 
+	/** attr传入string是调用。 */
+	attrName?: string; 
 	/** 初始生命及上限，正数，单位为点。 */
 	hp: number;
 	hpMax: number;
@@ -71,4 +72,18 @@ export interface XlsAttrData extends AttrDataBase {
 	grade: number;
 	/** 难度档位，整数1～5；组合键第三项，同type/grade/diff禁止重复。 */
 	diff: number;
+}
+
+const attrs = new Map<number, DeepReadonly<XlsAttrData>>();
+
+export function initAttrs(datas: readonly DeepReadonly<XlsAttrData>[]) {
+	for (const data of datas) {
+		attrs.set(data.id, data);
+	}
+}
+
+export function getAttrData(id: number): DeepReadonly<XlsAttrData> {
+	if (!id) return;
+
+	return attrs.get(id);
 }

@@ -1,3 +1,4 @@
+import { getFightGameId } from './FightDB';
 import { strict as assert } from 'node:assert';
 import { Fight } from './Fight';
 import type { FightData } from './Datas/FightDatas';
@@ -19,9 +20,13 @@ export function allocateFightFid(): number {
 	throw new Error('Fight fid capacity exhausted');
 }
 
-/** 创建并登记战斗，seed默认0；配置表ID保存在xls.id，不自动创建阵营或启动循环。 */
-export function CreateFight(data: DeepReadonly<FightData>, seed = 0): Fight {
-	const fight = new Fight(allocateFightFid(), data, seed);
+/** 创建并登记战斗，seed默认0，gameId省略时取FightDB配置；配置表ID保存在xls.id，不自动创建阵营或启动循环。 */
+export function CreateFight(
+	data: DeepReadonly<FightData>,
+	seed = 0,
+	gameId = getFightGameId(),
+): Fight {
+	const fight = new Fight(allocateFightFid(), data, seed, gameId);
 	fights.set(fight.fid, fight);
 	return fight;
 }
